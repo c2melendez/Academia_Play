@@ -321,3 +321,106 @@ Estado H-09: `CORREGIDA_CANDIDATA`; pendiente validación del workflow de contin
 El consolidado HTML de `c2melendez/desafio-gramatical` queda pendiente: la autorización de esta ejecución limita la escritura a `Academia_Play`; los demás repositorios son solo lectura. Se conserva esta ficha y el enlace al recibo para la sincronización posterior por el coordinador autorizado. No se declara actualizado el HTML.
 
 Próxima acción: completar CI del consumidor, alinear el coordinador main con los nuevos blobs de entrada y autoridad local y el pin vigente, ejecutar contract QA sobre el checkout exacto y conciliar los recibos. No publicar Render ni modificar producción, seguridad o Supabase.
+ 
+## 11. Corte de implementación STEM-01 UNI — 2026-12-28
+
+### 11.1. Autoridad, alcance y ramas
+
+STEM v2.2 (revisión integrada `8aff410afff5af46d06b8ad1d13fecd74741c6f0`) y UNI v6.1 (perfil `3f0c0183a28bd8d76448b53004fa262cc0bd661f`) son vigentes. Esta ejecución escribe únicamente mecanismos STEM y sus registros en `Academia_Play`; los demás proyectos permanecen en solo lectura. No se reinicia MM-110 ni se reabren cierres históricos.
+
+- `Academia_Play/main`: coordinador, contratos, matriz de 75 celdas y referencias. Último HEAD auditado: `30f7b34c4603046c8869e7439046be7ce4cb6065`; la continuidad coordinadora se integró después en `8dbfbbaf61a5df20c785a2a71ad7d720cb88e66e`.
+- `curriculum/mm110`: productor y consumidor curricular, huellas locales y recibos. HEAD de producto observado y probado: `b238f231e63fc5fc71fabe23a58f09860450644f`.
+- PR #373 integró la actualización del consumidor; PR #372 y #374 integraron el lector coordinador y su frontera; PR #376 registró la continuidad de main. PR #375 mantiene la corrección del lector local, la ficha, continuidad y persistencia de observación como candidato sujeto a CI.
+- No existe `sistema-maestro/stem/STEM-01.md` en main; no se creó una ficha duplicada. La ficha canónica aplicable es esta en `curriculum/mm110`.
+
+### 11.2. Implementación real y pruebas
+
+La auditoría coordinadora postintegración, run `52333621008`, job `161858729818`, artifact `18066412031` (sha256 `9ffb3fd715402e480727732e1793b1bc34ae0e573c1b959e7c00757603d1d6b6`), observó `main@30f7` y `curriculum/mm110@b238f`: `contract_reviews.UNI=INTEROPERABILITY_VERIFIED`, `reconciliation.members.UNI=MATCHED`, sin errores de auditoría.
+
+En el consumidor `b238f`, contract QA run `52330189790` terminó SUCCESS (1321/1321; artifact `18063394545`); browser QA run `52330189711` terminó SUCCESS (324/324; artifact `18065751768`); PostgreSQL QA run `52330189799` terminó SUCCESS. Estos resultados acreditan solo los controles técnicos ejecutados sobre ese SHA; no aceptan producto ni autorizan despliegue.
+
+El auditor local de `curriculum/mm110` había proyectado `INTEROPERABILITY_VERIFIED` junto con `REVIEW_REQUIRED` por una entrada de perfil obsoleta. La corrección candidata de PR #375 ya produjo un artifact de observación con `MATCHED` y los pins actuales; su primera ejecución CI falló en una prueba nueva porque el fixture suministró una matriz vacía. La prueba se corrige aquí para construir los 75 pares válidos y conservar el control negativo. El resultado CI de esta corrección sigue pendiente.
+
+`.github/scripts/stem_audit.py` en main es un auditor de actividad de GitHub (commits/workflows/comentarios), no el auditor de implementación UNI; no se duplicó ni modificó. Los lectores de mecanismo aplicables son `sistema-maestro/stem/implementation_audit.py` en main y su lector local en `curriculum/mm110`, junto con `uni_receipts.py`, `branch_continuity.py` y `mm110_acceptance_receipts.py` del consumidor.
+
+### 11.3. Huellas de fuente y dependencias
+
+| Instrumento/fuente | Academia_Play/main | curriculum/mm110 |
+|---|---|---|
+| Auditor de implementación | `09b0698250d13f426463768ec15eb88b04e7d8fe` | `4089dd9a1aca7b7c11e072253fdf67dcb6d97576` (PR #375 candidato) |
+| `branch_continuity.py` | `e170ebbee9c7466752f832b25caa3c20c805b548` | `2b77c4f2e89ab20f6da558eca518f4a0f406ec55` (PR #375 candidato) |
+| `policy_sentinel.py` | `6c03b872571f9f6015339da6b4ea5e1a44d7af65` | `831ecc00f35cdf21025447b6f462cc3c7e7397f2` |
+| `stem_audit.py` | `d0b71613bc9b1fe99499b11a055891fe60185482` (actividad, no mecanismo) | — |
+| `uni_receipts.py` | — | `eefdcf2bf6de9faeeb0f1bd8e58c09d5f73e4f4f` |
+| `mm110_acceptance_receipts.py` | — | `4380f0bdaa53ca948bc1a408d054c0ebd65a477f` |
+| `pace.py` | — | `b1f1ab0c195d565b355eccb407c5b22665915333` |
+| `continuity.schema.json` | `b3120e4be9b1b91795afdaf7cc21fab9556d3b69` | `b3120e4be9b1b91795afdaf7cc21fab9556d3b69` (PR #375 candidato; blob idéntico) |
+| `build_contracts.py` | `aa21a44fb529b5c8b07e219e00943db21b2f96fb` | `c7169ac076a870f09de83eae5b258e3c18b20941` (PR #375 candidato; genera la misma huella) |
+| `PROMPT_EJECUTOR_REPOSITORIO.md` | — | `0e3f6fa65c290a9e2452acc4fc1642d6ee89f691` |
+| `PROMPT_MAESTRO.md` local | — | `dd9293a1ed7c81acb113382a3e1a9894f3007b9d` |
+| `RUNBOOK.md` | — | `3d4bfc2d6949b8414c3efd7f54835f9c7892dcd0` |
+| `DIRECTIVA.md` | — | `2febdafec6d3988d66997a341399711656bad6e0` |
+| `PROMPT_MAESTRO_STEM.md` | `6023acff082de404bb2eedd234bea9c3b0c3f95a` | `e98271654a5845601983885632c8dfa055d4b687` |
+
+La revisión exacta de UNI v6.1 enlaza al blob `b011...` y al maestro STEM v2.2 al blob `9d51...`. La diferencia entre los dos `PROMPT_MAESTRO_STEM.md` se conserva como huella de copias locales distintas; no se transfiere contenido ni estado entre ramas.
+
+El cierre transitivo UNI contiene 8 nodos, completo, sin dependencias faltantes ni huellas discrepantes. La frontera de dependencias observa cinco instrumentos: `implementation_audit.py`, `branch_continuity.py`, `policy_sentinel.py`, `uni_receipts.py` y `mm110_acceptance_receipts.py`. Main contiene los tres primeros como instrumentos coordinadores; los dos últimos son propios del consumidor. No hubo cambios no revisados en los cinco instrumentos.
+
+### 11.4. Índice, planificador y SAC
+
+La matriz única `matrix_75` conserva 40 celdas base + 35 extendidas = 75 pares únicos, sin transferencias: 8 IMPLEMENTADO, 64 PARCIAL, 2 PENDIENTE y 1 NO_VERIFICADO. La ejecución coordinadora no reportó errores. No se crea un segundo índice ni ledger.
+
+No se encontró un artefacto versionado literalmente como «planificador 7.11». El productor activo es `pace.py` (STEM-08), consumido por `branch_continuity.py`. El workflow ejecutó el productor, pero no persistió `stem-branch-observation.json` en el artifact: solo se subió `stem-uni-receipts.json`. La selección sin ventana revisada usa `MEASURE_AND_CONTINUE` / `pace_decision=MEASURE`; no se atribuyen métricas, ahorro ni una decisión SAC inexistente. PR #375 extiende el artifact existente para incluir ambos JSON sin crear otro escritor; la verificación del archivo queda pendiente.
+
+### 11.5. Hallazgos, recomendaciones y estado
+
+- **H-08 — referencia al maestro vigente:** corregida e integrada. El consumidor apunta al perfil UNI v6.1 y al maestro STEM v2.2 exactos; la auditoría coordinadora confirma ambos enlaces.
+- **H-09 — continuidad curricular obsoleta:** el checkpoint anterior señalaba `repo_head_sha=82507...` y `qa_ci_verified_sha=11b718...`. PR #375 actualiza el corte al checkout curricular `b238f...`; los recibos contract/browser de ese SHA son SUCCESS. El artifact de `uni_receipts.py` del run `52330189790` todavía leyó `11b718...`, por lo que no se acepta como observación vigente; se requiere la observación push posterior a integrar PR #375.
+- **H-10 — reconciliación coordinadora desactualizada:** `PROFILE_ENTRIES.UNI` y `master_basis` no seguían los pins actuales. Corregido en PR #372; auditoría main `52333621008` confirma `MATCHED`.
+- **H-11 — reconciliación del auditor local:** el lector de `curriculum/mm110` conservaba la entrada `0103869...` y fuentes locales antiguas. Corregido como candidato en PR #375; artifact `18066358067` confirma `MATCHED`. La primera CI falló por el fixture vacío de la prueba nueva; corrección de los 75 pares en este corte, CI pendiente.
+- **H-12 — frontera sin huellas del coordinador:** el lector no pasaba el árbol de main y devolvía `coordinator=null`. Corregido en PR #374; auditoría postintegración distingue los blobs de main y consumidor.
+- **H-13 — observación de continuidad no persistida:** `branch_continuity.py` generaba `stem-branch-observation.json`, pero el workflow no lo subía. Corrección candidata en PR #375: ampliar el artifact existente para incluir la observación junto a los recibos; pendiente de CI y verificación.
+
+### 11.6. Decisión y límites
+
+La interoperabilidad del contrato UNI y la identidad de la entrada están verificadas por el coordinador: `INTEROPERABILITY_VERIFIED` y `MATCHED`. La frontera sigue `boundary_complete=false`, `impact=NO_INDEPENDENCE_PROOF`; por tanto `reuse_authorized=false`, `dispatch_authorized=false` y `product_pass=false`. La celda STEM-01 conserva su estado histórico `PARCIAL`; no se promueve por CI ni por la documentación.
+
+No hay PASS, REUSE, APROBAR_DISEÑO, aprobación docente, cierre curricular ni aceptación de producto. No se modificaron contenido académico, producción, seguridad, Supabase/BD aplazada ni despliegues. El HTML consolidado de `c2melendez/desafio-gramatical` queda pendiente porque ese repositorio está en solo lectura en esta autorización. El residual staged local `mm110_closure_inventory.py` no es visible mediante GitHub y se conserva sin tocar.
+
+**Siguiente acción:** corregir y ejecutar la prueba de matriz de PR #375; verificar el artifact de continuidad; integrar solo con CI verde; después comprobar que `uni_receipts.py` consume el checkpoint `b238f...` y que el artifact contiene `stem-branch-observation.json`. Detenerse al concluir STEM-01; no anticipar el dictamen de otro mecanismo.
+
+
+## 12. Revalidación de continuidad y auditores · 2026-12-28
+
+### 12.1. Diagnóstico del observador
+
+- Ejecución previa: workflow run `52336309525`, job `161877118364`, commit `33a2efd0ea8c0a8ded6b276657f1f66c60ac5640`.
+- `branch_continuity.py` terminó con `status=INCONCLUSIVE`, `reason=ValueError`, `certification_transfer=false`.
+- El origen se diagnosticó al comparar ambos esquemas: `continuity.json` de `main` incluye `stem_vigence_checkpoint`, pero el esquema consumidor anterior (`ea79e0cc…`) tenía `additionalProperties=false` y no declaraba ese campo. El checkpoint de main quedaba rechazado por el validador de `curriculum/mm110`; no era una divergencia de SHA ni una invalidación de la continuidad curricular.
+- **Corrección candidata**: se incorporó al esquema consumidor la misma definición opcional de `stem_vigence_checkpoint` del coordinador: objeto cerrado, `schema=STEM_CONTINUITY_1`, `events` como array de objetos con mínimo uno. El blob del esquema consumidor ahora coincide exactamente con main: `b3120e4be9b1b91795afdaf7cc21fab9556d3b69`. La primera revalidación encontró que el generador `build_contracts.py` aún no emitía el campo; se corrigió el generador en `6f9349e83bbfa4a20d5adb0719239e5dffe555c1` para que la paridad sea reproducible.
+- Se conserva además `detail=str(exc)[:500]` en `branch_continuity.py` (blob `2b77c4f2…`) para no volver a ocultar causas futuras; el observador sigue fail-closed y no transfiere certificaciones.
+- Se añadieron pruebas positivas y negativas en `test_continuity.py` y `test_stem_branch_continuity.py` para aceptar la extensión válida y rechazar una malformada.
+
+### 12.2. Revalidación automatizada
+
+- Se añadió al workflow `.github/workflows/academia-play-contracts.yml` la ejecución de `test_stem_implementation_audit.py`, `test_stem_branch_continuity.py` y `test_continuity.py`. Las tres suites pasaron en run `52349298816` (job contracts), incluidos positivos y negativos de extensión válida/malformada. En ese run falló solo la paridad del esquema generado; tras corregir `build_contracts.py`, el run `52349453112` confirmó `Revalidate transversal STEM implementation auditor=SUCCESS` y `Check generated schema parity=SUCCESS`; la suite de contratos y el cierre del job siguen pendientes.
+- La suite contiene controles positivos y negativos para matriz 75, identidad de perfil/autoridad, dependencias transitivas completas, faltantes y discrepantes, frontera entre ramas y no transferencia de producto.
+- La auditoría coordinadora del corte `main@8dbfbbaf61a5df20c785a2a71ad7d720cb88e66e` / `curriculum/mm110@b238f231e63fc5fc71fabe23a58f09860450644f` quedó registrada en run `52334974845`, job `161863346371`, SUCCESS; artifact `18067755711`, sha256 `fa7dfaa0e556eab284a991ce4dc98fd8434caa1e81b8e0d2f8a9057832a66c62`. Resultado UNI: `INTEROPERABILITY_VERIFIED`, `MATCHED`, 8 nodos transitivos completos; frontera de cinco instrumentos sin cambios y `NO_INDEPENDENCE_PROOF`. No concede PASS ni REUSE.
+
+### 12.3. Estado de ramas, continuidad y conciliación
+
+- `main`: HEAD `8dbfbbaf61a5df20c785a2a71ad7d720cb88e66e`. Su checkpoint conserva `repo_head_sha=30f7b34c4603046c8869e7439046be7ce4cb6065`; PR #377 propone registrar el corte observado `8dbfbbaf...` sin alterar la historia.
+- `curriculum/mm110`: HEAD base `b238f231e63fc5fc71fabe23a58f09860450644f`. El checkpoint propuesto por PR #375 apunta a ese SHA y conserva M9 / DONE_LOCAL, blockers y QA previo. El HEAD de la rama PR es candidato separado y no se presenta como HEAD integrado.
+- PR #375: abierto, base `curriculum/mm110`, 10 archivos, 215 adiciones / 14 eliminaciones al último corte; incluye ficha, auditor local, continuidad, workflow, esquema/generador y pruebas. Último HEAD candidato `e29eb5069c87ea5ada7f9dcf35368854d616f808`.
+- PR #377: abierto, base `main`, un archivo (`continuity.json`), HEAD `661f1c40e27b1e6d15b1e9646dbf2d6653548187`; registra la reobservación del coordinador y el resultado bilateral `RECONCILE_REQUIRED`. CI anterior SUCCESS; no se integra automáticamente.
+- El run previo de PR #375 (`52336309525`) terminó SUCCESS, pero su observador devolvió `INCONCLUSIVE / ValueError`. El artifact `stem-uni-receipts` del run `52349298816` contiene `stem-branch-observation.json` con `status=RECONCILE_REQUIRED`, sin `ValueError`: `main_commits_missing=121`, `curriculum_commits_ahead=1212`; ambos checkpoints observados eran históricos. `uni_macro.status=UNKNOWN`, `pace_decision=MEASURE`, acción `MEASURE_AND_CONTINUE`, sin despacho. Es observación de continuidad, no certificación.
+
+### 12.4. Proyección al consolidado
+
+- Registro listo para sincronización: ficha canónica `curriculum/mm110/sistema-maestro/stem/STEM-01.md`, recibos nativos del workflow `stem-uni-receipts` y artifact de auditoría transversal `stem-implementation-audit`.
+- El artifact `stem-uni-receipts` del run PR `52349298816` contiene solo `stem-branch-observation.json`; `uni_receipts.py` se omite en PR y solo se ejecuta en push de `curriculum/mm110`. El recibo nativo de push disponible antes de integrar PR #375 sigue ligado al checkout histórico `11b7182965747948ce0335b314ee07e5aa85d4e9`. La ficha y continuidad proponen `qa_ci_verified_sha=b238f231…`; el recibo push exacto para ese checkout queda pendiente de integrar el PR y verificar el nuevo artifact. El artifact PR no sustituye el recibo de push.
+- Recibo elegible para la proyección de matriz: main push run `52334974845`, artifact `18067755711`, SHA-256 `fa7dfaa0e556eab284a991ce4dc98fd8434caa1e81b8e0d2f8a9057832a66c62`; fue el único run push completado SUCCESS para `main@8dbfbbaf…` en la consulta de runs exactos. La proyección no puede ejecutarse desde esta autorización porque `desafio-gramatical` permanece en solo lectura.
+- Destino consolidado: `c2melendez/desafio-gramatical/qa/stem/Auditoria-STEM-UNI-ADM-SCI.html`. Está fuera del alcance de escritura autorizado; no se modifica ni se declara actualizado.
+- Queda pendiente la proyección por `qa/stem/stem_sync.py` del coordinador, previa lectura de `qa/stem/SINCRONIZACION.md` y conciliación de los 75 estados. No se crea un escritor alternativo ni se ocultan pendientes anteriores.
+
+**Decisión del corte:** STEM-01 continúa PARCIAL. Implementación observada y compatibilidad de contrato positivas; observación de continuidad sin ValueError tras alinear el esquema, pero con reconciliación histórica pendiente de 121 commits de main y 1212 commits adelantados en curriculum/mm110; no hay transferencia ni merge automático. Vigencia de evidencia y aceptación curricular permanecen separadas. No PASS, REUSE, aprobación docente, publicación ni cierre.

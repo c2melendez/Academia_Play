@@ -39,6 +39,17 @@ class BranchContinuityTests(unittest.TestCase):
         self.assertEqual("MEASURE_AND_CONTINUE", result["uni_work_selection"]["action"])
         self.assertEqual(B, result["uni_work_selection"]["checkout"])
         self.assertFalse(result["uni_work_selection"]["dispatch_authorized"])
+    def test_coordinator_stem_vigence_extension_is_compatible(self):
+        self.cp["stem_vigence_checkpoint"] = {"schema": "STEM_CONTINUITY_1", "events": [{}]}
+        result = audit(self.get)
+        self.assertEqual("CURRICULUM_CONTAINS_MAIN", result["status"])
+        self.assertFalse(result["certification_transfer"])
+
+    def test_malformed_coordinator_stem_vigence_extension_fails_closed(self):
+        self.cp["stem_vigence_checkpoint"] = {"schema": "STEM_CONTINUITY_1", "events": []}
+        with self.assertRaises(ValueError):
+            audit(self.get)
+
     def test_one_missing_main_commit(self):
         self.behind=1
         self.assertEqual("RECONCILE_REQUIRED",audit(self.get)["status"])
