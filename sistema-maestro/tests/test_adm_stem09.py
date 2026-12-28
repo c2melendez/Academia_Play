@@ -64,6 +64,24 @@ class StageTests(unittest.TestCase):
             jobs={"required": [dict(name=j["name"], id=j["id"]) for j in self.ci]}))
         self.log = "PAGES_PUBLICATION_REQUIRED=true\n" + self.line
 
+        self.bound = dict(checkout=self.sha, run=10, attempt=1, job=2, artifact=80,
+                          digest=proof["digest"], elapsed_ms=100)
+        coverage = dict(integrity="PASS", closure_ready=True, executed_pass=29, shared_obligations=2,
+                        not_run=0, fail=0, missing=[], problems=[], **{"pass": 31})
+        self.log += "\nSTEM-09 M0 verificar " + json.dumps(self.bound | coverage)
+
+    def test_consumer_identity_and_duplicate_gate(self):
+        proof = self.native["receipt"]
+        row = self.bound | dict(tests=537, producer_tests_ms=30170)
+        line = "STEM-09 M0 validate " + json.dumps(row)
+        self.assertEqual(reader.consumption([line], False, proof), row)
+        for bad in ([], [line, line], [line, "> node --test tests/*.test.js"], [line, "ok 1 - repeated"]):
+            self.assertRaises(ValueError, reader.consumption, bad, False, proof)
+        for key in row:
+            altered = "STEM-09 M0 validate " + json.dumps(row | {key: None})
+            self.assertRaises(ValueError, reader.consumption, [altered], False, proof)
+        self.assertRaises(ValueError, reader.consumption, [line], True, proof)
+
     def read(self):
         def get(repo, path):
             jobs = self.pages if "/11/" in path else self.ci
