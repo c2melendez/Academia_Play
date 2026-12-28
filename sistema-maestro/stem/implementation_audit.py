@@ -2119,6 +2119,39 @@ def integrated_revision(get, repo, revision, head_sha):
         need(comparison["merge_base_commit"]["sha"] == revision, "unintegrated revision " + revision)
 
 
+# STEM-01 UN-01 audit 2026-12-28: consumer instruments outside the reviewed
+# authority set. Observation only: a change here is surfaced as unreviewed and
+# keeps the selective boundary incomplete. It never grants or revokes status.
+UNI_BOUNDARY_OBSERVED = {
+    "sistema-maestro/stem/uni_receipts.py":
+        ("UNI native receipt reader", "eefdcf2bf6de9faeeb0f1bd8e58c09d5f73e4f4f"),
+    "sistema-maestro/scripts/mm110_acceptance_receipts.py":
+        ("U09/U10 project_amsmath projection", "4380f0bdaa53ca948bc1a408d054c0ebd65a477f"),
+    "sistema-maestro/stem/implementation_audit.py":
+        ("divergent local auditor copy", "bb20ff15cdada2ea4fab479559a3533ccc113262"),
+    "sistema-maestro/stem/policy_sentinel.py":
+        ("divergent local policy sentinel copy", "831ecc00f35cdf21025447b6f462cc3c7e7397f2"),
+}
+
+
+def uni_dependency_boundary(tree, coordinator, head_sha, tracked):
+    """Make the UNI consumer boundary explicit without changing the review status."""
+    need(SHA.fullmatch(head_sha or ""), "invalid UNI consumer checkout")
+    rows = {}
+    for path, (role, observed) in UNI_BOUNDARY_OBSERVED.items():
+        current = tree.get(path)
+        status = ("MISSING" if current is None else
+                  "UNCHANGED_SINCE_OBSERVATION" if current == observed else "CHANGED_UNREVIEWED")
+        rows[path] = {"role": role, "observed_baseline": observed, "current": current,
+                      "coordinator": coordinator.get(path), "status": status}
+    changed = sorted(p for p, r in rows.items() if r["status"] != "UNCHANGED_SINCE_OBSERVATION")
+    return {"authority": "OBSERVATION_ONLY_NO_PASS_NO_REUSE", "consumer_head": head_sha,
+            "tracked": sorted(set(tracked)), "untracked_pertinent": rows,
+            "unreviewed_changes": changed, "boundary_complete": False,
+            "impact": "UNKNOWN" if changed else "NO_INDEPENDENCE_PROOF",
+            "reuse_authorized": False, "dispatch_authorized": False, "product_pass": False}
+
+
 def current_authorities(member, tree, coordinator, canonical, policy, branches):
     """Validate only the dependencies of this role, including its own local authority."""
     science = member in ("LITE", "PLUS")
@@ -2262,7 +2295,7 @@ def review_current_contract(get, member, heads, branches, trees, canonical, poli
             need(item["revision"] == main and item["blob"] == deps[path] and
                  item["same_content_as_main"] is True and item["revision_ancestor_of_main"] is True
                  and item["status"] == "COMPATIBLE_CONTENT", "coordinator link mismatch")
-    return {"status": "INTEROPERABILITY_VERIFIED", "role": prior["role"], "license": prior["license"],
+    result = {"status": "INTEROPERABILITY_VERIFIED", "role": prior["role"], "license": prior["license"],
             "authority": "STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS",
             "review_profile": "STEM_22_" + member + "_SCOPED", "reviewed_entry_blob": actual,
             "canonical_revision": main, "local_revision": head_sha, "historical_review": prior,
@@ -2271,6 +2304,11 @@ def review_current_contract(get, member, heads, branches, trees, canonical, poli
             "delta": CURRENT_DELTAS[member], "closure_authorized": False,
             "product_pass": False, "reuse_authorized": False, "dispatch_authorized": False,
             "publication_authorized": False, "changed_dependencies": [], "unverified_dependencies": []}
+    if member == "UNI":
+        tracked = (set(LOCAL_AUTHORITY[member]) | set(CURRENT_LOCAL[member]) | set(deps)
+                   | {PROMPT, "sistema-maestro/PROMPT_MAESTRO.md"})
+        result["dependency_boundary"] = uni_dependency_boundary(tree, trees["AP"], head_sha, tracked)
+    return result
 
 
 def reconcile_contracts(get, heads, branches, trees, canonical, policies, contracts):
