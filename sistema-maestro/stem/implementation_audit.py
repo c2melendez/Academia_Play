@@ -31,6 +31,21 @@ SCI_PROMPT="qa/certification/CONTINUATION_PROMPT.md"
 # 2026-12-16 durability decision; gates, enums, authority and PASS stay
 # unchanged. Exact blob keeps every future edit in REVIEW_REQUIRED.
 UNI_V6_ENTRY = "0103869a6bfd5b0091a0ace0cc65ea27c1ee24f7"
+# v2.2 profiles that the UNI v6.1 entry and Mensaje 0 link by URL. They live
+# only on coordinator main, so they cannot be tree nodes of the consumer.
+# Each entry is (linked revision, reviewed blob). A linked revision that is not
+# an ancestor of main needs an integrated witness with the same blob.
+UNI_V6_URL_PINS = {
+    "sistema-maestro/stem/v2.2/PROMPT_UNI.md": (
+        "3f0c0183a28bd8d76448b53004fa262cc0bd661f", "b011ba803906ba32d301e6c7b9d823b4778b96f7"),
+    "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md": (
+        "ba4666a5089d04dafd6d1309e2ecab790452e775", "3891d1ce4b2904a4a1a823402912497d1a64e7d2"),
+}
+# ba4666a5 is the PR #295 head, not integrated. Squash 3c02bc3 introduced the
+# same blob into main. Witness is exact and scoped to this path.
+UNI_V6_URL_WITNESSES = {
+    "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md": "3c02bc3fcff83de420e654c46953ea7105d82a6c",
+}
 UNI_V6_COORDINATOR = "372cce2ff1d16cc8c06756ad954c654c74bf1dcf"
 UNI_V6_SAC = "3aca6670c7986604ca678615f426fb47b644c4ce"
 UNI_V6_DEPS = {
@@ -282,8 +297,16 @@ def policy_check(get,member,repo,sha,master_sha,canonical):
     uni_headers = ("# Academia Play — entrada UNI v6.1\n",
                    "# Academia Play — entrada operativa UNI v6.1\n")
     if member == "UNI" and text.startswith(uni_headers):
+        urls = {}
+        for dest in UNI_V6_URL_PINS:
+            refs = set(re.findall(r"https://github\.com/c2melendez/Academia_Play/blob/([0-9a-f]{40})/"
+                                  + re.escape(dest) + r"(?![A-Za-z0-9_.-])", text))
+            urls[dest] = next(iter(refs)) if len(refs) == 1 else None
         return {"entry": path, "entry_blob": blob, "profile": "UNI_V6", "links": {},
-                "content_compatible": blob == UNI_V6_ENTRY}
+                "uni_url_pins": urls,
+                "content_compatible": (blob == UNI_V6_ENTRY and
+                                        all(isinstance(v, str) and SHA.fullmatch(v)
+                                            for v in urls.values()))}
     local_macro="Enmienda STEM-08 v1.2" in text
     result={"entry":path,"entry_blob":blob,"local_macro_v12":local_macro,"links":{}}
     wanted=[MASTER,PACE]+([PAIR] if member in ("PLAY","SIM") else [])
@@ -573,6 +596,36 @@ def reconstruct_uni_transitive_deps(tree):
             "complete": not missing and not mismatched}
 
 
+def verify_uni_url_pins(get, main_sha, policy):
+    """Verify the v2.2 profile links of the UNI entry, with integrated witness.
+
+    A link revision that is not an ancestor of main is rejected unless a
+    reviewed integrated witness carries the same blob. No integrity claim is
+    made about later coordinator revisions of the profile.
+    """
+    pins = policy.get("uni_url_pins") or {}
+    need(set(pins) == set(UNI_V6_URL_PINS), "UNI v2.2 profile link inventory incomplete")
+    rows = {}
+    for path, (revision, expected) in UNI_V6_URL_PINS.items():
+        need(pins.get(path) == revision, "UNI v2.2 profile link changed: " + path)
+        _, blob = read_text(get, REPOS["AP"], revision, path)
+        need(blob == expected, "UNI v2.2 profile content differs: " + path)
+        witness = revision
+        comparison = get(REPOS["AP"], "compare/" + revision + "..." + main_sha)
+        if comparison["merge_base_commit"]["sha"] != revision:
+            witness = UNI_V6_URL_WITNESSES.get(path)
+            need(witness is not None, "UNI v2.2 profile link not integrated: " + path)
+            _, witnessed = read_text(get, REPOS["AP"], witness, path)
+            need(witnessed == expected, "UNI v2.2 integrated witness mismatch: " + path)
+            again = get(REPOS["AP"], "compare/" + witness + "..." + main_sha)
+            need(again["merge_base_commit"]["sha"] == witness,
+                 "UNI v2.2 witness not integrated: " + path)
+        rows[path] = {"revision": revision, "blob": expected,
+                      "integrated_witness": witness,
+                      "scope": "LINK_IDENTITY_AND_INTEGRATION_ONLY"}
+    return rows
+
+
 def review_uni_v6(get, main_sha, tree, canonical, policy, result):
     repo = REPOS["AP"]
     need(policy.get("entry_blob") == UNI_V6_ENTRY, "UNI v6 entry differs from the reviewed entry")
@@ -593,6 +646,8 @@ def review_uni_v6(get, main_sha, tree, canonical, policy, result):
     transitive = reconstruct_uni_transitive_deps(tree)
     need(transitive["complete"], "UNI v6 transitive dependency incomplete: missing=" +
          str(transitive["missing"]) + " mismatched=" + str(transitive["mismatched"]))
+    url_links = verify_uni_url_pins(get, main_sha, policy)
+    result["uni_v2_2_links"] = url_links
     result.update(status="INTEROPERABILITY_VERIFIED", review_profile="UNI_V6_EXACT_SCOPE",
                   reviewed_entry_blob=UNI_V6_ENTRY, local_authority_blobs=dict(UNI_V6_LOCAL),
                   supplementary_links=links,

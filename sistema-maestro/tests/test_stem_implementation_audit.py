@@ -9,6 +9,18 @@ from implementation_audit import REPOS,MASTER,PACE,PAIR,policy_check,derive_cell
 
 A="a"*40
 B="b"*40
+UNI_PROFILE_TEXT={
+ "sistema-maestro/stem/v2.2/PROMPT_UNI.md":"perfil UNI v2.2 revisado\n",
+ "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md":"perfil STEM v2.2 revisado\n",
+}
+
+
+def uni_links():
+    import contextlib
+    import implementation_audit as m
+    pins={path:(m.UNI_V6_URL_PINS[path][0], blob(UNI_PROFILE_TEXT[path])["sha"])
+          for path in m.UNI_V6_URL_PINS}
+    return patch.dict(m.UNI_V6_URL_PINS, pins)
 def blob(s):
     raw=s.encode()
     return {"sha":hashlib.sha1(("blob %d"%len(raw)).encode()+bytes(1)+raw).hexdigest(),
@@ -81,6 +93,8 @@ class ImplementationAuditTests(unittest.TestCase):
             name = path.removeprefix("contents/").split("?", 1)[0]
             if name == PROMPT:
                 return entry
+            if name in UNI_PROFILE_TEXT:
+                return blob(UNI_PROFILE_TEXT[name])
             return blob((root / name).read_text(encoding="utf-8"))
 
         policy = policy_check(get, "UNI", REPOS["AP"], B, UNI_V6_SAC, canonical)
@@ -90,15 +104,17 @@ class ImplementationAuditTests(unittest.TestCase):
         def review(local=tree, upstream=canonical, current_policy=policy):
             return contract_review(get, "UNI", B, UNI_V6_SAC, local, upstream, current_policy, {})
 
-        success = review()
-        self.assertEqual("INTEROPERABILITY_VERIFIED", success["status"])
-        self.assertEqual("UNI_V6_EXACT_SCOPE", success["review_profile"])
-        self.assertEqual("REVIEW_REQUIRED", review({**tree, MASTER: A, PACE: A})["status"])
-        self.assertEqual("REVIEW_REQUIRED", review(upstream={**canonical, PACE: A})["status"])
-        self.assertEqual("REVIEW_REQUIRED", review({**tree, "sistema-maestro/RUNBOOK.md": A})["status"])
-        self.assertEqual("REVIEW_REQUIRED", review(current_policy={**policy, "entry_blob": A})["status"])
-        stale = True
-        self.assertEqual("REVIEW_REQUIRED", review()["status"])
+        with uni_links():
+            success = review()
+            self.assertEqual("INTEROPERABILITY_VERIFIED", success["status"])
+            self.assertEqual("UNI_V6_EXACT_SCOPE", success["review_profile"])
+            self.assertEqual(set(success["uni_v2_2_links"]), set(UNI_PROFILE_TEXT))
+            self.assertEqual("REVIEW_REQUIRED", review({**tree, MASTER: A, PACE: A})["status"])
+            self.assertEqual("REVIEW_REQUIRED", review(upstream={**canonical, PACE: A})["status"])
+            self.assertEqual("REVIEW_REQUIRED", review({**tree, "sistema-maestro/RUNBOOK.md": A})["status"])
+            self.assertEqual("REVIEW_REQUIRED", review(current_policy={**policy, "entry_blob": A})["status"])
+            stale = True
+            self.assertEqual("REVIEW_REQUIRED", review()["status"])
 
     def test_uni_local_authority_pins_match_the_curricular_tree(self):
         # A pin copied from coordinator main (RUNBOOK c576ec23) can never match
@@ -115,6 +131,53 @@ class ImplementationAuditTests(unittest.TestCase):
         raw = (root / m.PROMPT).read_bytes()
         entry = hashlib.sha1(("blob %d" % len(raw)).encode() + bytes(1) + raw).hexdigest()
         self.assertEqual(m.UNI_V6_ENTRY, entry)
+
+    def test_uni_v2_2_links_require_identity_and_integration(self):
+        import implementation_audit as m
+        UNI_V6_SAC = m.UNI_V6_SAC
+        root = Path(__file__).resolve().parents[2]
+        entry = blob((root / PROMPT).read_text(encoding="utf-8"))
+        canonical = {p: v for p, (_, v) in m.UNI_V6_DEPS.items()}
+        master_path = "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md"
+        linked = m.UNI_V6_URL_PINS[master_path][0]
+        witness = m.UNI_V6_URL_WITNESSES[master_path]
+
+        def make(not_integrated=False, altered=None):
+            def get(repo, path):
+                if path.startswith("contents/"):
+                    name = path.removeprefix("contents/").split("?", 1)[0]
+                    if name == PROMPT:
+                        return entry
+                    if name in UNI_PROFILE_TEXT:
+                        ref = path.rsplit("ref=", 1)[-1]
+                        if altered and ref == altered:
+                            return blob("alterado\n")
+                        return blob(UNI_PROFILE_TEXT[name])
+                    return blob((root / name).read_text(encoding="utf-8"))
+                if path.startswith("compare/"):
+                    ref = path[8:].split("...")[0]
+                    if not_integrated and ref == linked:
+                        return {"merge_base_commit": {"sha": "f" * 40}}
+                    return {"merge_base_commit": {"sha": ref}}
+                raise AssertionError(path)
+            return get
+
+        policy = policy_check(make(), "UNI", REPOS["AP"], B, m.UNI_V6_SAC, canonical)
+        self.assertEqual(set(policy["uni_url_pins"]), set(UNI_PROFILE_TEXT))
+        tree = {**m.UNI_V6_LOCAL, **canonical, "continuity.json": A}
+        with uni_links():
+            ok = contract_review(make(), "UNI", B, UNI_V6_SAC, tree, canonical, policy, {})
+            self.assertEqual("INTEROPERABILITY_VERIFIED", ok["status"])
+            self.assertEqual(ok["uni_v2_2_links"][master_path]["integrated_witness"], linked)
+            # Linked revision not in main: the reviewed integrated witness must match.
+            witnessed = contract_review(make(not_integrated=True), "UNI", B, UNI_V6_SAC, tree, canonical, policy, {})
+            self.assertEqual("INTEROPERABILITY_VERIFIED", witnessed["status"])
+            self.assertEqual(witnessed["uni_v2_2_links"][master_path]["integrated_witness"], witness)
+            self.assertEqual("REVIEW_REQUIRED", contract_review(
+                make(not_integrated=True, altered=witness), "UNI", B, UNI_V6_SAC, tree, canonical, policy, {})["status"])
+            moved = {**policy, "uni_url_pins": {**policy["uni_url_pins"], master_path: "d" * 40}}
+            self.assertEqual("REVIEW_REQUIRED", contract_review(
+                make(), "UNI", B, UNI_V6_SAC, tree, canonical, moved, {})["status"])
 
     def test_uni_unrelated_change_conserves_verified_scope(self):
         # A pertinent dependency change must invalidate; a change outside the
@@ -133,17 +196,20 @@ class ImplementationAuditTests(unittest.TestCase):
             name = path.removeprefix("contents/").split("?", 1)[0]
             if name == PROMPT:
                 return entry
+            if name in UNI_PROFILE_TEXT:
+                return blob(UNI_PROFILE_TEXT[name])
             return blob((root / name).read_text(encoding="utf-8"))
 
         policy = policy_check(get, "UNI", REPOS["AP"], B, UNI_V6_SAC, canonical)
         tree = {**UNI_V6_LOCAL, **canonical, "continuity.json": A,
                 "sistema-maestro/stem/STEM-03.md": A, "web/index.html": A}
-        verified = contract_review(get, "UNI", B, UNI_V6_SAC, tree, canonical, policy, {})
-        self.assertEqual("INTEROPERABILITY_VERIFIED", verified["status"])
-        self.assertTrue(verified["transitive_dependencies"]["complete"])
-        changed = contract_review(get, "UNI", B, UNI_V6_SAC, {**tree, "sistema-maestro/GATES.md": A},
-                                  canonical, policy, {})
-        self.assertEqual("REVIEW_REQUIRED", changed["status"])
+        with uni_links():
+            verified = contract_review(get, "UNI", B, UNI_V6_SAC, tree, canonical, policy, {})
+            self.assertEqual("INTEROPERABILITY_VERIFIED", verified["status"])
+            self.assertTrue(verified["transitive_dependencies"]["complete"])
+            changed = contract_review(get, "UNI", B, UNI_V6_SAC, {**tree, "sistema-maestro/GATES.md": A},
+                                      canonical, policy, {})
+            self.assertEqual("REVIEW_REQUIRED", changed["status"])
 
     def test_uni_v61_effective_authority_has_exact_pins_without_legacy_closure(self):
         # Version authority does not certify historical module closure.
@@ -176,6 +242,8 @@ class ImplementationAuditTests(unittest.TestCase):
                 return entry
             if path.startswith("compare/"):
                 return {"merge_base_commit": {"sha": path[8:].split("...")[0]}}
+            if name in UNI_PROFILE_TEXT:
+                return blob(UNI_PROFILE_TEXT[name])
             return blob((root / name).read_text(encoding="utf-8"))
         canonical = {path: expected for path, (_, expected) in UNI_V6_DEPS.items()}
         policy = policy_check(get, "UNI", REPOS["AP"], A, B, canonical)
@@ -183,14 +251,15 @@ class ImplementationAuditTests(unittest.TestCase):
         self.assertEqual("UNI_V6", policy["profile"])
         local = {**UNI_V6_LOCAL, **canonical, PROMPT: entry["sha"],
                  "sistema-maestro/PROMPT_MAESTRO.md": master["sha"], "continuity.json": A}
-        reviewed = contract_review(get, "UNI", A, B, local, canonical, policy, {})
-        # Interoperability identity does not certify historical module closure.
-        self.assertEqual("INTEROPERABILITY_VERIFIED", reviewed["status"])
-        self.assertEqual("STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS", reviewed["authority"])
-        self.assertNotIn("closure_authorized", reviewed)
-        changed = contract_review(get, "UNI", A, B, {**local, "sistema-maestro/GATES.md": A},
-                                  canonical, policy, {})
-        self.assertEqual("REVIEW_REQUIRED", changed["status"])
+        with uni_links():
+            reviewed = contract_review(get, "UNI", A, B, local, canonical, policy, {})
+            # Interoperability identity does not certify historical module closure.
+            self.assertEqual("INTEROPERABILITY_VERIFIED", reviewed["status"])
+            self.assertEqual("STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS", reviewed["authority"])
+            self.assertNotIn("closure_authorized", reviewed)
+            changed = contract_review(get, "UNI", A, B, {**local, "sistema-maestro/GATES.md": A},
+                                      canonical, policy, {})
+            self.assertEqual("REVIEW_REQUIRED", changed["status"])
 
     def test_missing_pilot_vs_unverified_consolidation_and_active_campaign(self):
         p=derive_cell("PLUS",2,(),{"PLUS":{}},None,None,{},A)

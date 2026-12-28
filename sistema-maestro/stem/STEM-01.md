@@ -198,16 +198,29 @@ Efecto: `review_uni_v6()` rechazaba siempre el árbol real por «local authority
 Corrección: pins alineados al árbol revisado v6.1. Deltas observados: etiqueta v6.0→v6.1, decisión del propietario 14/16-dic, regla de publicación docente y UNI §9.2. No cambian gates, enums, `APROBAR_DISEÑO`, esquemas ni permisos. Entrada y maestro conservan su blob exacto: cualquier cambio futuro vuelve a `REVIEW_REQUIRED`.
 Estado: candidato verificado por pruebas unitarias; falta ejecución real.
 
-### 9.4 H-07 · Perfiles v2.2 fuera del cierre transitivo · `ABIERTA`
+### 9.4 H-07 · Perfiles v2.2 enlazados · `VERIFICADA_EN_ALCANCE`
 
-El Mensaje 0 v6.1 enlaza `v2.2/PROMPT_UNI.md` (`3f0c0183`) y `v2.2/PROMPT_MAESTRO.md` (`ba4666a5`) por URL. Esos archivos solo existen en `main` y no son nodos de `UNI_V6_TRANSITIVE_DEPS`, que fija `v2/`. El cierre cubre el consumidor, `CONSTITUCION`, `RUNBOOK`, `GATES` y los `v2/` locales; no cubre la autoridad v2.2 enlazada.
-Impacto: el grafo es incompleto para REUSE selectivo. La identidad de contrato verificada no demuestra vigencia de los perfiles v2.2.
-Corrección recomendada: añadir enlaces suplementarios con revisión integrada y blob exacto, y una prueba negativa de ancestro. Requiere lectura de red en la ejecución real.
-Estado: `ABIERTA`. Bloquea REUSE, no la observación.
+El Mensaje 0 v6.1 enlaza `v2.2/PROMPT_UNI.md` (`3f0c0183`) y `v2.2/PROMPT_MAESTRO.md` (`ba4666a5`) por URL. Esos archivos solo existen en `main` y no son nodos del árbol del consumidor.
+Corrección implementada: `verify_uni_url_pins()` extrae las dos URL exactas del texto de entrada, lee el blob en la revisión enlazada y exige ancestro integrado. Si la revisión no está integrada, exige un testigo integrado revisado con el mismo blob.
+
+| Enlace | Revisión | Blob | Testigo integrado | Resultado |
+|---|---|---|---|---|
+| `v2.2/PROMPT_UNI.md` | `3f0c0183` | `b011ba80` | `3f0c0183` (integrada) | Verificado |
+| `v2.2/PROMPT_MAESTRO.md` | `ba4666a5` (cabeza del PR #295, no integrada) | `3891d1ce` | `3c02bc3` (squash #295) | Verificado |
+
+Pruebas: identidad del enlace, ancestro, testigo alterado y enlace movido. Comprobación en vivo con `gh` contra `main` `8aff410a` y `curriculum/mm110` `e18495d`: `INTEROPERABILITY_VERIFIED`, con testigo `3c02bc3` para el maestro.
+Estado: `VERIFICADA_EN_ALCANCE`. La verificación cubre identidad y linaje del enlace, no equivalencia con revisiones posteriores.
+
+### 9.4b H-08 · El perfil STEM v2.2 enlazado no es el actual · `ABIERTA`
+
+El enlace revisado del maestro v2.2 es el blob `3891d1ce`. El `main` actual (`8aff410a`) contiene `9d51fae` en ese archivo, actualizado el 22-dic por #339 (conciliación de 40 + 35 celdas). El enlace del consumidor apunta a un testigo histórico integrado, no a la revisión vigente del coordinador.
+Impacto: la identidad del enlace está probada; la equivalencia con el perfil vigente no. Bloquea REUSE y exige decisión del coordinador antes de mover el pin.
+Corrección recomendada: revisar el delta `3891d1ce` → `9d51fae` y, si procede, actualizar el pin del consumidor con el blob exacto y prueba negativa.
+Estado: `ABIERTA`.
 
 ### 9.5 Pruebas de autoridad e interoperabilidad ejecutadas
 
-Comando: `python -m pytest tests/test_stem_implementation_audit.py -q` → **78 passed, 84 subtests passed**.
+Comando: `python -m pytest tests/test_stem_implementation_audit.py -q` → **79 passed, 84 subtests passed**.
 
 | Caso | Resultado |
 |---|---|
@@ -218,15 +231,37 @@ Comando: `python -m pytest tests/test_stem_implementation_audit.py -q` → **78 
 | Autoridad ajena / entrada distinta | `REVIEW_REQUIRED`. |
 | Dependencia transitiva ausente | `UNI v6 transitive dependency incomplete`. |
 | Revisión no integrada (compare sin ancestro) | `UNI v6 pin not integrated`. |
+| Enlace v2.2 no integrado con testigo válido | Verificado con `integrated_witness`. |
+| Testigo alterado o enlace movido | `REVIEW_REQUIRED`. |
 
-La CI del SHA exacto se ejecutó tras integrar: [run 52308530765](https://github.com/c2melendez/Academia_Play/actions/runs/52308530765), `cdca33a3`, jobs `contracts` y `observations` en `success`. Produjo `stem-implementation-audit` (artefacto `18055024356`, digest `sha256:1efd2697…`) y `mm110-contract-receipt` (`18054843903`). El contenido del artefacto no se pudo descargar sin credenciales en esta ventana: el veredicto UNI del artefacto sigue sin leerse. Un job verde no acredita interoperabilidad. No se declara cierre.
+La CI del SHA exacto se ejecutó tras integrar: [run 52308530765](https://github.com/c2melendez/Academia_Play/actions/runs/52308530765), `cdca33a3`, jobs `contracts` y `observations` en `success`. Produjo `stem-implementation-audit` (artefacto `18055024356`, digest `sha256:1efd2697…`) y `mm110-contract-receipt` (`18054843903`).
+
+### 9.5b Veredicto UNI del artefacto `18055024356`
+
+Leído con `gh api` el 28-dic. `observed_at` `2026-12-28T14:04:55Z`.
+
+| Campo | Valor |
+|---|---|
+| `contract_reviews.UNI.status` | `INTEROPERABILITY_VERIFIED` |
+| `review_profile` | `UNI_V6_EXACT_SCOPE` |
+| `reviewed_entry_blob` | `0103869a` |
+| `canonical_revision` | `8aff410a` |
+| `local_authority_blobs` | 6 blobs = árbol real |
+| `transitive_dependencies.complete` | `true`, 8 nodos, sin faltantes ni cambios |
+| `changed` / `unchanged` | `null` (ruta exacta UNI, no la genérica) |
+| `errors` del auditor | `{}` |
+| `license` | `UNDECLARED_RESTRICTED`, sin redistribución |
+| `authority` | `STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS` |
+| `heads.UNI` | `cdca33a3` |
+
+El veredicto cubre H-05 y H-06 en el alcance del SHA. No incluye la comprobación de enlaces v2.2, añadida después. No es PASS ni REUSE: la celda sigue `PARCIAL`.
 
 ### 9.6 Estado de la celda UN-01
 
 | Dimensión | Estado |
 |---|---|
-| Implementación | `PARCIAL`: auditor corregido en candidato con pruebas; ejecución real pendiente. |
-| Vigencia | `REVALIDACIÓN PENDIENTE`: H-07 mantiene el grafo incompleto; el corte anterior sigue válido para su alcance. |
+| Implementación | `PARCIAL`: auditor corregido y ejecutado en el artefacto `18055024356`; enlaces v2.2 verificados en vivo. |
+| Vigencia | `REVALIDACIÓN PENDIENTE`: H-08 mantiene sin revisar la equivalencia con el perfil v2.2 vigente del coordinador. |
 | Aceptación | No adjudicada. |
 
-Próxima acción: (1) descargar y leer el artefacto `18055024356` del run `52308530765` y registrar el veredicto UNI exacto; (2) cerrar H-07 con enlaces v2.2 verificados; (3) conciliar el cursor `continuity.json`; (4) no conceder REUSE.
+Próxima acción: (1) revisar el delta `3891d1ce` → `9d51fae` y decidir el pin del perfil v2.2 (H-08); (2) conciliar el cursor `continuity.json`; (3) ejecutar la CI del nuevo SHA y conservar el artefacto; (4) no conceder REUSE.
