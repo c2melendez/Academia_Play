@@ -3167,6 +3167,8 @@ def adm10_observe(member, pin, native, ref, passed, get, fetch):
     proof = native["receipt"]
     sources = {p: b for p, b in ADM10_INPUTS[member].items()
                if p != ADM_MATRIX and not p.startswith(".github/scripts/")}
+    if adm11_revision(member, pin.get("matrix_blob")):
+        sources = {p: ADM11_INPUTS[member].get(p, old) for p, old in sources.items()}
     need(ref["source_blobs"] == sources and ref["repository"] == repo
          and ref["mechanism"] == "STEM-10" and ref["criteria_revision"] == "7.11"
          and ref["new_pass"] == 0 and ref["reuse_authorized"] is False
@@ -3312,12 +3314,20 @@ def adm05_revision(member, blob):
     return blob == ADM05_INPUTS[member][ADM_MATRIX] or adm06_revision(member, blob)
 
 
-def adm05_observation(member, q, checkout, ref):
+def adm05_observation(member, q, checkout, ref, *, successor11=False):
     from closure_vigence import digest
     play = member == "PLAY"
     fronts = q["fronts"] if play else [q]
     indexes = [front["criterion_evidence_index"] for front in fronts]
-    need(digest(indexes) == ADM05_INDEX[member], "unreviewed A-H evidence")
+    # PAA #412 changed exactly two input files. Keep the native drift and the
+    # broad review decision. Never accept this pair on a different matrix.
+    index_pin, dep_pin = ADM05_INDEX[member], ref["dependency_sha256"]
+    if successor11:
+        need(member == "SIM" and dep_pin == "533920f47f02e69c7e95a73ceba2bfdc23bfe77512a6569b190e9799fb0e0bad",
+             "different STEM-05 reference")
+        index_pin = "192e2a517f2310c1035471c3cf8aaee6d21b51e8cbb7629714ade2c06d422a74"
+        dep_pin = "d2abaa6df8980a8ea77e1457f2948013a65c0ca7a001b35e32d39e5a29d1cd08"
+    need(digest(indexes) == index_pin, "unreviewed A-H evidence")
     states, sources, dependencies, ids = Counter(), set(), [], set()
     for front, rows in zip(fronts, indexes):
         snapshot = (front["current_dependency_hashes"] if play else
@@ -3336,16 +3346,16 @@ def adm05_observation(member, q, checkout, ref):
             for item in criteria.values():
                 states[item["status" if play else "source_status"]] += 1
                 sources.update(f["source_ref"] for f in item["source_hashes" if play else "source_files"])
-    need(ref["repository"] == REPOS[member] and digest(dependencies) == ref["dependency_sha256"],
+    need(ref["repository"] == REPOS[member] and digest(dependencies) == dep_pin,
          "criterion dependency drift")
     expected = dict(checkout=checkout, revision="7.11", authority="OBSERVATION_ONLY_NO_PASS_NO_REUSE",
                     new_pass=0, reuse_authorized=False, dispatch_authorized=False, graph_complete=False,
                     decision="REVIEW_FULL_NATIVE_SCOPE", reference=ref["reference"]["artifact"],
                     records=len(ids), states=dict(states), source_files=len(sources),
-                    dependency_sha256=ref["dependency_sha256"], changed=[], dependency_drift=False,
-                    reason="MATCHED_WITH_RESIDUALS")
+                    dependency_sha256=dep_pin, changed=[], dependency_drift=successor11,
+                    reason="DEPENDENCY_CHANGED" if successor11 else "MATCHED_WITH_RESIDUALS")
     need(digest(q.get("stem05")) == digest(expected), "unverified STEM-05 observation")
-    return dict(expected, index_sha256=ADM05_INDEX[member])
+    return dict(expected, index_sha256=index_pin)
 
 
 def adm04_revision(member, blob):
@@ -3926,7 +3936,8 @@ def adm_check(member,n,matrix,q,check=None,*,allow_isolated_errors=False):
         adm01_consumer(member, q, checkout)
         if play:
             adm_check(member, 2, matrix, q, check)
-        return adm05_observation(member, q, checkout, matrix["stem_revalidation_20261227_05"])
+        return adm05_observation(member, q, checkout, matrix["stem_revalidation_20261227_05"],
+                                 successor11=not play and adm11_revision(member, check.get("matrix_blob")))
     if n in (2,5) and play:
         graph=q["criterion_dependency_evidence"]
         rows=graph["individual_b_recheck"]["records"]

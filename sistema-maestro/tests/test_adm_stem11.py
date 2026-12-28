@@ -65,3 +65,15 @@ class BatchTests(unittest.TestCase):
                 with self.subTest(play=play, field=field), self.assertRaises(ValueError):
                     audit.adm11_front(front, play)
                 target[field] = old
+
+    def test_compatibility_requires_reviewed_baseline_and_exact_index(self):
+        q = dict(criterion_evidence_index=[])
+        with self.assertRaisesRegex(ValueError, "different STEM-05 reference"):
+            audit.adm05_observation("SIM", q, "a"*40, dict(dependency_sha256="b"*64), successor11=True)
+        ref = dict(dependency_sha256="533920f47f02e69c7e95a73ceba2bfdc23bfe77512a6569b190e9799fb0e0bad")
+        with self.assertRaisesRegex(ValueError, "unreviewed A-H evidence"):
+            audit.adm05_observation("SIM", q, "a"*40, ref, successor11=True)
+        for member in ("SIM", "PLAY"):
+            tree = audit.ADM11_INPUTS[member]
+            self.assertTrue(audit.adm10_revision(member, tree[audit.ADM_MATRIX]))
+            self.assertFalse(audit.adm11_revision(member, audit.ADM10_INPUTS[member][audit.ADM_MATRIX]))
