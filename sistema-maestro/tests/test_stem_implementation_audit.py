@@ -132,6 +132,29 @@ class ImplementationAuditTests(unittest.TestCase):
         entry = hashlib.sha1(("blob %d" % len(raw)).encode() + bytes(1) + raw).hexdigest()
         self.assertEqual(m.UNI_V6_ENTRY, entry)
 
+    def test_uni_profile_reconciliation_uses_current_entry_and_master_pin(self):
+        import implementation_audit as m
+        heads = {"AP": A, "UNI": B}
+        branches = {"AP": "main", "UNI": "curriculum/mm110"}
+        trees = {
+            "AP": {
+                "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md": m.PROFILE_BLOBS["MAESTRO"],
+                "sistema-maestro/stem/v2.2/PROMPT_UNI.md": m.PROFILE_BLOBS["UNI"],
+            },
+            "UNI": {PROMPT: m.UNI_V6_ENTRY},
+        }
+        result = m.reconcile_profiles(lambda *args: {}, heads, branches, trees, [])
+        uni = result["members"]["UNI"]
+        self.assertEqual(uni["identity"], "MATCHED")
+        self.assertEqual(uni["expected_entry"], m.UNI_V6_ENTRY)
+        self.assertEqual(uni["consumer_basis"], m.UNI_V6_URL_PINS["sistema-maestro/stem/v2.2/PROMPT_UNI.md"][0])
+        self.assertEqual(uni["master_basis"], m.UNI_V6_URL_PINS["sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md"][0])
+        self.assertFalse(uni["equivalence_authorized"])
+
+        trees["UNI"][PROMPT] = "0103869a6bfd5b0091a0ace0cc65ea27c1ee24f7"
+        stale = m.reconcile_profiles(lambda *args: {}, heads, branches, trees, [])
+        self.assertEqual(stale["members"]["UNI"]["identity"], "REVIEW_REQUIRED")
+
     def test_uni_v2_2_links_require_identity_and_integration(self):
         import implementation_audit as m
         root = Path(__file__).resolve().parents[2]
