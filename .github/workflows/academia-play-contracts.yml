@@ -172,6 +172,29 @@ jobs:
           name: stem-s19-recovery
           path: stem-s19-recovery.json
           retention-days: 30
+      # Read-only receipt observer; the coordinator consumes its diagnostic JSON without granting product PASS.
+      - name: Observe pinned UNI receipts from the exact consumer checkpoint
+        if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        continue-on-error: true
+        run: |
+          git fetch --no-tags origin +refs/heads/curriculum/mm110:refs/remotes/origin/curriculum/mm110
+          git worktree add --detach "$RUNNER_TEMP/uni-consumer" refs/remotes/origin/curriculum/mm110
+          trap 'git worktree remove --force "$RUNNER_TEMP/uni-consumer" >/dev/null 2>&1 || true' EXIT
+          python "$RUNNER_TEMP/uni-consumer/sistema-maestro/stem/uni_receipts.py" --checkpoint "$RUNNER_TEMP/uni-consumer/continuity.json" > stem-uni-receipts.json
+          python - <<'PY'
+          import json
+          r=json.load(open("stem-uni-receipts.json"))
+          print("STEM_UNI_RECEIPTS "+json.dumps({k:r.get(k) for k in ("status","selection","checkout","authority","reason")},ensure_ascii=False))
+          PY
+      - name: Preserve UNI receipt observation
+        if: ${{ always() && hashFiles('stem-uni-receipts.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stem-uni-receipts
+          path: stem-uni-receipts.json
+          retention-days: 30
       - name: Reconcile transversal STEM implementation without granting PASS
         if: ${{ always() && github.repository == 'c2melendez/Academia_Play' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
         env:
