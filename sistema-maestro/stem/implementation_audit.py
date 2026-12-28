@@ -13,6 +13,7 @@ from datetime import datetime,timezone
 from pathlib import Path
 from urllib.parse import urlencode
 import adm_stem08
+import adm_stem15
 import adm_stem09
 from adm_evidence import get_json,need,SHA,provider_error_reason
 from runner_evidence import observe_play,observe_sim
@@ -1415,8 +1416,12 @@ def observe_adm_pages(get,member,checkout,page,read_marker=read_pages_marker,*,d
         need(read_marker(member)==(checkout+"\n").encode("ascii"),"public Pages marker differs from expected checkout")
         if document_head is not None:
             step(by_name["deploy"], "Verificar SHA servido por GitHub Pages")
-            delta = adm09_documents(get, repo, checkout, document_head)
+            delta = adm09_documents(get, repo, checkout, document_head, diagnostic_member=member)
             need(head(get,repo,"main")==document_head, "main moved during documentation check")
+            if ADM_MATRIX in delta:
+                return base | dict(status="PUBLISHED_BEFORE_STEM15_DIAGNOSTIC", checkout=checkout,
+                                   stem15_delta=delta, run_id=ci["id"], pages_run=pages["id"],
+                                   pages_attempt=pages["run_attempt"], deploy_job=by_name["deploy"]["id"])
             return base | dict(status="PUBLISHED_BEFORE_DOCUMENT_UPDATE", checkout=checkout,
                                verified_document_successor=True, documentation_delta=delta,
                                run_id=ci["id"], pages_run=pages["id"], pages_attempt=pages["run_attempt"],
@@ -3246,12 +3251,13 @@ ADM14_PROVIDER = "3d99d26d642ede0f92fe1755ab1b37275b4b088d"
 
 
 def adm14_revision(member, blob):
-    return blob == ADM14_INPUTS[member][ADM_MATRIX]
+    return blob == ADM14_INPUTS[member][ADM_MATRIX] or adm_stem15.revision(member, blob)
 
 
-def adm14_observe(member, q, record):
+def adm14_observe(member, q, record, blob=None):
     from closure_vigence import digest
-    need(digest(record) == ADM14_RECORDS[member], "unreviewed profile scope")
+    records = adm_stem15.PROFILES if adm_stem15.revision(member, blob) else ADM14_RECORDS
+    need(digest(record) == records[member], "unreviewed profile scope")
     if member == "PLAY":
         rows = q["continuity"]["stem14"]
         need([r["predecessor"] for r in rows] == [
@@ -3280,11 +3286,13 @@ def adm09_inputs(member, blob, inputs):
     reviewed = ADM09_STRICT[member]
     if adm14_revision(member, blob):
         reviewed = reviewed | ADM14_INPUTS[member]
+    if adm_stem15.revision(member, blob):
+        reviewed = reviewed | adm_stem15.INPUTS[member]
     return {p: reviewed.get(p, h) for p, h in inputs.items()}
 
 
-def adm09_documents(get, repo, published, current):
-    """Only changed report bytes. No new files, links, modes, renames or submodules."""
+def adm09_documents(get, repo, published, current, *, diagnostic_member=None):
+    """Report bytes by default. STEM-15 has a separate exact diagnostic diff."""
     need(published != current and SHA.fullmatch(published) and SHA.fullmatch(current), "document lineage")
     cmp = get(repo, f"compare/{published}...{current}")
     need(cmp["status"] == "ahead" and cmp["behind_by"] == 0
@@ -3304,6 +3312,9 @@ def adm09_documents(get, repo, published, current):
     before, after = inventory(published), inventory(current)
     need(before.keys() == after.keys(), "file set changed")
     changes = sorted(p for p in before if before[p] != after[p])
+    if diagnostic_member and adm_stem15.revision(diagnostic_member, after[ADM_MATRIX][2]):
+        need(REPOS[diagnostic_member] == repo, "wrong diagnostic repository")
+        return adm_stem15.diagnostic_delta(diagnostic_member, published, before, after)
     allowed = {"qa/stem/STEM-09.md"}
     if repo == REPOS["PLAY"]:
         allowed.add("qa/stem/Auditoria-STEM-UNI-ADM-SCI.html")
@@ -3329,9 +3340,15 @@ def adm09_release(get, member, pin, stage, current):
         sha = marker[:-1].decode("ascii")
         page = get(repo, "actions/runs?" + urlencode({"head_sha": sha, "branch": "main", "per_page": 100}))
         release = observe_adm_pages(get, member, sha, page, read_marker=read_pages_marker, document_head=pin["head"])
-        need(release.get("verified_document_successor") is True and release.get("checkout") == sha,
-             "missing verified publication for document successor")
-        changed = release["documentation_delta"]
+        if adm_stem15.revision(member, pin.get("matrix_blob")):
+            need(release.get("status") == "PUBLISHED_BEFORE_STEM15_DIAGNOSTIC"
+                 and release["checkout"] == sha and release["current_live_verified"] is False
+                 and release["stem15_delta"], "missing prior release for SAC diagnostics")
+            changed = []
+        else:
+            need(release.get("verified_document_successor") is True and release.get("checkout") == sha,
+                 "missing verified publication for document successor")
+            changed = release["documentation_delta"]
     ci = get(repo, f"actions/runs/{release['run_id']}")
     pages = get(repo, f"actions/runs/{release['pages_run']}")
     need(ci["id"] == release["run_id"] and pages["id"] == release["pages_run"]
@@ -3345,7 +3362,9 @@ def adm09_release(get, member, pin, stage, current):
     need(elapsed >= 0, "invalid stage duration")
     return dict(checkout=release["checkout"], ci_run=ci["id"], pages_run=pages["id"],
                 deploy_job=release["deploy_job"], publication_seconds=elapsed,
-                documentation_delta=changed, verified=True)
+                documentation_delta=changed, verified=True,
+                **({"stem15_delta": release["stem15_delta"], "current_live_verified": False}
+                   if "stem15_delta" in release else {}))
 
 
 def adm13_revision(member, blob):
@@ -3516,6 +3535,8 @@ def adm12_observe(member, pin, native, ref, get, fetch):
     proof = native["receipt"]
     sources = {p: h for p, h in ADM12_INPUTS[member].items()
                if p != ADM_MATRIX and not p.startswith(".github/scripts/")}
+    if adm_stem15.revision(member, pin.get("matrix_blob")):
+        sources = adm09_inputs(member, pin["matrix_blob"], sources)
     need(ref["source_blobs"] == sources and ref["repository"] == repo and ref["branch"] == "main"
          and ref["mechanism"] == "STEM-12" and ref["criteria_revision"] == "7.11"
          and ref["new_pass"] == 0 and ref["reuse_authorized"] is False
@@ -3831,7 +3852,7 @@ def adm05_revision(member, blob):
     return blob == ADM05_INPUTS[member][ADM_MATRIX] or adm06_revision(member, blob)
 
 
-def adm05_observation(member, q, checkout, ref, *, successor11=False, successor14=False):
+def adm05_observation(member, q, checkout, ref, *, successor11=False, successor14=False, successor15=False):
     from closure_vigence import digest
     play = member == "PLAY"
     fronts = q["fronts"] if play else [q]
@@ -3852,6 +3873,8 @@ def adm05_observation(member, q, checkout, ref, *, successor11=False, successor1
              "unexpected profile test dependency")
         index_pin = "0c83c5b671bc027d3d133f0fdbc0a0f64e031c0fd65b10f1aa5d8525e9a38cbf"
         dep_pin = "577a8129647ef0d1b114cf674c0cd8215ce8880c457d047f342d9d6a4edeed16"
+    if successor15:
+        index_pin, dep_pin = adm_stem15.paa_dependencies(q, successor14)
     need(digest(indexes) == index_pin, "unreviewed A-H evidence")
     states, sources, dependencies, ids = Counter(), set(), [], set()
     for front, rows in zip(fronts, indexes):
@@ -4011,8 +4034,11 @@ def adm_instrument_delta(member, number, tree):
     current11 = adm11_revision(member, tree.get(ADM_MATRIX))
     current12 = adm12_revision(member, tree.get(ADM_MATRIX))
     current13 = adm13_revision(member, tree.get(ADM_MATRIX))
+    if number == 15 and adm_stem15.revision(member, tree.get(ADM_MATRIX)):
+        return [p for p, expected in adm_stem15.INPUTS[member].items() if tree.get(p) != expected]
     if number == 14 and adm14_revision(member, tree.get(ADM_MATRIX)):
-        return [p for p, expected in ADM14_INPUTS[member].items() if tree.get(p) != expected]
+        shared = adm09_inputs(member, tree[ADM_MATRIX], ADM14_INPUTS[member])
+        return [p for p, expected in shared.items() if tree.get(p) != expected]
     if current13 and number == 13:
         shared = adm09_inputs(member, tree[ADM_MATRIX], ADM13_INPUTS[member])
         return [p for p, expected in shared.items() if tree.get(p) != expected]
@@ -4046,6 +4072,8 @@ def adm_instrument_delta(member, number, tree):
             updates = updates | ADM09_STRICT[member]
         if adm14_revision(member, tree.get(ADM_MATRIX)):
             updates = updates | ADM14_INPUTS[member]
+        if adm_stem15.revision(member, tree.get(ADM_MATRIX)):
+            updates = updates | adm_stem15.INPUTS[member]
         return [p for p, old in inputs.items() if tree.get(p) != updates.get(p, old)]
     if current13 and number == 12:
         return reviewed_inputs(ADM12_INPUTS[member])
@@ -4484,7 +4512,8 @@ def adm_check(member,n,matrix,q,check=None,*,allow_isolated_errors=False):
             adm_check(member, 2, matrix, q, check)
         return adm05_observation(member, q, checkout, matrix["stem_revalidation_20261227_05"],
                                  successor11=not play and adm11_revision(member, check.get("matrix_blob")),
-                                 successor14=not play and adm14_revision(member, check.get("matrix_blob")))
+                                 successor14=not play and adm14_revision(member, check.get("matrix_blob")),
+                                 successor15=not play and adm_stem15.revision(member, check.get("matrix_blob")))
     if n in (2,5) and play:
         graph=q["criterion_dependency_evidence"]
         rows=graph["individual_b_recheck"]["records"]
@@ -4735,10 +4764,14 @@ def reconcile_adm(cells,heads,trees,get,fetch,current_pages=None):
                 changed=(pin or {}).get("changed",{}).get(n)
                 need(not changed,"REVALIDACION_PENDIENTE instrument changed: "+", ".join(changed or []))
                 need(set(titles)<=passed,"positive/negative control unavailable")
-                if n == 14 and pin and adm14_revision(member, pin.get("matrix_blob")):
+                if n == 15 and pin and adm_stem15.revision(member, pin.get("matrix_blob")):
+                    need(all(by[repo, f"STEM-{k:02}"].get("adm_review", {}).get("receipt") == proof
+                             for k in (3, 5, 6, 8)), "missing SAC prerequisites")
+                    result = adm_stem15.review(member, q, pin["head"], matrix["stem15_performance"])
+                elif n == 14 and pin and adm14_revision(member, pin.get("matrix_blob")):
                     need(all(by[repo, f"STEM-{k:02}"].get("adm_review", {}).get("receipt") == proof
                              for k in (1, 2, 5, 6, 7)), "missing profile prerequisites")
-                    result = adm14_observe(member, q, matrix["stem14_profiles"])
+                    result = adm14_observe(member, q, matrix["stem14_profiles"], pin["matrix_blob"])
                 elif n == 13 and pin and adm13_revision(member, pin.get("matrix_blob")):
                     need(all(by[repo, f"STEM-{k:02}"].get("adm_review", {}).get("receipt") == proof
                              for k in (1, 4, 5, 6)), "missing current lineage prerequisites")
