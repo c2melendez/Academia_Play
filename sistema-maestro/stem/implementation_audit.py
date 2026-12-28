@@ -3831,7 +3831,7 @@ def adm05_revision(member, blob):
     return blob == ADM05_INPUTS[member][ADM_MATRIX] or adm06_revision(member, blob)
 
 
-def adm05_observation(member, q, checkout, ref, *, successor11=False):
+def adm05_observation(member, q, checkout, ref, *, successor11=False, successor14=False):
     from closure_vigence import digest
     play = member == "PLAY"
     fronts = q["fronts"] if play else [q]
@@ -3844,6 +3844,14 @@ def adm05_observation(member, q, checkout, ref, *, successor11=False):
              "different STEM-05 reference")
         index_pin = "192e2a517f2310c1035471c3cf8aaee6d21b51e8cbb7629714ade2c06d422a74"
         dep_pin = "d2abaa6df8980a8ea77e1457f2948013a65c0ca7a001b35e32d39e5a29d1cd08"
+    if successor14:
+        # PAA #416 only changed tests/stem-adm-mechanisms.test.js within
+        # the conservative dependency set. Retain native drift and all 8,336 A-H checks.
+        need(successor11 and q["criterion_dependency_snapshot"]["hashes"]["tests/stem-adm-mechanisms.test.js"]
+             == "ed680e663b5071258b250e6f61fcb7e3e0617ae129b74c20229e517377da6e06",
+             "unexpected profile test dependency")
+        index_pin = "0c83c5b671bc027d3d133f0fdbc0a0f64e031c0fd65b10f1aa5d8525e9a38cbf"
+        dep_pin = "577a8129647ef0d1b114cf674c0cd8215ce8880c457d047f342d9d6a4edeed16"
     need(digest(indexes) == index_pin, "unreviewed A-H evidence")
     states, sources, dependencies, ids = Counter(), set(), [], set()
     for front, rows in zip(fronts, indexes):
@@ -4475,7 +4483,8 @@ def adm_check(member,n,matrix,q,check=None,*,allow_isolated_errors=False):
         if play:
             adm_check(member, 2, matrix, q, check)
         return adm05_observation(member, q, checkout, matrix["stem_revalidation_20261227_05"],
-                                 successor11=not play and adm11_revision(member, check.get("matrix_blob")))
+                                 successor11=not play and adm11_revision(member, check.get("matrix_blob")),
+                                 successor14=not play and adm14_revision(member, check.get("matrix_blob")))
     if n in (2,5) and play:
         graph=q["criterion_dependency_evidence"]
         rows=graph["individual_b_recheck"]["records"]
