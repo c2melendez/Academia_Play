@@ -321,3 +321,55 @@ Estado H-09: `CORREGIDA_CANDIDATA`; pendiente validación del workflow de contin
 El consolidado HTML de `c2melendez/desafio-gramatical` queda pendiente: la autorización de esta ejecución limita la escritura a `Academia_Play`; los demás repositorios son solo lectura. Se conserva esta ficha y el enlace al recibo para la sincronización posterior por el coordinador autorizado. No se declara actualizado el HTML.
 
 Próxima acción: completar CI del consumidor, alinear el coordinador main con los nuevos blobs de entrada y autoridad local y el pin vigente, ejecutar contract QA sobre el checkout exacto y conciliar los recibos. No publicar Render ni modificar producción, seguridad o Supabase.
+
+
+## 11. Revalidación 2026-12-28 · STEM-01 UNI
+
+### 11.1 Autoridad, ramas y escritores
+
+Autoridad: decisión del propietario del 16-dic-2026; STEM v2.2 y UNI v6.1 definitivos y vigentes. No se condiciona su vigencia a la migración técnica. Alcance exclusivo: UNI, sin activar normas ADM/SCI.
+
+| Elemento | Rama / SHA observado | Instrumento / evidencia |
+|---|---|---|
+| Coordinación, contratos, matriz | `main` · `8dbfbbaf61a5df20c785a2a71ad7d720cb88e66e` | `sistema-maestro/stem/implementation_audit.py` blob `09b0698250d13f426463768ec15eb88b04e7d8fe` |
+| Consumidor curricular MM-110 | `curriculum/mm110` · `b238f231e63fc5fc71fabe23a58f09860450644f` | `PROMPT_EJECUTOR_REPOSITORIO.md`, `continuity.json`, esta ficha |
+| Auditor local del consumidor | `curriculum/mm110` | `sistema-maestro/stem/implementation_audit.py` blob `15993caf5163ac0f363a4a2a48e5adf397c23c73` |
+| Auditor coordinador | `main` | `sistema-maestro/stem/implementation_audit.py` blob `09b0698250d13f426463768ec15eb88b04e7d8fe` |
+| Sentinel local | `curriculum/mm110` | `policy_sentinel.py` blob `831ecc00f35cdf21025447b6f462cc3c7e7397f2` |
+| Auditor horario de actividad | Solo `main` | `.github/scripts/stem_audit.py` blob `d0b71613bc9b1fe99499b11a055891fe60185482`; no adjudica mecanismos ni consume recibos de implementación. No existe copia en curriculum/mm110. |
+
+### 11.2 Índice, huellas y planificador
+
+- Índice: no se encontró un `index.json` independiente en `sistema-maestro/stem/`. El índice operativo es la matriz coordinadora `cells` + `extended_cells`: 40 celdas base y 35 adicionales, 75 pares únicos repositorio/mecanismo. No se crea un segundo ledger.
+- Huella de autoridad STEM-01: `policy_sentinel.py` `831ecc00`; prueba `test_stem_policy_sentinel.py` `bc80e729`; `CONSTITUCION.md` `5f5f6352`; `RUNBOOK.md` `3d4bfc2d`; `GATES.md` `f246e41a`.
+- La comparación del RUNBOOK con el recibo anterior `026fd8b1` encontró únicamente dos líneas modificadas (110 y 112): actualización de enlaces exactos a UNI/STEM v2.2 y aclaración de la decisión de vigencia. No cambian comandos, precedencia local, gates, enums ni permisos. Constitución y GATES son idénticos; sentinel y sus pruebas también.
+- Huellas transversales del consumidor: `uni_receipts.py` `eefdcf2b`; `mm110_acceptance_receipts.py` `4380f0bd`; `branch_continuity.py` `aa3eb000`; `pace.py` `b1f1ab0c`; sentinel `831ecc00`; auditor local `15993caf`. El grafo UNI del coordinador contiene 8 nodos, `complete=true`, sin `missing` ni `mismatched`.
+- Planificador 7.11: la implementación identificada es `pace.py`; `branch_continuity.py` importa `summarize` y `uni_work_selection`, que alimenta selección advisory y SAC solo con ventanas revisadas. No se encontró un ejecutable separado llamado `planificador-7.11`; no se inventa otro. La salida sin ventanas auténticas conserva `MEASURE`, sin fabricar tasa, ahorro o denominador.
+- Límite de dependencia: el corte coordinador `52334974845` observó cero cambios no revisados en los cinco instrumentos registrados; `boundary_complete=false`, `impact=NO_INDEPENDENCE_PROOF`. Esta incertidumbre se conserva como vigencia pendiente; no se transforma en PASS ni REUSE.
+
+### 11.3 Recibos y ejecución exacta
+
+- Contratos del consumidor: [run 52330189790](https://github.com/c2melendez/Academia_Play/actions/runs/52330189790), SHA `b238f231`, intento 1, job `161846963461`, 1321/1321 OK. Recibo `mm110-contract-receipt` artifact `18063394545`, digest `sha256:ec085c60e0920e308289e32773711a36327b3b0b54bbb4f31a0f021b5e7bb7f6`. La prueba `test_authority_precedence_local_only_and_foreign_change_inert` pasó junto con los cuatro controles del sentinel.
+- Chromium [run 52330189711](https://github.com/c2melendez/Academia_Play/actions/runs/52330189711) y PostgreSQL [run 52330189799](https://github.com/c2melendez/Academia_Play/actions/runs/52330189799): SUCCESS sobre el mismo SHA. Acreditan suites de consumidor, no aceptación curricular.
+- Recibo `stem-uni-receipts` artifact `18063894606`, digest `sha256:b0242e1b58ff49672a6e73f5f1ba093745d076d8bb1d44b6aa05480d17e8b1d2`, conserva `PINNED_PRIOR_VERIFIED_CHECKPOINT` sobre `11b71829`; no se transfiere al HEAD `b238f231`.
+- Auditor coordinador [run 52334974845](https://github.com/c2melendez/Academia_Play/actions/runs/52334974845), main `8dbfbbaf`, artifact `18067755711`, digest `sha256:fa7dfaa0e556eab284a991ce4dc98fd8434caa1e81b8e0d2f8a9057832a66c62`, `errors={}`. `contract_reviews.UNI=INTEROPERABILITY_VERIFIED`; grafo de ocho dependencias completo. La matriz conserva 75 celdas. El corte aún muestra AP/STEM-01 `PARCIAL`: el lector de cierre fija una sola revisión/recibo global `337bac4` y no puede revalidar STEM-01 sin afectar las otras cinco celdas base.
+
+### 11.4 H-10 · El recibo STEM-01 más reciente no es consumido por el lector · `ABIERTA`
+
+- Discrepancia: `reviewed_uni_base_closure` en ambos `implementation_audit.py` fija `UNI_BASE_REVIEW.checkout=337bac4` y el recibo `50108340114/17143991709`. El consumidor actual `b238f231` tiene un recibo exacto posterior y pruebas positivas/negativas de precedencia; el RUNBOOK cambió solo en los dos renglones revisados arriba.
+- Evidencia: run `52330189790`, artifact `18063394545`, 1321/1321; los cinco tests del sentinel están OK. El cierre antiguo no debe reescribirse ni aplicarse a STEM-02/03/04/06/08.
+- Impacto: falso `REVIEW_REQUIRED` para STEM-01 y estado coordinador `PARCIAL`, aunque los blobs del mecanismo y sus pruebas permanecen iguales. No es defecto de producto ni autoriza PASS.
+- Causa: lector sin recibo/checkpoint por celda. Recomendación: introducir override aislado STEM-01 y conservar el recibo global legado para las demás celdas; cubrir blob cambiado, recibo alterado, SHA incorrecto y compatibilidad histórica.
+- Estado de corrección: `CORREGIDA_CANDIDATA` en PR de revalidación; pendiente CI exacta e integración. Alcance: únicamente STEM-01 en los dos lectores. Sin tocar `mm110_closure_inventory.py` ni el residual staged heredado.
+
+### 11.5 Estados y límites
+
+| Dimensión | Estado |
+|---|---|
+| Implementación histórica | `IMPLEMENTADO` en el recibo UNI anterior, conservada sin reescritura. |
+| Implementación observada actual | Sentinel y pruebas exactas presentes; contratos, Chromium y PostgreSQL SUCCESS en `b238f231`. |
+| Trazabilidad | `REVALIDACIÓN PENDIENTE`: lector coordinador/local todavía debe integrar el recibo por celda y registrar la nueva continuidad. |
+| Vigencia | `REVALIDACIÓN PENDIENTE`: frontera de dependencias sin prueba de independencia completa. |
+| Aceptación del producto | No adjudicada; sin PASS, REUSE, despacho, aprobación docente/empírica ni publicación. |
+
+El HTML consolidado `c2melendez/desafio-gramatical/qa/stem/Auditoria-STEM-UNI-ADM-SCI.html` queda pendiente: esta autorización permite escritura solo en Academia_Play; el repositorio externo permanece en solo lectura. Conservar esta ficha y el recibo como fuente para la sincronización posterior por el coordinador. No modificar contenido curricular, Render, producción, seguridad ni Supabase.

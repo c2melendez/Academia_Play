@@ -1219,7 +1219,8 @@ class ReviewedUniBaseClosureTests(unittest.TestCase):
         return {"UNI":dict(UNI_BASE_REVIEW["cells"][key]["blobs"])}
 
     def test_exact_reviewed_base_blobs_close_scope_only(self):
-        from implementation_audit import UNI_BASE_REVIEW,reviewed_uni_base_closure,apply_uni_base_closure
+        from implementation_audit import (UNI_BASE_REVIEW,UNI_BASE_STEM01_RECEIPT,
+            reviewed_uni_base_closure,apply_uni_base_closure)
         for index in (1,2,3,4,6,8):
             key=f"STEM-{index:02d}"
             with self.subTest(stem=key):
@@ -1229,11 +1230,21 @@ class ReviewedUniBaseClosureTests(unittest.TestCase):
                 self.assertEqual(result["status"],"IMPLEMENTATION_SCOPE_VERIFIED")
                 self.assertEqual(result["stem"],key)
                 self.assertEqual(result["scope"],UNI_BASE_REVIEW["cells"][key]["scope"])
-                self.assertEqual(result["reviewed_provenance"]["artifact_id"],17143991709)
-                self.assertEqual(result["reviewed_provenance"]["module_tests"],UNI_BASE_REVIEW["cells"][key]["module_tests"])
+                self.assertEqual(result["reviewed_provenance"]["artifact_id"],
+                                 18063394545 if index==1 else 17143991709)
+                self.assertEqual(result["checkout"],
+                                 "b238f231e63fc5fc71fabe23a58f09860450644f" if index==1
+                                 else "337bac441f4efa8b87916af66344af718772386f")
+                self.assertEqual(result["reviewed_provenance"]["module_tests"],
+                                 UNI_BASE_REVIEW["cells"][key]["module_tests"])
                 self.assertFalse(result["certification_transfer"])
                 self.assertFalse(result["reuse_authorized"])
                 self.assertFalse(result["publication_authorized"])
+                if index==1:
+                    self.assertEqual(result["reviewed_provenance"]["tests_run"],1321)
+                    self.assertEqual(result["delta_review"]["observed_blob"],
+                                     "3d4bfc2d6949b8414c3efd7f54835f9c7892dcd0")
+                    self.assertEqual(UNI_BASE_STEM01_RECEIPT["run_id"],52330189790)
                 cell=derive_cell("AP",index,(),trees,None,None,{},A)
                 apply_uni_base_closure(cell,index,trees)
                 self.assertEqual(cell["state"],"IMPLEMENTADO")
@@ -1244,7 +1255,8 @@ class ReviewedUniBaseClosureTests(unittest.TestCase):
     def test_changed_blob_wrong_index_or_receipt_never_closes(self):
         from copy import deepcopy
         from unittest.mock import patch
-        from implementation_audit import UNI_BASE_REVIEW,reviewed_uni_base_closure,apply_uni_base_closure
+        from implementation_audit import (UNI_BASE_REVIEW,reviewed_uni_base_closure,
+                                           apply_uni_base_closure)
         for index in (1,2,3,4,6,8):
             key=f"STEM-{index:02d}"
             for path in UNI_BASE_REVIEW["cells"][key]["blobs"]:
@@ -1263,13 +1275,19 @@ class ReviewedUniBaseClosureTests(unittest.TestCase):
         reviewed["cells"]["STEM-04"]["module_tests"]=999
         with patch("implementation_audit.UNI_BASE_REVIEW",reviewed):
             self.assertFalse(reviewed_uni_base_closure(4,self.trees("STEM-04"))["closure_authorized"])
+        # A global legacy receipt mutation must not silently replace the per-cell STEM-01 receipt.
+        reviewed=deepcopy(UNI_BASE_REVIEW)
+        reviewed["provenance"]["contracts"]["artifact_id"]=1
+        with patch("implementation_audit.UNI_BASE_REVIEW",reviewed):
+            self.assertFalse(reviewed_uni_base_closure(2,self.trees("STEM-02"))["closure_authorized"])
+        # STEM-01's own receipt and checkout are independently pinned.
         for mutate in (
-            lambda r:r.update(run_id=1), lambda r:r.update(job_id=1),
-            lambda r:r.update(artifact_id=1), lambda r:r.update(digest="sha256:"+"c"*64),
-            lambda r:r.update(tests_run=0), lambda r:r.update(attempt=2),
+            lambda r:r["cells"]["STEM-01"]["provenance"]["contracts"].update(run_id=1),
+            lambda r:r["cells"]["STEM-01"]["provenance"]["contracts"].update(digest="sha256:"+"c"*64),
+            lambda r:r["cells"]["STEM-01"].update(checkout="337bac441f4efa8b87916af66344af718772386f"),
+            lambda r:r["cells"]["STEM-01"].update(module_tests=999),
         ):
-            reviewed=deepcopy(UNI_BASE_REVIEW)
-            mutate(reviewed["provenance"]["contracts"])
+            reviewed=deepcopy(UNI_BASE_REVIEW);mutate(reviewed)
             with patch("implementation_audit.UNI_BASE_REVIEW",reviewed):
                 self.assertFalse(reviewed_uni_base_closure(1,self.trees("STEM-01"))["closure_authorized"])
 

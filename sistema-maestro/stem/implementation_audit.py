@@ -1177,14 +1177,26 @@ def apply_uni_extended_closure(cell,index,trees):
     return review
 
 
-# Technical STEM-01/02/03/04/06/08 base review of the exact native UNI
-# contract execution produced by CI run 50108340114 (head
-# 337bac441f4efa8b87916af66344af718772386f), attempt 1, job 154498272445,
-# artifact 17143991709
-# (sha256:b9d0562f7cb6412c03b4382b8521f717ff6f43cd98f1502db437becb1e75784f).
-# The receipt records 1297/1297 OK contract observations and grants no PASS.
+# Legacy STEM-02/03/04/06/08 base review of the exact native UNI contract
+# execution produced by CI run 50108340114. STEM-01 uses its isolated
+# per-cell receipt below; no other cell inherits that newer receipt.
 UNI_BASE_MODULE_TESTS={"STEM-01":5,"STEM-02":40,"STEM-03":6,
                         "STEM-04":17,"STEM-06":22,"STEM-08":41}
+# Per-cell STEM-01 revalidation: the legacy receipt remains immutable for the other base cells.
+UNI_BASE_LEGACY_CHECKOUT = "337bac441f4efa8b87916af66344af718772386f"
+UNI_BASE_LEGACY_RECEIPT = {"run_id":50108340114,"attempt":1,"job_id":154498272445,
+    "artifact_id":17143991709,"digest":"sha256:b9d0562f7cb6412c03b4382b8521f717ff6f43cd98f1502db437becb1e75784f","tests_run":1297}
+UNI_BASE_STEM01_CHECKOUT = "b238f231e63fc5fc71fabe23a58f09860450644f"
+UNI_BASE_STEM01_RECEIPT = {"run_id":52330189790,"attempt":1,"job_id":161846963461,"artifact_id":18063394545,"digest":"sha256:ec085c60e0920e308289e32773711a36327b3b0b54bbb4f31a0f021b5e7bb7f6","tests_run":1321}
+UNI_BASE_STEM01_DELTA_REVIEW = {
+    "path":"sistema-maestro/RUNBOOK.md",
+    "previous_blob":"026fd8b16bc70dcc54f1f751dd965583a84a1cc7",
+    "observed_blob":"3d4bfc2d6949b8414c3efd7f54835f9c7892dcd0",
+    "changed_lines":[110,112],
+    "impact":"NORMATIVE_REFERENCE_REFRESH_NO_CHANGE_TO_COMMANDS_GATES_PERMISSIONS_OR_LOCAL_PRECEDENCE",
+    "reviewed_at":"2026-12-28",
+}
+
 UNI_BASE_REVIEW={
     "checkout":"337bac441f4efa8b87916af66344af718772386f",
     "provenance":{
@@ -1194,12 +1206,14 @@ UNI_BASE_REVIEW={
                      "tests_run":1297},
     },
     "cells":{
-        "STEM-01":{"scope":"UNI_AUTORIDAD_PRECEDENCIA_LOCAL_SIN_ADM_NI_SCI","module_tests":5,"blobs":{
+        "STEM-01":{"scope":"UNI_AUTORIDAD_PRECEDENCIA_LOCAL_SIN_ADM_NI_SCI","module_tests":5,
+            "checkout":UNI_BASE_STEM01_CHECKOUT,"provenance":{"contracts":UNI_BASE_STEM01_RECEIPT},
+            "delta_review":UNI_BASE_STEM01_DELTA_REVIEW,"blobs":{
             "sistema-maestro/stem/policy_sentinel.py":"831ecc00f35cdf21025447b6f462cc3c7e7397f2",
             "sistema-maestro/tests/test_stem_policy_sentinel.py":"bc80e729f01378c5190fc9a14d3a45a0fd8fc6ab",
             "sistema-maestro/CONSTITUCION.md":"5f5f6352b97dc269071190424a623dcb92c7342c",
-            "sistema-maestro/RUNBOOK.md":"026fd8b16bc70dcc54f1f751dd965583a84a1cc7",
-            "sistema-maestro/GATES.md":"f246e41afddc9461d0887150cdb4db2a74262519"}},
+            "sistema-maestro/RUNBOOK.md":"3d4bfc2d6949b8414c3efd7f54835f9c7892dcd0",
+            "sistema-maestro/GATES.md":"f246e41afddc9461d0887150cdb4db2a74262519}},
         "STEM-02":{"scope":"UNI_ORACULO_INDEPENDIENTE_FIJO_POSITIVO_NEGATIVO","module_tests":40,"blobs":{
             "sistema-maestro/scripts/mm110_f01_oracle.py":"263fd02535ec42f8ad2054172129cf8c092df630",
             "sistema-maestro/scripts/mm110_f01_oracle_worker.py":"e1e8136d7f32f192bf48f9d8dbbd91fe0ce0d7c5",
@@ -1236,32 +1250,36 @@ UNI_BASE_REVIEW={
 def reviewed_uni_base_closure(index,trees):
     key=f"STEM-{index:02d}"
     spec=UNI_BASE_REVIEW["cells"].get(key,{})
+    checkout=spec.get("checkout",UNI_BASE_REVIEW.get("checkout"))
     base={"authority":"REVIEWED_STEM_BASE_IMPLEMENTATION_ONLY","stem":key,
           "scope":spec.get("scope","UNI_BASE_SCOPE_UNKNOWN"),
-          "checkout":UNI_BASE_REVIEW.get("checkout"),
+          "checkout":checkout,
           "certification_transfer":False,"reuse_authorized":False,
           "publication_authorized":False,"closure_authorized":False}
     try:
         need(key in UNI_BASE_MODULE_TESTS and bool(spec),"unreviewed base mechanism")
-        need(UNI_BASE_REVIEW.get("checkout")=="337bac441f4efa8b87916af66344af718772386f",
-             "reviewed checkout changed")
+        if key=="STEM-01":
+            receipt=spec.get("provenance",{}).get("contracts")
+            need(checkout==UNI_BASE_STEM01_CHECKOUT,"STEM-01 reviewed checkout changed")
+            need(receipt==UNI_BASE_STEM01_RECEIPT,"STEM-01 reviewed receipt provenance changed")
+        else:
+            receipt=UNI_BASE_REVIEW["provenance"]["contracts"]
+            need(checkout==UNI_BASE_LEGACY_CHECKOUT,"legacy reviewed checkout changed")
+            need(receipt==UNI_BASE_LEGACY_RECEIPT,"legacy reviewed receipt provenance changed")
         tree=trees.get("UNI",{}) if isinstance(trees,dict) else None
         need(isinstance(tree,dict),"missing UNI tree")
         blobs=spec["blobs"]
         need(all(tree.get(path)==blob for path,blob in blobs.items()),
              "reviewed mechanism or consumer blobs changed")
-        receipt=UNI_BASE_REVIEW["provenance"]["contracts"]
-        need(receipt.get("run_id")==50108340114 and receipt.get("attempt")==1
-             and receipt.get("job_id")==154498272445
-             and receipt.get("artifact_id")==17143991709
-             and receipt.get("digest")=="sha256:b9d0562f7cb6412c03b4382b8521f717ff6f43cd98f1502db437becb1e75784f"
-             and receipt.get("tests_run")==1297
-             and spec.get("module_tests")==UNI_BASE_MODULE_TESTS.get(key),
-             "reviewed receipt provenance changed")
-        return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
+        need(spec.get("module_tests")==UNI_BASE_MODULE_TESTS.get(key),
+             "reviewed module test count changed")
+        result=base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
                      "reviewed_provenance":{**receipt,"module_tests":spec["module_tests"]},
                      "reviewed_blobs":dict(blobs),
-                     "limits":"Technical UNI base scope review on exact checkout and contract receipt. Not product PASS, curriculum acceptance, publication, academic, empirical or manual accessibility approval. Revalidate on mechanism, consumer, test, UI or receipt change."}
+                     "limits":"Technical UNI base scope review on exact mechanism/test blobs and native contract receipt. Not product PASS, curriculum acceptance, publication, academic, empirical or manual accessibility approval. Revalidate on mechanism, consumer, test, UI or receipt change."}
+        if key=="STEM-01":
+            result["delta_review"]=dict(spec["delta_review"])
+        return result
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
