@@ -67,11 +67,15 @@ class ImplementationAuditTests(unittest.TestCase):
         self.assertEqual("UNI_V6", policy["profile"])
         self.assertNotIn("profile", policy_check(get, "AP", REPOS["AP"], B, UNI_V6_SAC, canonical))
 
-        def review(local=tree, upstream=canonical, current_policy=policy):
-            return contract_review(get, "UNI", B, UNI_V6_SAC, local, upstream, current_policy, {})
+        def review(local=tree, upstream=canonical, current_policy=policy, coordinator_tree=None):
+            return contract_review(get, "UNI", B, UNI_V6_SAC, local, upstream, current_policy, {}, coordinator_tree)
 
         with uni_links():
-            success = review()
+            coordinator_tree = {
+                "sistema-maestro/stem/implementation_audit.py": "c" * 40,
+                "sistema-maestro/stem/policy_sentinel.py": "d" * 40,
+            }
+            success = review(coordinator_tree=coordinator_tree)
             self.assertEqual("INTEROPERABILITY_VERIFIED", success["status"])
             self.assertEqual("UNI_V6_EXACT_SCOPE", success["review_profile"])
             self.assertEqual(set(success["uni_v2_2_links"]), set(UNI_PROFILE_TEXT))
@@ -79,6 +83,8 @@ class ImplementationAuditTests(unittest.TestCase):
             self.assertEqual(boundary["unreviewed_changes"], [])
             self.assertFalse(boundary["boundary_complete"])
             self.assertEqual(boundary["impact"], "NO_INDEPENDENCE_PROOF")
+            self.assertEqual(boundary["untracked_pertinent"]["sistema-maestro/stem/implementation_audit.py"]["coordinator"], "c" * 40)
+            self.assertEqual(boundary["untracked_pertinent"]["sistema-maestro/stem/policy_sentinel.py"]["coordinator"], "d" * 40)
             self.assertEqual("REVIEW_REQUIRED", review({**tree, MASTER: A, PACE: A})["status"])
             self.assertEqual("REVIEW_REQUIRED", review(upstream={**canonical, PACE: A})["status"])
             self.assertEqual("REVIEW_REQUIRED", review({**tree, "sistema-maestro/RUNBOOK.md": A})["status"])
