@@ -3057,8 +3057,171 @@ ADM11_CONTROLS = {
 }
 
 
+ADM12_INPUTS = {
+    "PLAY": {
+        ".github/workflows/ci.yml": "1e72cab4f95179f7b9e89c27fb13458e2e293a95",
+        ".github/workflows/adm-e2e-matrix.yml": "e85d884eecb39404085601bae07d5f40c1b2e270",
+        "scripts/qa_m0.py": "03532a5bfa15789aab7f4f58c00ec8a091a42c65",
+        "scripts/test_qa_m0.py": "b73d826e997582621bc47bf49dbe7692bb3fd5b5",
+        "qa/certification/rdg/production-batches.mjs": "22207ce3c9694580081c6950e81056db17e4c727",
+        "qa/certification/rdg/test-incremental-index.mjs": "7736634ee33364284273142840fd9be070676ef4",
+        "qa/certification/rdg/continuity-v242.json": "3e571d86470957b40647e37a168f014a60ee10db",
+        "qa/certification/rdg/plan.schema.json": "136dd7005e0644ec4c66ac36af7115af022fd2ab",
+        "scripts/test-shared-social-cells.mjs": "e9c6cb9856264ea00f6c8b2c3cc4e535a0ee26b7",
+        "scripts/audit-cell-r2-browser.mjs": "9aea626d1cf041a9454293cc393620c1c93b3571",
+        "scripts/audit-uni-successors-browser.mjs": "dc28c9a53d6dcae8e982ee17e4fe9388dcec4441",
+        "scripts/audit-shared-review-browser.mjs": "c8c47d0204c7c026b5037be14f3a4b083221954b",
+        "scripts/audit-m4-browser-r5.mjs": "037ff95f53424547356a0154f5948db00427ea92",
+        "scripts/audit-game-progression.mjs": "5dccaf36b8f1f20bacfa024e914a2e6fe1807ab2",
+        "scripts/audit-spanish-navigation.mjs": "ca702a95ef3e2aa5a67eb9464b4d0dd3131045e7",
+        "scripts/audit-rdg-candidates-browser.mjs": "171dd41b03f36c5f5516c99583e73421d1b36cc2",
+        "scripts/audit-operations-r5-browser.mjs": "34be87374bc33ffa7658be67aa81dcf3ca8700b7",
+        "qa/certification/rdg/criterion-impact.mjs": "6e2f397753f422a3062496b74be2df94fb57a181",
+        ".github/scripts/test_implementation_audit.py": "650813af8e884b21cc45287cc6b0f93c224a15ad",
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "7d678c226e27fa8dca6206fcfb5ba8ca3b9cc331",
+        ".github/scripts/implementation_audit.py": "84a9925da78a3b595377c063b7d7a7b3d29ea213"
+    },
+    "SIM": {
+        ".github/workflows/deploy.yml": "f1661c3bcb7da8ef8d057b3ad70bec8eded31a79",
+        "scripts/run-adm-browser-cohorts.mjs": "ae615ca59ac4482269c0a786802d68a26490f541",
+        "tests/adm-browser-cohort-receipts.test.js": "8c72cd92526706bfeeb74d9c3c7629a9e0d63e88",
+        "tests/adm-cell-reconciled-dossiers.test.js": "0d30272c591d755ba0b275969a31bfc31dc07cfb",
+        "tests/adm-genetics-study.test.js": "19ff170f330cb86e2d56e8ac7ace7f0a3971604e",
+        "tests/check-syntax.test.js": "05cbb2477d647eb8fb45cc6fdf9d8b1b40a37e43",
+        "qa/certification/criterion-impact.mjs": "3eb13f12820a4ae8c2a48884ca27f3dc6f5a0866",
+        "package.json": "63f5bb3d8791a3095baea212f66e2f25afb67018",
+        "scripts/audit-adm-r146-published-browser.mjs": "9615e7999dc21307aef0de8c12427d45eb49f135",
+        "scripts/audit-adm-r184-published-browser.mjs": "61193ecd422382ed547a02793750a4af4b1b059b",
+        "scripts/audit-adm-r88-browser.mjs": "5e25ac9d75b36e1402306840d0ec759f534b9060",
+        "scripts/audit-adm-r92-browser.mjs": "26096df44ba3714934818832e9defb23b02088e3",
+        "scripts/audit-adm-r94-browser.mjs": "da19de7511c2a733da58a882c3e49995eaa67282",
+        "qa/certification/production-batches.mjs": "0154761fe75b4c40324ff7ca4bffc920617a3874",
+        ".github/scripts/test_stem_audit.py": "c6ca6b7ee1a229bb03ab183c232f7a87631f7c24",
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "8cada17b72999d01186aceba4c7cf2f6c2dae583",
+        ".github/scripts/stem_audit.py": "0921a1124452ba8d9f6f10a8fc0e5a2d71fe1df1"
+    }
+}
+ADM12_M4 = {"privacy", "gameplay", "spanish", "reading", "operations", "cell_fixture",
+            "cell_public", "uni_successors", "shared_review_candidates"}
+
+
+def adm12_revision(member, blob):
+    return blob == ADM12_INPUTS[member][ADM_MATRIX]
+
+
+def adm12_workers(play, lines):
+    if play:
+        results = [s for s in lines if s.startswith("M4_AUDIT_RESULT ")]
+        need(sorted(results) == sorted(f"M4_AUDIT_RESULT {k} exit=0" for k in ADM12_M4)
+             and not any(s.startswith("Missing isolated M4 receipt") for s in lines),
+             "failed, missing or duplicate M4 worker")
+        return {"audits": len(results)}
+    def records(prefix):
+        return [json.loads(s[len(prefix):]) for s in lines if s.startswith(prefix)]
+    need(not records("ADM_R98_FAILURE "), "failed R98 worker")
+    lanes, summaries = records("ADM_R98_LANE "), records("ADM_R98_SUMMARY ")
+    need(len(lanes) == 3 and len(summaries) == 1 and summaries[0]["results"] == lanes
+         and summaries[0]["errors"] == [] and summaries[0]["semantic_pass"] == 0
+         and summaries[0]["paths"] == 400 and summaries[0]["installations"] == 1
+         and {x["lane"]: (x["ids"], x["paths"]) for x in lanes} ==
+         {"matematicas": (18, 144), "espanol": (20, 160), "naturales": (12, 96)}, "R98 drift")
+    for n in (146, 184):
+        need(records(f"ADM_R{n}_PUBLISHED ") == [{"ids": 150, "paths": 1200, "new_pass": 0}],
+             "incomplete published browser cohort")
+    return {"r98_seconds": summaries[0]["seconds"], "lane_seconds": sum(x["seconds"] for x in lanes),
+            "paths": 2800}
+
+
+def adm12_compare(parts, observed, sha, run, play):
+    from closure_vigence import digest
+    need(len(parts) == (9 if play else 5) and observed.keys() == parts.keys(), "partition union")
+    total = 0
+    for path, (_, size, fingerprint) in parts.items():
+        row = observed[path]
+        items = row.get("results", row.get("records"))
+        need(isinstance(items, list) and len(items) == size > 0 and digest(items) == fingerprint
+             and not row.get("issues") and not row.get("failures") and row.get("status", "PASS") == "PASS"
+             and row.get("new_pass", 0) == 0 and row.get("summary", {}).get("new_pass", 0) == 0
+             and all(row[k] == sha for k in ("sha", "checkout_sha", "checkout") if k in row),
+             "changed browser evidence: " + path)
+        if not play:
+            need(row["checkout"] == sha and str(row["run_id"]) == str(run)
+                 and len({item["id"] for item in items}) == size
+                 and all(item["study_paths"] == item["exam_review_paths"] == 4
+                         and item["semantic_status"] == "REVIEW" and len(item["checks"]) == 8
+                         for item in items), "PAA identity or coverage mismatch")
+        total += size
+    need(total == (81 if play else 350), "browser inventory mismatch")
+    return total
+
+
+def adm12_observe(member, pin, native, ref, get, fetch):
+    import io
+    import zipfile
+    from adm_evidence import decode_adm_receipt, MAX_BYTES
+    from runner_evidence import verify_archive_checkout
+    from closure_vigence import exact_native_receipt
+    play, repo = member == "PLAY", REPOS[member]
+    sha, run = pin["head"], pin["ci_run"]
+    proof = native["receipt"]
+    sources = {p: h for p, h in ADM12_INPUTS[member].items()
+               if p != ADM_MATRIX and not p.startswith(".github/scripts/")}
+    need(ref["source_blobs"] == sources and ref["repository"] == repo and ref["branch"] == "main"
+         and ref["mechanism"] == "STEM-12" and ref["criteria_revision"] == "7.11"
+         and ref["new_pass"] == 0 and ref["reuse_authorized"] is False
+         and ref["publication_authorized"] is False, "wrong browser contract")
+    need(native["decision"] == "OBSERVED_NATIVE_M0" and native["checkout"] == sha
+         and exact_native_receipt(proof, sha) and proof["run_id"] == run
+         and proof["job_id"] == pin["job_id"] and native["obligations"] == (31 if play else 7),
+         "wrong browser M0")
+    names = (["preflight", "verificar", "M4 - navegadores reales y privacidad de solicitudes"]
+             if play else ["validate", "browser-adm"])
+    jobs = adm_stem09.jobs_for(get, repo, run, sha, names)
+    job = jobs[names[-1]]
+    need(job["conclusion"] == "success" and jobs[names[-2]]["id"] == pin["job_id"], "browser job")
+    log = fetch(repo, f"actions/jobs/{job['id']}/logs").decode()
+    verify_archive_checkout(log, repo, sha)
+    result = adm12_workers(play, adm_stem09.lines(log))
+    observed, receipts = {}, []
+    parts = ref["partitions"]
+    for archive in ref["archives"]:
+        name = archive["name"]
+        page = get(repo, f"actions/runs/{run}/artifacts?name={name}&per_page=100")
+        need(page["total_count"] == len(page["artifacts"]) == 1, "ambiguous browser archive")
+        a = page["artifacts"][0]
+        origin = a["workflow_run"]
+        need(a["name"] == name and not a["expired"] and origin["id"] == run and origin["head_sha"] == sha
+             and f"Artifact {name}.zip successfully finalized. Artifact ID {a['id']}" in log
+             and "SHA256 digest of uploaded artifact zip is " + a["digest"].removeprefix("sha256:") in log,
+             "browser archive origin")
+        raw = fetch(repo, f"actions/artifacts/{a['id']}/zip")
+        need(a["digest"] == "sha256:" + hashlib.sha256(raw).hexdigest(), "wrong browser digest")
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            need(sum(x.file_size for x in z.infolist()) <= MAX_BYTES, "oversized browser receipt")
+            for path, item in parts.items():
+                if item[0] == archive["id"]:
+                    need(path not in observed and z.namelist().count(path) == 1, "browser output collision")
+                    observed[path] = decode_adm_receipt(z.read(path))
+        receipts.append(dict(name=name, artifact_id=a["id"], digest=a["digest"]))
+    records = adm12_compare(parts, observed, sha, run, play)
+    producer = get(repo, f"actions/runs/{run}")
+    need(producer["id"] == run and producer["head_sha"] == sha and producer["run_attempt"] == 1
+         and producer["repository"]["full_name"] == repo and producer["event"] == "push"
+         and producer["head_branch"] == "main" and producer["conclusion"] == "success", "run drift")
+    start = datetime.fromisoformat(producer["created_at"].replace("Z", "+00:00"))
+    starts = [datetime.fromisoformat(x["started_at"].replace("Z", "+00:00")) for x in jobs.values()]
+    stops = [datetime.fromisoformat(x["completed_at"].replace("Z", "+00:00")) for x in jobs.values()]
+    need(start <= min(starts) <= max(stops), "invalid CI timeline")
+    return dict(result, records=records, partitions=len(parts), checkout=sha, ci_run=run,
+                queue_seconds=(min(starts)-start).total_seconds(),
+                job_span_seconds=(max(stops)-min(starts)).total_seconds(), attempts=1,
+                browser_job=job["id"], archives=receipts, browser_seconds=adm_stem09.duration(job),
+                runner_seconds=sum(adm_stem09.duration(j) for j in jobs.values()),
+                new_pass=0, reuse_authorized=False, saved_seconds=None)
+
+
 def adm11_revision(member, blob):
-    return blob == ADM11_INPUTS[member][ADM_MATRIX]
+    return blob == ADM11_INPUTS[member][ADM_MATRIX] or adm12_revision(member, blob)
 
 
 def adm11_front(front, play):
@@ -3484,7 +3647,10 @@ def adm_instrument_delta(member, number, tree):
     current09 = adm09_revision(member, tree.get(ADM_MATRIX))
     current10 = adm10_revision(member, tree.get(ADM_MATRIX))
     current11 = adm11_revision(member, tree.get(ADM_MATRIX))
-    if current11 and number == 11:
+    current12 = adm12_revision(member, tree.get(ADM_MATRIX))
+    if current12 and number == 12:
+        return [p for p, expected in ADM12_INPUTS[member].items() if tree.get(p) != expected]
+    if current11 and not current12 and number == 11:
         return [p for p, expected in ADM11_INPUTS[member].items() if tree.get(p) != expected]
     if current10 and not current11 and number == 10:
         return [p for p, expected in ADM10_INPUTS[member].items() if tree.get(p) != expected]
@@ -3504,7 +3670,11 @@ def adm_instrument_delta(member, number, tree):
             updates = updates | ADM10_INPUTS[member]
         if current11:
             updates = updates | ADM11_INPUTS[member]
+        if current12:
+            updates = updates | ADM12_INPUTS[member]
         return [p for p, old in inputs.items() if tree.get(p) != updates.get(p, old)]
+    if current12 and number == 11:
+        return reviewed_inputs(ADM11_INPUTS[member])
     if current11 and number == 10:
         return reviewed_inputs(ADM10_INPUTS[member])
     if number == 9 and current10:
@@ -4186,7 +4356,12 @@ def reconcile_adm(cells,heads,trees,get,fetch,current_pages=None):
                 changed=(pin or {}).get("changed",{}).get(n)
                 need(not changed,"REVALIDACION_PENDIENTE instrument changed: "+", ".join(changed or []))
                 need(set(titles)<=passed,"positive/negative control unavailable")
-                if n == 11 and pin and adm11_revision(member, pin.get("matrix_blob")):
+                if n == 12 and pin and adm12_revision(member, pin.get("matrix_blob")):
+                    try:
+                        result = adm12_observe(member, pin, q["_verified_m0"], matrix["stem12_browser"], get, fetch)
+                    except Exception as exc:
+                        raise ValueError("STEM-12: " + (str(exc)[:75] if isinstance(exc, ValueError) else provider_error_reason(exc))) from exc
+                elif n == 11 and pin and adm11_revision(member, pin.get("matrix_blob")):
                     result = adm11_observe(member, pin, q, matrix["stem_revalidation_20261227_11"])
                 elif n == 10 and pin and adm10_revision(member, pin.get("matrix_blob")):
                     try:
