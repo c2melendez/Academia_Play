@@ -1369,7 +1369,7 @@ def read_pages_marker(member):
         need(response.geturl()==url,"unexpected Pages marker URL")
         return response.read(81)
 
-def observe_adm_pages(get,member,checkout,page,read_marker=read_pages_marker):
+def observe_adm_pages(get,member,checkout,page,read_marker=read_pages_marker,*,document_head=None):
     """Current technical publication observation, not acceptance or a historical receipt."""
     from adm_evidence import WORKFLOWS
     base={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","provider":"GITHUB_PAGES",
@@ -1413,6 +1413,14 @@ def observe_adm_pages(get,member,checkout,page,read_marker=read_pages_marker):
         for name in ("Reconfirmar main y CI antes de publicar",deploy_step):
             step(by_name["deploy"],name)
         need(read_marker(member)==(checkout+"\n").encode("ascii"),"public Pages marker differs from expected checkout")
+        if document_head is not None:
+            step(by_name["deploy"], "Verificar SHA servido por GitHub Pages")
+            delta = adm09_documents(get, repo, checkout, document_head)
+            need(head(get,repo,"main")==document_head, "main moved during documentation check")
+            return base | dict(status="PUBLISHED_BEFORE_DOCUMENT_UPDATE", checkout=checkout,
+                               verified_document_successor=True, documentation_delta=delta,
+                               run_id=ci["id"], pages_run=pages["id"], pages_attempt=pages["run_attempt"],
+                               deploy_job=by_name["deploy"]["id"])
         need(head(get,repo,"main")==checkout,"main moved during Pages observation")
         return base|{"status":"PAGES_NATIVE_CI_AND_MARKER_SHA_MATCH","checkout":checkout,
                      "current_live_verified":True,"run_id":ci["id"],"pages_run":pages["id"],
@@ -3166,8 +3174,102 @@ ADM13_SUCCESSORS = {
 }
 
 
+# STEM-09 successor. No historical revision accepts these blobs by default.
+ADM09_STRICT = {
+    "PLAY": {
+        "scripts/wait-exact-ci.mjs": "3a26e8ee9dd489adc1fc7481a610432a23b22ae0",
+        "src/test/wait-exact-ci.test.ts": "11fdf138a8e624dd858a0c7732831a28c0008d08",
+        ".github/scripts/implementation_audit.py": "034d67addb60321fd8f83667c966856c51ae3c1f",
+        ".github/scripts/test_implementation_audit.py": "e4b709863065c3bcf1ee5a6efc03f8f1e7f895a5",
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "84d5170df8ed4eb7269016bbc5a1b3462f6d7d45"
+    },
+    "SIM": {
+        "scripts/wait-exact-ci.mjs": "aaa7164986abb58c36e6bc1ac85dbea0832c0201",
+        "tests/wait-exact-ci.test.js": "b79e66e6607e0f412c767c0dc9469a401d852252",
+        ".github/scripts/stem_audit.py": "c4dedd4c8b98c55f44e7d9a072bdca953044123c",
+        ".github/scripts/test_stem_audit.py": "34e996f52527f65bd3b896bd5f615b9554effef4",
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "9e710b373a50fdb7ac79bef6d3ae130c0f52a82d"
+    }
+}
+
+
+def adm09_strict(member, blob):
+    return blob == ADM09_STRICT[member][ADM_MATRIX]
+
+
+def adm09_inputs(member, blob, inputs):
+    if not adm09_strict(member, blob):
+        return inputs
+    return {p: ADM09_STRICT[member].get(p, h) for p, h in inputs.items()}
+
+
+def adm09_documents(get, repo, published, current):
+    """Only changed report bytes. No new files, links, modes, renames or submodules."""
+    need(published != current and SHA.fullmatch(published) and SHA.fullmatch(current), "document lineage")
+    cmp = get(repo, f"compare/{published}...{current}")
+    need(cmp["status"] == "ahead" and cmp["behind_by"] == 0
+         and cmp["merge_base_commit"]["sha"] == published, "unrelated publication")
+
+    def inventory(sha):
+        commit = get(repo, "git/commits/" + sha)
+        tree = commit["tree"]["sha"]
+        need(commit["sha"] == sha and SHA.fullmatch(tree), "Git commit or root tree mismatch")
+        manifest = get(repo, "git/trees/" + tree + "?recursive=1")
+        need(manifest["sha"] == tree and manifest["truncated"] is False, "truncated or mismatched Git inventory")
+        leaves = [r for r in manifest["tree"] if r["type"] != "tree"]
+        index = {r["path"]: (r["mode"], r["type"], r["sha"]) for r in leaves}
+        need(len(leaves) == len(index) and ADM_MATRIX in index, "ambiguous tree")
+        return index
+
+    before, after = inventory(published), inventory(current)
+    need(before.keys() == after.keys(), "file set changed")
+    changes = sorted(p for p in before if before[p] != after[p])
+    allowed = {"qa/stem/STEM-09.md"}
+    if repo == REPOS["PLAY"]:
+        allowed.add("qa/stem/Auditoria-STEM-UNI-ADM-SCI.html")
+    need(changes and set(changes) <= allowed and
+         all(before[p][:2] == after[p][:2] == ("100644", "blob") for p in changes),
+         "not an isolated STEM-09 report change")
+    return changes
+
+
+def adm09_release(get, member, pin, stage, current):
+    """Report the actual deployed SHA separately. Never mark skipped jobs successful."""
+    repo = REPOS[member]
+    need(stage["consumption"].get("json_contract") == "UNIQUE_KEYS_FINITE_V1",
+         "unverified M0 decoder")
+    if stage["live_verified"]:
+        release = current
+        need(release["checkout"] == pin["head"], "release mismatch")
+        changed = []
+    else:
+        need(stage["deploy"] == "skipped", "deploy failed or cancelled")
+        marker = read_pages_marker(member)
+        need(re.fullmatch(rb"[0-9a-f]{40}\n", marker), "invalid served marker")
+        sha = marker[:-1].decode("ascii")
+        page = get(repo, "actions/runs?" + urlencode({"head_sha": sha, "branch": "main", "per_page": 100}))
+        release = observe_adm_pages(get, member, sha, page, read_marker=read_pages_marker, document_head=pin["head"])
+        need(release.get("verified_document_successor") is True and release.get("checkout") == sha,
+             "missing verified publication for document successor")
+        changed = release["documentation_delta"]
+    ci = get(repo, f"actions/runs/{release['run_id']}")
+    pages = get(repo, f"actions/runs/{release['pages_run']}")
+    need(ci["id"] == release["run_id"] and pages["id"] == release["pages_run"]
+         and ci["head_sha"] == pages["head_sha"] == release["checkout"]
+         and ci["event"] == "push" and pages["event"] == "workflow_run"
+         and ci["run_attempt"] == pages["run_attempt"] == 1
+         and ci["conclusion"] == pages["conclusion"] == "success"
+         and ci["repository"]["full_name"] == pages["repository"]["full_name"] == repo,
+         "different publication attempt")
+    elapsed = (when(pages["updated_at"]) - when(ci["created_at"])).total_seconds()
+    need(elapsed >= 0, "invalid stage duration")
+    return dict(checkout=release["checkout"], ci_run=ci["id"], pages_run=pages["id"],
+                deploy_job=release["deploy_job"], publication_seconds=elapsed,
+                documentation_delta=changed, verified=True)
+
+
 def adm13_revision(member, blob):
-    return blob == ADM13_INPUTS[member][ADM_MATRIX]
+    return blob == ADM13_INPUTS[member][ADM_MATRIX] or adm09_strict(member, blob)
 
 
 def adm13_lineage(repo, pr, run, head, workflow, job, lines, ref):
@@ -3216,7 +3318,8 @@ def adm13_observe(member, pin, ref, get, fetch):
     play = member == "PLAY"
     expected = set() if play else {"adm-cell-repaired-exclusive-browser-h", "adm-cell-repaired-study-browser-h"}
     need(ref["repository"] == repo and ref["mechanism"] == "STEM-13" and ref["branch"] == "main"
-         and ref["source_blobs"] == {p: b for p, b in ADM13_INPUTS[member].items()
+         and ref["source_blobs"] == {p: b for p, b in adm09_inputs(
+             member, pin.get("matrix_blob"), ADM13_INPUTS[member]).items()
                                      if p != ADM_MATRIX and not p.startswith(".github/scripts/")}
          and ref["criteria_revision"] == "7.11" and ref["planner"] == "REVIEW_FULL_NATIVE_SCOPE"
          and set(ref["expected"]) == expected and ref["new_pass"] == 0
@@ -3817,7 +3920,8 @@ def adm_instrument_delta(member, number, tree):
     current12 = adm12_revision(member, tree.get(ADM_MATRIX))
     current13 = adm13_revision(member, tree.get(ADM_MATRIX))
     if current13 and number == 13:
-        return [p for p, expected in ADM13_INPUTS[member].items() if tree.get(p) != expected]
+        shared = adm09_inputs(member, tree[ADM_MATRIX], ADM13_INPUTS[member])
+        return [p for p, expected in shared.items() if tree.get(p) != expected]
     if current12 and not current13 and number == 12:
         return [p for p, expected in ADM12_INPUTS[member].items() if tree.get(p) != expected]
     if current11 and not current12 and number == 11:
@@ -3844,6 +3948,8 @@ def adm_instrument_delta(member, number, tree):
             updates = updates | ADM12_INPUTS[member]
         if current13:
             updates = updates | ADM13_INPUTS[member]
+        if adm09_strict(member, tree.get(ADM_MATRIX)):
+            updates = updates | ADM09_STRICT[member]
         return [p for p, old in inputs.items() if tree.get(p) != updates.get(p, old)]
     if current13 and number == 12:
         return reviewed_inputs(ADM12_INPUTS[member])
@@ -4553,13 +4659,21 @@ def reconcile_adm(cells,heads,trees,get,fetch,current_pages=None):
                         raise ValueError("STEM-10: " + provider_error_reason(exc)) from exc
                 elif n == 9 and pin and adm09_revision(member, pin.get("matrix_blob")):
                     try:
+                        strict = adm09_strict(member, pin["matrix_blob"])
+                        ref = matrix["stem_revalidation_20261228_09" if strict else "stem_revalidation_20261227_09"]
+                        if strict:
+                            need(all(by[repo, f"STEM-{k:02}"].get("adm_review", {}).get("receipt") == proof
+                                     for k in (1, 3, 4, 5)), "missing STEM-09 prerequisites")
                         result = adm_stem09.observe(
-                            member, repo, pin, q["_verified_m0"], matrix["stem_revalidation_20261227_09"],
+                            member, repo, pin, q["_verified_m0"], ref,
                             q["_stem09_producer_log"], get, fetch, (current_pages or {}).get(member, {}))
                     except Exception as exc:
                         raise ValueError("STEM-09: " + provider_error_reason(exc)) from exc
                     reviews[member]["stage_observation"] = result
-                    need(result["live_verified"], "STEM-09: deploy skipped, public marker pending")
+                    if strict:
+                        result["release"] = adm09_release(get, member, pin, result, (current_pages or {})[member])
+                    else:
+                        need(result["live_verified"], "STEM-09: deploy skipped, public marker pending")
                 else:
                     result=adm_check(member,n,matrix,q,pin,allow_isolated_errors=bool(pin))
                 entry={"receipt":proof,"matrix_blob":pin["matrix_blob"] if pin else ADM_REVIEW[member][1],
@@ -4572,8 +4686,10 @@ def reconcile_adm(cells,heads,trees,get,fetch,current_pages=None):
                 if pin and pin.get("base_head"):
                     entry["successor_of"]=pin["base_head"]
                 if pin and n==9:
-                    entry["pages_receipt"]={"run_id":pin["pages_run"],"workflow_id":pin["pages_workflow"],
-                        "checkout":pin["head"],"conclusion":"success"}
+                    release = result.get("release", {})
+                    entry["pages_receipt"]={"run_id":release.get("pages_run", pin["pages_run"]),
+                        "workflow_id":pin["pages_workflow"], "checkout":release.get("checkout", pin["head"]),
+                        "conclusion":"success"}
                 c["adm_review"]=entry
             except (KeyError,TypeError,ValueError,AttributeError,IndexError) as exc:
                 reviews[member]["pending"].append([c["stem"],str(exc)[:100]])
