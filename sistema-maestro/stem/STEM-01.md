@@ -354,6 +354,7 @@ El auditor local de `curriculum/mm110` había proyectado `INTEROPERABILITY_VERIF
 | `uni_receipts.py` | — | `eefdcf2bf6de9faeeb0f1bd8e58c09d5f73e4f4f` |
 | `mm110_acceptance_receipts.py` | — | `4380f0bdaa53ca948bc1a408d054c0ebd65a477f` |
 | `pace.py` | — | `b1f1ab0c195d565b355eccb407c5b22665915333` |
+| `continuity.schema.json` | `b3120e4be9b1b91795afdaf7cc21fab9556d3b69` | `b3120e4be9b1b91795afdaf7cc21fab9556d3b69` (PR #375 candidato; blob idéntico) |
 | `PROMPT_EJECUTOR_REPOSITORIO.md` | — | `0e3f6fa65c290a9e2452acc4fc1642d6ee89f691` |
 | `PROMPT_MAESTRO.md` local | — | `dd9293a1ed7c81acb113382a3e1a9894f3007b9d` |
 | `RUNBOOK.md` | — | `3d4bfc2d6949b8414c3efd7f54835f9c7892dcd0` |
