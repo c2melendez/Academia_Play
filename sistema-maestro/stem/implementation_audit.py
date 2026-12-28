@@ -3193,14 +3193,94 @@ ADM09_STRICT = {
 }
 
 
+ADM14_INPUTS = {
+    "PLAY": {
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "aef2e5ea4f444b71f412e00b85dd8851a4ec08ca",
+        ".github/workflows/ci.yml": "1e72cab4f95179f7b9e89c27fb13458e2e293a95",
+        "qa/certification/rdg/incremental-index.mjs": "c732b92c8b64310dd67e1b744b7a7983dc293f13",
+        "qa/certification/rdg/test-incremental-index.mjs": "7736634ee33364284273142840fd9be070676ef4",
+        "qa/certification/rdg/test-validate.mjs": "1a5d6aac15aec514195f4b29a2294256656eea56",
+        "qa/certification/rdg/validate.mjs": "edb17ed102ca22d2b93520e669c9918f0f14fd6d",
+        "qa/certification/batch-state.json": "45b55cc310e1f21f3121f22c5fb89a2dbfb3d5dd",
+        "qa/certification/rdg/continuity-v242.json": "3e571d86470957b40647e37a168f014a60ee10db",
+        "src/test/rdg-uni-bridge-successors.test.tsx": "ac99c5f89d564229fccdb4eb996d70b6c4749933",
+        ".github/workflows/pages-docente.yml": "191db837afebc5c1479679a5ac1f6ffc1bffcdb3",
+        "src/routes/index.tsx": "6f0e0e0252ca8dde8a3247efa90bddeb4f340d1d",
+        "qa/certification/rdg/plans/NATURALES-01-Celula-R4-UNI-candidate.json": "050003476ae9962c112ae007a735c72e9538d80e",
+        "qa/certification/rdg/contracts/NATURALES-01-Celula-R4.json": "26d382d49b250efb8a390d8403b754cf629f71ce",
+        "src/components/review/CellReviewR4.tsx": "4182993bec4080966690b450c4b08d67577949fa",
+        "qa/certification/rdg/evidence/ADM-Celula-R4-Pages-publicacion.json": "92db0723e784695a138f68d0b2b77ce7bfc61e11",
+        "qa/certification/rdg/plans/MAT-ARIT-01-R6-UNI-candidate.json": "b95a73a7d4020c3a2144b3f8e58dc9344697ad90",
+        "qa/certification/rdg/contracts/MAT-ARIT-01-R5.json": "c61a07c3236028ab441151b2a788f571c3a97e05",
+        "src/components/review/OperationsReviewR6.tsx": "5b5faf69eba3a7681154a680d98a30ef676fede4",
+        "src/components/review/OperationsReviewR5.tsx": "2126c5c5aec8293eb44c1bfaacc3b9fdbce9d259",
+        "qa/certification/rdg/evidence/MAT-ARIT-01-R5-publication.json": "a042333736dd51189b276de774ae1ad316d2ea78",
+        ".github/scripts/implementation_audit.py": "3ed4218fd8183873a5dd1ce01c7fd2d1c051e0fd",
+        ".github/scripts/test_implementation_audit.py": "f5f3a89fe66898a0f9b7cb1179992c6342ad38ad"
+    },
+    "SIM": {
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "8d54fcf0dd8125efb5d3f753347902d70aa1b21f",
+        ".github/workflows/deploy.yml": "f1661c3bcb7da8ef8d057b3ad70bec8eded31a79",
+        "qa/certification/cell-current-parity.mjs": "5925db9805b3bd30b3cfb80c7276d886968390f0",
+        "qa/certification/cell-study-local-g-review.mjs": "60bed15b1fbd0df1a28947c092784e07eead97f1",
+        "scripts/adm-cell-ce03-study-g.mjs": "7b2960c2e11ec0625e8c6cdb4984e5bebdaf02ce",
+        "scripts/adm-cell-current-route.mjs": "73f10454eec08e5020cb1d24d0f9d028d1cd9adf",
+        "tests/adm-arithmetic-rank-pc-pf.test.js": "bfb5e41931ed2827d1ad0ecad93fa8eb450d6156",
+        "tests/adm-cell-c09-adjudication.test.js": "ba081d28e5f71e1b32e81b953aa0559605d657c9",
+        "scripts/phuma-pair-baseline.mjs": "bf71a61b2034c63431441a47112548f2f65b182c",
+        "tests/stem-adm-mechanisms.test.js": "bcc0a8f7573ee0d2dc799974d2044cf5aac707eb",
+        ".github/workflows/pages-docente.yml": "2920dfb4830f730097af1e400c8ac16312c5a77b",
+        ".github/workflows/adm-cell-ce03-study-g.yml": "efb3a7cb65e197db8ce9e420fb83c936e1e7fe31",
+        ".github/scripts/stem_audit.py": "ffd794724fc0a1c7177cb0aaa020c136f7c708f3",
+        ".github/scripts/test_stem_audit.py": "f1bc99e2e244212eebe5195abfb846c7d70da51f"
+    }
+}
+ADM14_RECORDS = {
+    "PLAY": "749a9eccfa04c8bb40f36867e95381e1b8e57756f671dffb8365dcc8ef829140",
+    "SIM": "23cae63da70640a7712e64d70d5a3c1e8fbb622e3b966e9195ac52a6c66abf83"
+}
+# Independently reviewed route identities, including the actual dispatch, historical
+# evidence, PHUMA pages and dependency differences. Never derive from today's CI.
+ADM14_ROUTE_DIGEST = "30d8bba592e5de8dea946facc127710c29fb2964efd90514857a6a35619b1a5a"
+ADM14_PROVIDER = "3d99d26d642ede0f92fe1755ab1b37275b4b088d"
+
+
+def adm14_revision(member, blob):
+    return blob == ADM14_INPUTS[member][ADM_MATRIX]
+
+
+def adm14_observe(member, q, record):
+    from closure_vigence import digest
+    need(digest(record) == ADM14_RECORDS[member], "unreviewed profile scope")
+    if member == "PLAY":
+        rows = q["continuity"]["stem14"]
+        need([r["predecessor"] for r in rows] == [
+            "qa/certification/rdg/contracts/NATURALES-01-R205.json",
+            "qa/certification/rdg/contracts/MAT-ARIT-01-R4.json"], "wrong historical selection")
+        local = "predecessor"
+    else:
+        observation = q["uni_profile_observation"]
+        rows = observation["profiles"]
+        need(observation["new_pass"] == 0 and observation["authority"] == "OBSERVATION_ONLY_NO_PASS_NO_REUSE"
+             and all(r["checkout"] == ADM14_PROVIDER for r in rows), "foreign Play provider")
+        local = "checkout"
+    shared = [{k: v for k, v in r.items() if k != local} for r in rows]
+    need(digest(shared) == ADM14_ROUTE_DIGEST, "unreviewed UNI routes or publication evidence")
+    return {"profiles": rows, "route_digest": ADM14_ROUTE_DIGEST, "new_pass": 0,
+            "product": "REVIEW", "promotion_authorized": False}
+
+
 def adm09_strict(member, blob):
-    return blob == ADM09_STRICT[member][ADM_MATRIX]
+    return blob == ADM09_STRICT[member][ADM_MATRIX] or adm14_revision(member, blob)
 
 
 def adm09_inputs(member, blob, inputs):
     if not adm09_strict(member, blob):
         return inputs
-    return {p: ADM09_STRICT[member].get(p, h) for p, h in inputs.items()}
+    reviewed = ADM09_STRICT[member]
+    if adm14_revision(member, blob):
+        reviewed = reviewed | ADM14_INPUTS[member]
+    return {p: reviewed.get(p, h) for p, h in inputs.items()}
 
 
 def adm09_documents(get, repo, published, current):
@@ -3567,6 +3647,8 @@ def adm11_observe(member, pin, q, ref):
     proof = native["receipt"]
     sources = {p: b for p, b in ADM11_INPUTS[member].items()
                if p != ADM_MATRIX and not p.startswith(".github/scripts/")}
+    if adm14_revision(member, pin.get("matrix_blob")):
+        sources = adm09_inputs(member, pin["matrix_blob"], sources)
     need(ref["source_blobs"] == sources and ref["repository"] == REPOS[member]
          and ref["mechanism"] == "STEM-11" and ref["criteria_revision"] == "7.11"
          and ref["new_pass"] == 0 and ref["reuse_authorized"] is False
@@ -3602,6 +3684,8 @@ def adm10_observe(member, pin, native, ref, passed, get, fetch):
                if p != ADM_MATRIX and not p.startswith(".github/scripts/")}
     if adm11_revision(member, pin.get("matrix_blob")):
         sources = {p: ADM11_INPUTS[member].get(p, old) for p, old in sources.items()}
+    if adm14_revision(member, pin.get("matrix_blob")):
+        sources = adm09_inputs(member, pin["matrix_blob"], sources)
     need(ref["source_blobs"] == sources and ref["repository"] == repo
          and ref["mechanism"] == "STEM-10" and ref["criteria_revision"] == "7.11"
          and ref["new_pass"] == 0 and ref["reuse_authorized"] is False
@@ -3919,6 +4003,8 @@ def adm_instrument_delta(member, number, tree):
     current11 = adm11_revision(member, tree.get(ADM_MATRIX))
     current12 = adm12_revision(member, tree.get(ADM_MATRIX))
     current13 = adm13_revision(member, tree.get(ADM_MATRIX))
+    if number == 14 and adm14_revision(member, tree.get(ADM_MATRIX)):
+        return [p for p, expected in ADM14_INPUTS[member].items() if tree.get(p) != expected]
     if current13 and number == 13:
         shared = adm09_inputs(member, tree[ADM_MATRIX], ADM13_INPUTS[member])
         return [p for p, expected in shared.items() if tree.get(p) != expected]
@@ -3950,6 +4036,8 @@ def adm_instrument_delta(member, number, tree):
             updates = updates | ADM13_INPUTS[member]
         if adm09_strict(member, tree.get(ADM_MATRIX)):
             updates = updates | ADM09_STRICT[member]
+        if adm14_revision(member, tree.get(ADM_MATRIX)):
+            updates = updates | ADM14_INPUTS[member]
         return [p for p, old in inputs.items() if tree.get(p) != updates.get(p, old)]
     if current13 and number == 12:
         return reviewed_inputs(ADM12_INPUTS[member])
@@ -4615,6 +4703,8 @@ def reconcile_adm(cells,heads,trees,get,fetch,current_pages=None):
             tests = tests | {6: (*tests[6], *ADM06_CONTROLS[member])}
         if pin and adm11_revision(member, pin.get("matrix_blob")):
             tests = tests | {11: (*tests[11], ADM11_CONTROLS[member])}
+        if member == "SIM" and pin and adm14_revision(member, pin.get("matrix_blob")):
+            tests = tests | {14: (*tests[14], "STEM-14 PAA: current Play --uni profiles are consumed without granting PASS")}
         # Report successful native controls separately from reviewed source identity.
         # A control may have run even when a new input prevents carrying over closure.
         reviews[member]["control_observations"] = {}
@@ -4636,7 +4726,11 @@ def reconcile_adm(cells,heads,trees,get,fetch,current_pages=None):
                 changed=(pin or {}).get("changed",{}).get(n)
                 need(not changed,"REVALIDACION_PENDIENTE instrument changed: "+", ".join(changed or []))
                 need(set(titles)<=passed,"positive/negative control unavailable")
-                if n == 13 and pin and adm13_revision(member, pin.get("matrix_blob")):
+                if n == 14 and pin and adm14_revision(member, pin.get("matrix_blob")):
+                    need(all(by[repo, f"STEM-{k:02}"].get("adm_review", {}).get("receipt") == proof
+                             for k in (1, 2, 5, 6, 7)), "missing profile prerequisites")
+                    result = adm14_observe(member, q, matrix["stem14_profiles"])
+                elif n == 13 and pin and adm13_revision(member, pin.get("matrix_blob")):
                     need(all(by[repo, f"STEM-{k:02}"].get("adm_review", {}).get("receipt") == proof
                              for k in (1, 4, 5, 6)), "missing current lineage prerequisites")
                     try:
@@ -4708,6 +4802,18 @@ def reconcile_adm(cells,heads,trees,get,fetch,current_pages=None):
         for c,other in zip(pair,reversed(pair)):
             c["adm_review"]["peer_receipt"]=other["adm_review"]["receipt"]
         reviews["bilateral"]="CELL_STUDY_GUIDED_LINKS_ONLY"
+    profiles = [by[REPOS[m], "STEM-14"] for m in ADM_REVIEW]
+    if any(adm14_revision(m, (trees.get(m) or {}).get(ADM_MATRIX)) for m in ADM_REVIEW):
+        if reviews["bilateral"] != "REVIEW" and all(
+                c.get("adm_review", {}).get("result", {}).get("route_digest") == ADM14_ROUTE_DIGEST
+                for c in profiles):
+            for cell, peer in zip(profiles, reversed(profiles)):
+                cell["adm_review"]["peer_receipt"] = peer["adm_review"]["receipt"]
+        else:
+            for member, cell in zip(ADM_REVIEW, profiles):
+                if cell.pop("adm_review", None):
+                    reviews[member]["status"] = "REVIEW"
+                    reviews[member]["pending"].append(["STEM-14", "missing bilateral profile evidence"])
     return reviews
 
 
