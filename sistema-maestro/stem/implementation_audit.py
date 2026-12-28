@@ -2234,6 +2234,8 @@ UNI_BOUNDARY_OBSERVED = {
         ("UNI native receipt reader", "eefdcf2bf6de9faeeb0f1bd8e58c09d5f73e4f4f"),
     "sistema-maestro/scripts/mm110_acceptance_receipts.py":
         ("U09/U10 project_amsmath projection", "4380f0bdaa53ca948bc1a408d054c0ebd65a477f"),
+    "sistema-maestro/scripts/branch_continuity.py":
+        ("MM-110 continuity and SAC work selection", "aa3eb000f3c145653afa3b6fd4fee8b3f6b634bc"),
     "sistema-maestro/stem/implementation_audit.py":
         ("divergent local auditor copy", "15993caf5163ac0f363a4a2a48e5adf397c23c73"),
     "sistema-maestro/stem/policy_sentinel.py":
@@ -2413,7 +2415,8 @@ def review_current_contract(get, member, heads, branches, trees, canonical, poli
             "publication_authorized": False, "changed_dependencies": [], "unverified_dependencies": []}
     if member == "UNI":
         tracked = (set(LOCAL_AUTHORITY[member]) | set(CURRENT_LOCAL[member]) | set(deps)
-                   | {PROMPT, "sistema-maestro/PROMPT_MAESTRO.md"})
+                   | {PROMPT, "sistema-maestro/PROMPT_MAESTRO.md",
+                      "sistema-maestro/scripts/branch_continuity.py"})
         result["dependency_boundary"] = uni_dependency_boundary(tree, trees["AP"], head_sha, tracked)
     return result
 
