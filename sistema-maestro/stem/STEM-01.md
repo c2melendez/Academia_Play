@@ -355,6 +355,7 @@ El auditor local de `curriculum/mm110` había proyectado `INTEROPERABILITY_VERIF
 | `mm110_acceptance_receipts.py` | — | `4380f0bdaa53ca948bc1a408d054c0ebd65a477f` |
 | `pace.py` | — | `b1f1ab0c195d565b355eccb407c5b22665915333` |
 | `continuity.schema.json` | `b3120e4be9b1b91795afdaf7cc21fab9556d3b69` | `b3120e4be9b1b91795afdaf7cc21fab9556d3b69` (PR #375 candidato; blob idéntico) |
+| `build_contracts.py` | `aa21a44fb529b5c8b07e219e00943db21b2f96fb` | `c7169ac076a870f09de83eae5b258e3c18b20941` (PR #375 candidato; genera la misma huella) |
 | `PROMPT_EJECUTOR_REPOSITORIO.md` | — | `0e3f6fa65c290a9e2452acc4fc1642d6ee89f691` |
 | `PROMPT_MAESTRO.md` local | — | `dd9293a1ed7c81acb113382a3e1a9894f3007b9d` |
 | `RUNBOOK.md` | — | `3d4bfc2d6949b8414c3efd7f54835f9c7892dcd0` |
@@ -396,23 +397,23 @@ No hay PASS, REUSE, APROBAR_DISEÑO, aprobación docente, cierre curricular ni a
 - Ejecución previa: workflow run `52336309525`, job `161877118364`, commit `33a2efd0ea8c0a8ded6b276657f1f66c60ac5640`.
 - `branch_continuity.py` terminó con `status=INCONCLUSIVE`, `reason=ValueError`, `certification_transfer=false`.
 - El origen se diagnosticó al comparar ambos esquemas: `continuity.json` de `main` incluye `stem_vigence_checkpoint`, pero el esquema consumidor anterior (`ea79e0cc…`) tenía `additionalProperties=false` y no declaraba ese campo. El checkpoint de main quedaba rechazado por el validador de `curriculum/mm110`; no era una divergencia de SHA ni una invalidación de la continuidad curricular.
-- **Corrección candidata**: se incorporó al esquema consumidor la misma definición opcional de `stem_vigence_checkpoint` del coordinador: objeto cerrado, `schema=STEM_CONTINUITY_1`, `events` como array de objetos con mínimo uno. El blob del esquema consumidor ahora coincide exactamente con main: `b3120e4be9b1b91795afdaf7cc21fab9556d3b69`.
+- **Corrección candidata**: se incorporó al esquema consumidor la misma definición opcional de `stem_vigence_checkpoint` del coordinador: objeto cerrado, `schema=STEM_CONTINUITY_1`, `events` como array de objetos con mínimo uno. El blob del esquema consumidor ahora coincide exactamente con main: `b3120e4be9b1b91795afdaf7cc21fab9556d3b69`. La primera revalidación encontró que el generador `build_contracts.py` aún no emitía el campo; se corrigió el generador en `6f9349e83bbfa4a20d5adb0719239e5dffe555c1` para que la paridad sea reproducible.
 - Se conserva además `detail=str(exc)[:500]` en `branch_continuity.py` (blob `2b77c4f2…`) para no volver a ocultar causas futuras; el observador sigue fail-closed y no transfiere certificaciones.
 - Se añadieron pruebas positivas y negativas en `test_continuity.py` y `test_stem_branch_continuity.py` para aceptar la extensión válida y rechazar una malformada.
 
 ### 12.2. Revalidación automatizada
 
-- Se añadió al workflow `.github/workflows/academia-play-contracts.yml` la ejecución de `test_stem_implementation_audit.py`, `test_stem_branch_continuity.py` y `test_continuity.py`. La primera suite pasó en run `52348538354`; las tres suites y el observador de continuidad deben confirmarse en el run del HEAD actual.
+- Se añadió al workflow `.github/workflows/academia-play-contracts.yml` la ejecución de `test_stem_implementation_audit.py`, `test_stem_branch_continuity.py` y `test_continuity.py`. Las tres suites pasaron en run `52349298816` (job contracts), incluidos positivos y negativos de extensión válida/malformada. En ese run falló solo la paridad del esquema generado; tras corregir `build_contracts.py`, el run `52349453112` confirmó `Revalidate transversal STEM implementation auditor=SUCCESS` y `Check generated schema parity=SUCCESS`; la suite de contratos y el cierre del job siguen pendientes.
 - La suite contiene controles positivos y negativos para matriz 75, identidad de perfil/autoridad, dependencias transitivas completas, faltantes y discrepantes, frontera entre ramas y no transferencia de producto.
 - La auditoría coordinadora del corte `main@8dbfbbaf61a5df20c785a2a71ad7d720cb88e66e` / `curriculum/mm110@b238f231e63fc5fc71fabe23a58f09860450644f` quedó registrada en run `52334974845`, job `161863346371`, SUCCESS; artifact `18067755711`, sha256 `fa7dfaa0e556eab284a991ce4dc98fd8434caa1e81b8e0d2f8a9057832a66c62`. Resultado UNI: `INTEROPERABILITY_VERIFIED`, `MATCHED`, 8 nodos transitivos completos; frontera de cinco instrumentos sin cambios y `NO_INDEPENDENCE_PROOF`. No concede PASS ni REUSE.
 
 ### 12.3. Estado de ramas, continuidad y conciliación
 
-- `main`: HEAD `8dbfbbaf61a5df20c785a2a71ad7d720cb88e66e`. Su checkpoint en main conserva `repo_head_sha=30f7b34c4603046c8869e7439046be7ce4cb6065`; PR #377 propone registrar el corte observado `8dbfbbaf...` sin alterar la historia.
+- `main`: HEAD `8dbfbbaf61a5df20c785a2a71ad7d720cb88e66e`. Su checkpoint conserva `repo_head_sha=30f7b34c4603046c8869e7439046be7ce4cb6065`; PR #377 propone registrar el corte observado `8dbfbbaf...` sin alterar la historia.
 - `curriculum/mm110`: HEAD base `b238f231e63fc5fc71fabe23a58f09860450644f`. El checkpoint propuesto por PR #375 apunta a ese SHA y conserva M9 / DONE_LOCAL, blockers y QA previo. El HEAD de la rama PR es candidato separado y no se presenta como HEAD integrado.
-- PR #375: abierto, base `curriculum/mm110`, 6 archivos, 127 adiciones / 14 eliminaciones al último corte; incluye ficha, auditor local, continuidad, workflow, pruebas y recibos. Último HEAD candidato `f67e9cddc9f9f9d33b40f7b8f885d218c55b622a`.
-- PR #377: abierto, base `main`, un archivo (`continuity.json`), registra la reobservación del coordinador. Su CI anterior finalizó SUCCESS; no se integra automáticamente.
-- El run previo de PR #375 (`52336309525`) terminó SUCCESS, pero su observador interno devolvió INCONCLUSIVE; el resultado verde del job no equivale a continuidad verificada. El nuevo run debe mostrar el detalle del error y validar el nuevo paso de pruebas antes de considerar la corrección verificada.
+- PR #375: abierto, base `curriculum/mm110`, 10 archivos, 215 adiciones / 14 eliminaciones al último corte; incluye ficha, auditor local, continuidad, workflow, esquema/generador y pruebas. Último HEAD candidato `e29eb5069c87ea5ada7f9dcf35368854d616f808`.
+- PR #377: abierto, base `main`, un archivo (`continuity.json`), HEAD `661f1c40e27b1e6d15b1e9646dbf2d6653548187`; registra la reobservación del coordinador y el resultado bilateral `RECONCILE_REQUIRED`. CI anterior SUCCESS; no se integra automáticamente.
+- El run previo de PR #375 (`52336309525`) terminó SUCCESS, pero su observador devolvió `INCONCLUSIVE / ValueError`. El artifact `stem-uni-receipts` del run `52349298816` contiene `stem-branch-observation.json` con `status=RECONCILE_REQUIRED`, sin `ValueError`: `main_commits_missing=121`, `curriculum_commits_ahead=1212`; ambos checkpoints observados eran históricos. `uni_macro.status=UNKNOWN`, `pace_decision=MEASURE`, acción `MEASURE_AND_CONTINUE`, sin despacho. Es observación de continuidad, no certificación.
 
 ### 12.4. Proyección al consolidado
 
@@ -420,4 +421,4 @@ No hay PASS, REUSE, APROBAR_DISEÑO, aprobación docente, cierre curricular ni a
 - Destino consolidado: `c2melendez/desafio-gramatical/qa/stem/Auditoria-STEM-UNI-ADM-SCI.html`. Está fuera del alcance de escritura autorizado; no se modifica ni se declara actualizado.
 - Queda pendiente la proyección por `qa/stem/stem_sync.py` del coordinador, previa lectura de `qa/stem/SINCRONIZACION.md` y conciliación de los 75 estados. No se crea un escritor alternativo ni se ocultan pendientes anteriores.
 
-**Decisión del corte:** STEM-01 continúa PARCIAL. Implementación observada y compatibilidad de contrato positivas; observación de continuidad no adjudicada hasta recuperar el mensaje concreto del ValueError y completar la revalidación del nuevo HEAD. Vigencia de evidencia y aceptación curricular permanecen separadas. No PASS, REUSE, aprobación docente, publicación ni cierre.
+**Decisión del corte:** STEM-01 continúa PARCIAL. Implementación observada y compatibilidad de contrato positivas; observación de continuidad sin ValueError tras alinear el esquema, pero con reconciliación histórica pendiente de 121 commits de main y 1212 commits adelantados en curriculum/mm110; no hay transferencia ni merge automático. Vigencia de evidencia y aceptación curricular permanecen separadas. No PASS, REUSE, aprobación docente, publicación ni cierre.
