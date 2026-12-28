@@ -3207,3 +3207,93 @@ class Adm13LineageTests(unittest.TestCase):
             pages[f"git/commits/{tested}"]["parents"].reverse()
             with self.assertRaisesRegex(ValueError, "wrong merge parents"):
                 check()
+
+
+class Adm09PublicationTests(unittest.TestCase):
+    def test_reviewed_shared_sources(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            for n in range(1, 14):
+                group = (getattr(audit, f"adm_stem{n:02}").INPUTS if n in (8, 9)
+                         else getattr(audit, f"ADM{n:02}_INPUTS"))
+                tree.update(group[member])
+            tree.update(audit.ADM09_STRICT[member])
+            pin = helper.pin(audit, member, tree, api)
+            for n in range(1, 14):
+                self.assertNotIn(n, pin["changed"])
+            for path in audit.ADM09_STRICT[member]:
+                if path != audit.ADM_MATRIX:
+                    self.assertIn(path, audit.adm_instrument_delta(member, 9, tree | {path: B}))
+
+    def test_report_only_successor(self):
+        import implementation_audit as audit
+        for member in ("PLAY", "SIM"):
+            page, jobs = AdmPagesPublicationTests().fixture(member)
+            steps = jobs["jobs"][1]["steps"]
+            steps.append(dict(name="Verificar SHA servido por GitHub Pages", status="completed", conclusion="success"))
+            doc = "qa/stem/STEM-09.md"
+            def leaf(path, sha):
+                return dict(path=path, sha=sha, type="blob", mode="100644")
+            def tree(sha):
+                return dict(sha=sha, truncated=False, tree=[leaf(doc, sha), leaf(audit.ADM_MATRIX, A)])
+            after = tree(B)
+            data = {"git/ref/heads/main": {"object": {"sha": B}},
+                    "actions/runs/11/attempts/1/jobs?per_page=100": jobs,
+                    f"compare/{A}...{B}": dict(status="ahead", behind_by=0, merge_base_commit=dict(sha=A)),
+                    "git/trees/"+A+"?recursive=1": tree(A), "git/trees/"+B+"?recursive=1": after}
+            for sha in (A, B):
+                data["git/commits/"+sha] = dict(sha=sha, tree=dict(sha=sha))
+            def read(marker=A):
+                return audit.observe_adm_pages(lambda repo, path: data[path], member, A, page,
+                                               lambda _: (marker+"\n").encode(), document_head=B)
+            result = read()
+            self.assertTrue(result["verified_document_successor"])
+            self.assertFalse(result["current_live_verified"])
+            self.assertEqual(result["documentation_delta"], [doc])
+            self.assertEqual(result["checkout"], A)
+            self.assertEqual(read(B)["status"], "UNKNOWN")
+            from unittest.mock import patch
+            ci, pages = page["workflow_runs"]
+            ci["created_at"] = "2026-12-10T09:59:00Z"
+            pages["updated_at"] = "2026-12-10T10:03:00Z"
+            data.update({"actions/runs/10": ci, "actions/runs/11": pages})
+            def get(repo, path):
+                if path.startswith("actions/runs?head_sha=" + A + "&branch=main&"):
+                    return page
+                return data[path]
+            def observe(deploy):
+                stage = dict(live_verified=False, deploy=deploy,
+                             consumption=dict(json_contract="UNIQUE_KEYS_FINITE_V1"))
+                return audit.adm09_release(get, member, dict(head=B), stage, {})
+            with patch.object(audit, "read_pages_marker", return_value=(A+"\n").encode()):
+                proof = observe("skipped")
+                self.assertEqual((proof["checkout"], proof["documentation_delta"]), (A, [doc]))
+                with self.assertRaises(ValueError):
+                    observe("failure")
+            for obj, key, value in ((after, "truncated", True), (after["tree"][0], "mode", "120000"),
+                                    (after["tree"][1], "sha", B), (steps[-1], "conclusion", "skipped"),
+                                    (data["git/ref/heads/main"]["object"], "sha", A),
+                                    (data[f"compare/{A}...{B}"], "behind_by", 1)):
+                prior, obj[key] = obj[key], value
+                self.assertEqual(read()["status"], "UNKNOWN")
+                obj[key] = prior
+
+    def test_contract_and_publication_interval(self):
+        import implementation_audit as audit
+        page, _ = AdmPagesPublicationTests().fixture("PLAY")
+        ci, pages = page["workflow_runs"]
+        ci["created_at"] = "2026-12-10T09:59:00Z"
+        pages["updated_at"] = "2026-12-10T10:03:00Z"
+        stage = dict(live_verified=True, consumption=dict(json_contract="UNIQUE_KEYS_FINITE_V1"))
+        current = dict(checkout=A, run_id=10, pages_run=11, deploy_job=21)
+        def result():
+            return audit.adm09_release(lambda repo, path: {"actions/runs/10":ci, "actions/runs/11":pages}[path],
+                                       "PLAY", dict(head=A), stage, current)
+        self.assertEqual(result()["publication_seconds"], 240)
+        for obj, key, value in ((stage, "consumption", {}), (ci, "head_sha", B), (pages, "run_attempt", 2),
+                                (pages, "updated_at", "2026-12-09T12:03:00Z")):
+            prior, obj[key] = obj[key], value
+            with self.assertRaises(ValueError):
+                result()
+            obj[key] = prior
