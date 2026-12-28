@@ -138,7 +138,12 @@ class ImplementationAuditTests(unittest.TestCase):
         entry = blob((root / PROMPT).read_text(encoding="utf-8"))
         canonical = {p: v for p, (_, v) in m.UNI_V6_DEPS.items()}
         master_path = "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md"
+        profile_path = "sistema-maestro/stem/v2.2/PROMPT_UNI.md"
         linked = m.UNI_V6_URL_PINS[master_path][0]
+        self.assertEqual(linked, "8aff410afff5af46d06b8ad1d13fecd74741c6f0")
+        self.assertEqual(m.UNI_V6_URL_PINS[profile_path][0], linked)
+        self.assertNotIn(master_path, m.UNI_V6_URL_WITNESSES)
+        self.assertNotIn(profile_path, m.UNI_V6_URL_WITNESSES)
         self.assertEqual(linked, "8aff410afff5af46d06b8ad1d13fecd74741c6f0")
         self.assertNotIn(master_path, m.UNI_V6_URL_WITNESSES)
         def make(not_integrated=False, altered=None):
@@ -167,6 +172,7 @@ class ImplementationAuditTests(unittest.TestCase):
             ok = contract_review(make(), "UNI", B, m.UNI_V6_SAC, tree, canonical, policy, {})
             self.assertEqual("INTEROPERABILITY_VERIFIED", ok["status"])
             self.assertEqual(ok["uni_v2_2_links"][master_path]["integrated_witness"], linked)
+            self.assertEqual(ok["uni_v2_2_links"][profile_path]["integrated_witness"], linked)
             self.assertEqual("REVIEW_REQUIRED", contract_review(
                 make(not_integrated=True), "UNI", B, m.UNI_V6_SAC, tree, canonical, policy, {})["status"])
             self.assertEqual("REVIEW_REQUIRED", contract_review(
@@ -213,9 +219,9 @@ class ImplementationAuditTests(unittest.TestCase):
         from implementation_audit import UNI_V6_DEPS, UNI_V6_LOCAL
         entry = blob((root / PROMPT).read_text(encoding="utf-8"))
         master = blob((root / "sistema-maestro/PROMPT_MAESTRO.md").read_text(encoding="utf-8"))
-        self.assertEqual("0e3f6fa65c290a9e2452acc4fc1642d6ee89f691", entry["sha"])
+        self.assertEqual("40cc508ed23936820fc69bc584f71b65afdfdb2e", entry["sha"])
         self.assertEqual("dd9293a1ed7c81acb113382a3e1a9894f3007b9d", master["sha"])
-        for path, revision in (("PROMPT_UNI.md", "3f0c0183a28bd8d76448b53004fa262cc0bd661f"),
+        for path, revision in (("PROMPT_UNI.md", "8aff410afff5af46d06b8ad1d13fecd74741c6f0"),
                                ("PROMPT_MAESTRO.md", "8aff410afff5af46d06b8ad1d13fecd74741c6f0")):
             url = f"https://github.com/c2melendez/Academia_Play/blob/{revision}/sistema-maestro/stem/v2.2/{path}"
             for doc in (PROMPT, "sistema-maestro/PROMPT_MAESTRO.md", "sistema-maestro/RUNBOOK.md", "README.md"):
