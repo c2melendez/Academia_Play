@@ -87,7 +87,7 @@ class ImplementationAuditTests(unittest.TestCase):
         import implementation_audit as m
         UNI_V6_SAC = m.UNI_V6_SAC
         root = Path(__file__).resolve().parents[2]
-        entry = blob((root / PROMPT).read_text(encoding="utf-8"))
+        entry = blob(UNI_ENTRY_TEXT)
         canonical = {p: v for p, (_, v) in m.UNI_V6_DEPS.items()}
         master_path = "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md"
         linked = m.UNI_V6_URL_PINS[master_path][0]
