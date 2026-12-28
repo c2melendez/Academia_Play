@@ -394,13 +394,14 @@ No hay PASS, REUSE, APROBAR_DISEÑO, aprobación docente, cierre curricular ni a
 
 - Ejecución previa: workflow run `52336309525`, job `161877118364`, commit `33a2efd0ea8c0a8ded6b276657f1f66c60ac5640`.
 - `branch_continuity.py` terminó con `status=INCONCLUSIVE`, `reason=ValueError`, `certification_transfer=false`.
-- El log confirma que el paso ejecutó `python sistema-maestro/scripts/branch_continuity.py | tee stem-branch-observation.json`. El manejador de excepción en `main()` reducía la causa a `type(exc).__name__`, descartando el mensaje. Por tanto, la condición precisa que originó el ValueError no puede adjudicarse a checkpoint, SHA o comparación con ese recibo.
-- **Corrección candidata**: el commit `79e85c9dbafa8d89e481cc204f9a4548f9e5787a` conserva `detail=str(exc)[:500]` junto a `reason`, manteniendo `INCONCLUSIVE` y `certification_transfer=false`. No cambia comparaciones, checkpoints ni gates.
-- El observador usa el mismo archivo y escritor nativos; no se añadió un ledger.
+- El origen se diagnosticó al comparar ambos esquemas: `continuity.json` de `main` incluye `stem_vigence_checkpoint`, pero el esquema consumidor anterior (`ea79e0cc…`) tenía `additionalProperties=false` y no declaraba ese campo. El checkpoint de main quedaba rechazado por el validador de `curriculum/mm110`; no era una divergencia de SHA ni una invalidación de la continuidad curricular.
+- **Corrección candidata**: se incorporó al esquema consumidor la misma definición opcional de `stem_vigence_checkpoint` del coordinador: objeto cerrado, `schema=STEM_CONTINUITY_1`, `events` como array de objetos con mínimo uno. El blob del esquema consumidor ahora coincide exactamente con main: `b3120e4be9b1b91795afdaf7cc21fab9556d3b69`.
+- Se conserva además `detail=str(exc)[:500]` en `branch_continuity.py` (blob `2b77c4f2…`) para no volver a ocultar causas futuras; el observador sigue fail-closed y no transfiere certificaciones.
+- Se añadieron pruebas positivas y negativas en `test_continuity.py` y `test_stem_branch_continuity.py` para aceptar la extensión válida y rechazar una malformada.
 
 ### 12.2. Revalidación automatizada
 
-- Se añadió al workflow `.github/workflows/academia-play-contracts.yml` el paso `python -m unittest discover -s sistema-maestro/tests -p 'test_stem_implementation_audit.py' -v`, commit `f67e9cddc9f9f9d33b40f7b8f885d218c55b622a`. Su resultado queda pendiente de CI para el nuevo HEAD.
+- Se añadió al workflow `.github/workflows/academia-play-contracts.yml` la ejecución de `test_stem_implementation_audit.py`, `test_stem_branch_continuity.py` y `test_continuity.py`. La primera suite pasó en run `52348538354`; las tres suites y el observador de continuidad deben confirmarse en el run del HEAD actual.
 - La suite contiene controles positivos y negativos para matriz 75, identidad de perfil/autoridad, dependencias transitivas completas, faltantes y discrepantes, frontera entre ramas y no transferencia de producto.
 - La auditoría coordinadora del corte `main@8dbfbbaf61a5df20c785a2a71ad7d720cb88e66e` / `curriculum/mm110@b238f231e63fc5fc71fabe23a58f09860450644f` quedó registrada en run `52334974845`, job `161863346371`, SUCCESS; artifact `18067755711`, sha256 `fa7dfaa0e556eab284a991ce4dc98fd8434caa1e81b8e0d2f8a9057832a66c62`. Resultado UNI: `INTEROPERABILITY_VERIFIED`, `MATCHED`, 8 nodos transitivos completos; frontera de cinco instrumentos sin cambios y `NO_INDEPENDENCE_PROOF`. No concede PASS ni REUSE.
 
