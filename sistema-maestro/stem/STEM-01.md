@@ -467,3 +467,9 @@ El archivo `stem-branch-observation.json` preservado en el mismo artefacto repor
 El consolidado HTML externo sigue pendiente por límite de escritura: `desafio-gramatical` permanece en solo lectura. No se actualiza ni se declara sincronizado.
 
 **Siguiente acción:** reconciliar de forma explícita la continuidad de main y curriculum/mm110 (incluido PR #377 y sus checkpoints), sin forzar historia ni transferir certificación; conservar `qa_ci_verified_sha=e5a85cc...` hasta que exista otro checkout con QA exacto y recibos equivalentes. No repetir suites mientras no cambien los controles ni sus dependencias. Mantener STEM-01 PARCIAL y no anticipar el dictamen de STEM-02.
+
+### 13.5. Estado de PR #377 y límite de integración
+
+PR #377 permanece OPEN, no merged, base `main`, HEAD `661f1c40e27b1e6d15b1e9646dbf2d6653548187`, un archivo (`continuity.json`). Su CI exacta, run `52349796849`, job `161914214992`, terminó SUCCESS: consistencia documental, paridad de esquema, pruebas contractuales positivas/negativas, observación de continuidad y reconciliación transversal sin PASS finalizaron correctamente. El PR documenta que GitHub rechazó el método merge con HTTP 405 porque el repositorio no permite merge commits. No se ejecutó squash ni rebase: cambiar la estrategia de historia excede el límite de no alterar historia. El PR permanece abierto y el checkpoint coordinador no se considera integrado en `main`.
+
+**Bloqueo de continuidad:** para integrar el checkpoint de main se requiere una decisión explícita del propietario sobre permitir squash/rebase o conservar el PR abierto. No se fuerza, reescribe ni se simula la integración.
