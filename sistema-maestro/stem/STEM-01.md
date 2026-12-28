@@ -473,3 +473,7 @@ El consolidado HTML externo sigue pendiente por límite de escritura: `desafio-g
 PR #377 permanece OPEN, no merged, base `main`, HEAD `661f1c40e27b1e6d15b1e9646dbf2d6653548187`, un archivo (`continuity.json`). Su CI exacta, run `52349796849`, job `161914214992`, terminó SUCCESS: consistencia documental, paridad de esquema, pruebas contractuales positivas/negativas, observación de continuidad y reconciliación transversal sin PASS finalizaron correctamente. El PR documenta que GitHub rechazó el método merge con HTTP 405 porque el repositorio no permite merge commits. No se ejecutó squash ni rebase: cambiar la estrategia de historia excede el límite de no alterar historia. El PR permanece abierto y el checkpoint coordinador no se considera integrado en `main`.
 
 **Bloqueo de continuidad:** para integrar el checkpoint de main se requiere una decisión explícita del propietario sobre permitir squash/rebase o conservar el PR abierto. No se fuerza, reescribe ni se simula la integración.
+
+### 13.6. Sincronización consolidada (corte posterior)
+
+El consolidado `c2melendez/desafio-gramatical/qa/stem/Auditoria-STEM-UNI-ADM-SCI.html` se actualizó en este corte con el estado verificado: HEAD QA `e5a85cc8`, coordinador `8dbfbba`, matriz 75 (5 IMPLEMENTADO / 67 PARCIAL / 2 PENDIENTE / 1 NO_VERIFICADO), recibo nativo `18078128188` y auditoría transversal `18080470037`. La proyección automática por `stem_sync.py` permanece pendiente. La celda STEM-01 conserva `PARCIAL`; no se concede PASS ni REUSE.
