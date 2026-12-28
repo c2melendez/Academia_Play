@@ -373,3 +373,10 @@ Autoridad: decisión del propietario del 16-dic-2026; STEM v2.2 y UNI v6.1 defin
 | Aceptación del producto | No adjudicada; sin PASS, REUSE, despacho, aprobación docente/empírica ni publicación. |
 
 El HTML consolidado `c2melendez/desafio-gramatical/qa/stem/Auditoria-STEM-UNI-ADM-SCI.html` queda pendiente: esta autorización permite escritura solo en Academia_Play; el repositorio externo permanece en solo lectura. Conservar esta ficha y el recibo como fuente para la sincronización posterior por el coordinador. No modificar contenido curricular, Render, producción, seguridad ni Supabase.
+
+
+### 11.6. Revalidación de la corrección del lector · 2026-12-28
+
+- CI PR #378, run `52338131523`, job `161874160506`: `FAILURE` por `SyntaxError: unterminated string literal` en `sistema-maestro/stem/implementation_audit.py:1216`, en el pin de `GATES.md`. El error impidió importar `test_stem_implementation_audit`; 1243 pruebas terminaron y una importación falló. No se acepta el artifact `18068787196` como recibo E1.
+- Causa confirmada: faltaba la comilla de cierre del SHA en el literal del mapa STEM-01. Corrección aplicada en candidato, sin cambiar el valor del pin, la lógica ni el alcance.
+- Estado H-10: `CORRECCIÓN_CANDIDATA`; CI completa y prueba negativa/positiva pendientes. No PASS, REUSE ni integración hasta que el nuevo run exacto sea satisfactorio.
