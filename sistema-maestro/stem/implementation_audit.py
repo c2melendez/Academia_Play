@@ -3016,8 +3016,142 @@ ADM10_INPUTS = {'PLAY': {'.github/scripts/implementation_audit.py': '36538a53b7a
          'tests/stem-10-cell-scope.test.js': '328f6becb7d6e3b05152cf15f474f200c6bdfd9d'}}
 
 
+ADM11_INPUTS = {
+    "PLAY": {
+        "qa/certification/rdg/production-batches.mjs": "22207ce3c9694580081c6950e81056db17e4c727",
+        "qa/certification/rdg/continuity-cas.mjs": "3c5c659b43eefed4ef6085336c68e422c1900583",
+        "qa/certification/rdg/criterion-impact.mjs": "6e2f397753f422a3062496b74be2df94fb57a181",
+        "qa/certification/rdg/incremental-index.mjs": "5d9c602cafa759207277aa279797f8b7e1ccd44d",
+        ".github/workflows/ci.yml": "1e72cab4f95179f7b9e89c27fb13458e2e293a95",
+        "qa/certification/rdg/test-validate.mjs": "9f6961358a37145eb89f341dcddb83f8d11e43bd",
+        "qa/certification/rdg/test-incremental-index.mjs": "7736634ee33364284273142840fd9be070676ef4",
+        "qa/certification/rdg/continuity-v242.json": "3e571d86470957b40647e37a168f014a60ee10db",
+        "qa/certification/rdg/adjudication.mjs": "b3f71ec18b2299094229e87221bb2a2013380262",
+        "qa/certification/batch-state.json": "45b55cc310e1f21f3121f22c5fb89a2dbfb3d5dd",
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "ff84c5728ec516b8b262236a7a370ae763504d31",
+        ".github/scripts/implementation_audit.py": "fbd2a598b4be2fff6fd60dcb3f58b10eb7a95610",
+        ".github/scripts/test_implementation_audit.py": "6a8d15c979141e155326af170b417f9142496fcc"
+    },
+    "SIM": {
+        "qa/certification/production-batches.mjs": "0154761fe75b4c40324ff7ca4bffc920617a3874",
+        "qa/certification/continuity-cas.mjs": "dc2368b9702d9e386dd4bb5dd3d8875d76990644",
+        "qa/certification/criterion-impact.mjs": "3eb13f12820a4ae8c2a48884ca27f3dc6f5a0866",
+        "qa/certification/incremental-index.mjs": "0b6d06c15cc2df1c020044acb96ade23e994782f",
+        ".github/workflows/deploy.yml": "f1661c3bcb7da8ef8d057b3ad70bec8eded31a79",
+        "scripts/phuma-pair-baseline.mjs": "bf71a61b2034c63431441a47112548f2f65b182c",
+        "qa/certification/current-continuity-cursor.mjs": "c9f4cb22e3e090450765f3dbbd3be7a833e882f2",
+        "tests/adm-current-continuity-cursor.test.js": "398f99d0b371c91c9544dd821abd3fa068b38270",
+        "tests/stem-adm-mechanisms.test.js": "247addfe3198666950efcad13334398cf7c700b5",
+        "tests/phuma-pair-certification.test.js": "4ee0c5433905713be928a959db432ee0c6c44d62",
+        "qa/certification/macro-coverage.mjs": "e226048d9a2bd30bf28a349025f3ecd0887108b2",
+        "qa/certification/native-dossier-gate-current.mjs": "48cdd76f48ac3444777ecf2356c76a16f2e9a495",
+        "qa/certification/native-dossier-gate.mjs": "c0d21d330514eeae4da1e9c559e5504b2794df6b",
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "68530d7a7c5e8db0aee39e37fcfde0710af448ec",
+        ".github/scripts/stem_audit.py": "af365133cc9dbc18bc8c17f28137d61c9e50fdc2",
+        ".github/scripts/test_stem_audit.py": "262b72a0bd41b56e077199eaa28b93cf56421bf5"
+    }
+}
+ADM11_CONTROLS = {
+    "PLAY": "STEM-11: reconcile separate decisions and resume without duplicate work",
+    "SIM": "current cursor derives admission priority and independent work from actual native batches, not historical index priorities",
+}
+
+
+def adm11_revision(member, blob):
+    return blob == ADM11_INPUTS[member][ADM_MATRIX]
+
+
+def adm11_front(front, play):
+    """Rebuild the native decision stream in batch order, never partition order."""
+    plan, receipt = front["production_batches"], front["stem11"]
+    adj = front["adjudication"]
+    entries = {e["id"]: e for e in front["entries"]}
+    records = {r["id"]: r for r in adj["records"]}
+    need(len(entries) == len(front["entries"]) == len(records) == len(adj["records"])
+         and entries.keys() == records.keys() and adj["new_pass"] == 0
+         and adj["criteria_revision"] == "7.11", "invalid STEM-11 inventory")
+    key = "content_sha256" if play else "content_hash"
+    active = set()
+    for ident, e in entries.items():
+        r = records[ident]
+        need(HEX.fullmatch(e[key]) and e[key] == r[key] and r["decision"], "foreign dossier")
+        if play and e["queue"] == "EVIDENCIA_VIGENTE":
+            need(r["decision"] == "PRESERVE_NATIVE_LEDGER", "ledger drift")
+        else:
+            active.add(ident)
+    if play:
+        need(plan["preserved"] == len(entries) - len(active), "preservation count")
+    need(receipt["authority"] == "PREPARATION_ONLY_NO_PASS_NO_REUSE"
+         and receipt["shared_decisions"] is False and receipt["new_pass"] == 0
+         and receipt["recovered"] == 0 and receipt["unique_ids"] == plan["unique_ids"] == len(active)
+         and plan["authority"] == "WORK_BATCHES_ONLY_NO_PASS_NO_REUSE"
+         and plan["new_pass"] == 0 and plan["batch_limit"] == 450, "batch authority")
+    parts = {}
+    for part in receipt["partitions"]:
+        need(0 < part["size"] == len(part["ids"]) <= 450 and part["mode"] and part["level"],
+             "partition bounds")
+        for ident in part["ids"]:
+            need(ident not in parts, "repeated partition")
+            parts[ident] = part
+    need(parts.keys() == active, "partition union")
+    decisions, lanes, seen = [], {}, set()
+    for index, batch in enumerate(plan["batches"]):
+        criteria = batch["criteria"]
+        need(0 < len(batch["items"]) <= 450 and criteria == sorted(set(criteria))
+             and set(criteria) <= set("ABCDEFGH"), "invalid batch")
+        for item in batch["items"]:
+            ident = item["id"]
+            need(ident in active and ident not in seen, "duplicate or foreign item")
+            seen.add(ident)
+            part, e = parts[ident], entries[ident]
+            need(item["content_sha256"] == e[key] and part["criteria"] == criteria, "stale item")
+            if play:
+                need(batch["scope"] == front["block_id"], "wrong front")
+            else:
+                scope = [e[k] for k in ("area", "topic", "subtopic", "level")]
+                need(json.loads(batch["scope"]) == scope and part["mode"] == "simulacro"
+                     and part["level"] == e["level"], "wrong writer scope")
+            decisions.append([ident, e[key], batch["scope"], batch["stage"], batch["family"],
+                              criteria, part["mode"], part["level"], records[ident]["decision"]])
+        if not play:
+            lanes.setdefault(tuple(scope[:3]), []).append(index)
+    if not play:
+        writers = plan["adm_operational"]["writer_lanes"]
+        need(len(writers) == len(lanes) and
+             {tuple(json.loads(w["writer_scope"])): w["serial_batch_indices"] for w in writers} == lanes,
+             "incomplete writer lanes")
+    checksum = hashlib.sha256(json.dumps(decisions, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+    need(active == seen and checksum == receipt["decisions_sha256"], "decision drift")
+    return dict(inventory=len(entries), active=len(active), preserved=len(entries)-len(active),
+                batches=len(plan["batches"]), partitions=len(receipt["partitions"]),
+                writers=len(lanes) if not play else None, decisions_sha256=checksum)
+
+
+def adm11_observe(member, pin, q, ref):
+    from closure_vigence import exact_native_receipt
+    sha = pin["head"]
+    native = q["_verified_m0"]
+    proof = native["receipt"]
+    sources = {p: b for p, b in ADM11_INPUTS[member].items()
+               if p != ADM_MATRIX and not p.startswith(".github/scripts/")}
+    need(ref["source_blobs"] == sources and ref["repository"] == REPOS[member]
+         and ref["mechanism"] == "STEM-11" and ref["criteria_revision"] == "7.11"
+         and ref["new_pass"] == 0 and ref["reuse_authorized"] is False
+         and ref["publication_authorized"] is False, "wrong STEM-11 scope")
+    need(native["decision"] == "OBSERVED_NATIVE_M0" and native["checkout"] == sha
+         and exact_native_receipt(proof, sha) and proof["run_id"] == pin["ci_run"]
+         and proof["job_id"] == pin["job_id"] and native["obligations"] == (31 if member == "PLAY" else 7),
+         "wrong STEM-11 M0")
+    adm01_consumer(member, q, sha)
+    fronts = q["fronts"] if member == "PLAY" else [q]
+    ids = [e["id"] for f in fronts for e in f["entries"]]
+    need(len(ids) == len(set(ids)), "cross-front duplicate")
+    return dict(checkout=sha, m0=proof, shared_decisions=False, new_pass=0, reuse_authorized=False,
+                fronts=[adm11_front(f, member == "PLAY") for f in fronts])
+
+
 def adm10_revision(member, blob):
-    return blob == ADM10_INPUTS[member][ADM_MATRIX]
+    return blob == ADM10_INPUTS[member][ADM_MATRIX] or adm11_revision(member, blob)
 
 
 def adm09_revision(member, blob):
@@ -3339,7 +3473,10 @@ def adm_instrument_delta(member, number, tree):
     current08 = adm08_revision(member, tree.get(ADM_MATRIX))
     current09 = adm09_revision(member, tree.get(ADM_MATRIX))
     current10 = adm10_revision(member, tree.get(ADM_MATRIX))
-    if current10 and number == 10:
+    current11 = adm11_revision(member, tree.get(ADM_MATRIX))
+    if current11 and number == 11:
+        return [p for p, expected in ADM11_INPUTS[member].items() if tree.get(p) != expected]
+    if current10 and not current11 and number == 10:
         return [p for p, expected in ADM10_INPUTS[member].items() if tree.get(p) != expected]
     if current09 and not current10 and number == 9:
         return [p for p, expected in adm_stem09.INPUTS[member].items() if tree.get(p) != expected]
@@ -3355,7 +3492,11 @@ def adm_instrument_delta(member, number, tree):
             updates = updates | adm_stem09.INPUTS[member]
         if current10:
             updates = updates | ADM10_INPUTS[member]
+        if current11:
+            updates = updates | ADM11_INPUTS[member]
         return [p for p, old in inputs.items() if tree.get(p) != updates.get(p, old)]
+    if current11 and number == 10:
+        return reviewed_inputs(ADM10_INPUTS[member])
     if number == 9 and current10:
         return reviewed_inputs(adm_stem09.INPUTS[member])
     if number == 8 and current08:
@@ -4011,6 +4152,8 @@ def reconcile_adm(cells,heads,trees,get,fetch,current_pages=None):
             tests = tests | {5: (*tests[5], ADM05_CONTROL)}
         if pin and adm06_revision(member, pin.get("matrix_blob")):
             tests = tests | {6: (*tests[6], *ADM06_CONTROLS[member])}
+        if pin and adm11_revision(member, pin.get("matrix_blob")):
+            tests = tests | {11: (*tests[11], ADM11_CONTROLS[member])}
         # Report successful native controls separately from reviewed source identity.
         # A control may have run even when a new input prevents carrying over closure.
         reviews[member]["control_observations"] = {}
@@ -4032,7 +4175,9 @@ def reconcile_adm(cells,heads,trees,get,fetch,current_pages=None):
                 changed=(pin or {}).get("changed",{}).get(n)
                 need(not changed,"REVALIDACION_PENDIENTE instrument changed: "+", ".join(changed or []))
                 need(set(titles)<=passed,"positive/negative control unavailable")
-                if n == 10 and pin and adm10_revision(member, pin.get("matrix_blob")):
+                if n == 11 and pin and adm11_revision(member, pin.get("matrix_blob")):
+                    result = adm11_observe(member, pin, q, matrix["stem_revalidation_20261227_11"])
+                elif n == 10 and pin and adm10_revision(member, pin.get("matrix_blob")):
                     try:
                         result = adm10_observe(member, pin, q["_verified_m0"],
                             matrix["stem_revalidation_20261227_10"], passed, get, fetch)
