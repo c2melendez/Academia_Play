@@ -3414,3 +3414,61 @@ class Adm09PublicationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 result()
             obj[key] = prior
+
+
+
+class ReviewedUniBaseClosureTests(unittest.TestCase):
+    def trees(self,key):
+        import implementation_audit as m
+        return {"UNI":dict(m.UNI_BASE_REVIEW["cells"][key]["blobs"])}
+
+    def test_exact_reviewed_base_blobs_close_scope_only(self):
+        import implementation_audit as m
+        for index in (1,2,3,4,6,8):
+            key=f"STEM-{index:02d}"
+            with self.subTest(stem=key):
+                trees=self.trees(key)
+                result=m.reviewed_uni_base_closure(index,trees)
+                self.assertTrue(result["closure_authorized"])
+                self.assertEqual(result["status"],"IMPLEMENTATION_SCOPE_VERIFIED")
+                self.assertEqual(result["reviewed_provenance"]["artifact_id"],
+                                 18063394545 if index==1 else 17143991709)
+                self.assertEqual(result["checkout"],
+                                 "b238f231e63fc5fc71fabe23a58f09860450644f" if index==1
+                                 else "337bac441f4efa8b87916af66344af718772386f")
+                self.assertFalse(result["certification_transfer"])
+                self.assertFalse(result["reuse_authorized"])
+                self.assertFalse(result["publication_authorized"])
+                if index==1:
+                    self.assertEqual(result["reviewed_provenance"]["tests_run"],1321)
+                    self.assertEqual(result["delta_review"]["observed_blob"],
+                                     "3d4bfc2d6949b8414c3efd7f54835f9c7892dcd0")
+                cell=derive_cell("AP",index,(),trees,None,None,{},A)
+                m.apply_uni_base_closure(cell,index,trees)
+                self.assertEqual(cell["state"],"IMPLEMENTADO")
+                self.assertTrue(cell["closure_authorized"])
+
+    def test_stem01_bad_blob_receipt_sha_and_legacy_compatibility(self):
+        from copy import deepcopy
+        import implementation_audit as m
+        for path in m.UNI_BASE_REVIEW["cells"]["STEM-01"]["blobs"]:
+            trees=self.trees("STEM-01");trees["UNI"][path]=B
+            self.assertFalse(m.reviewed_uni_base_closure(1,trees)["closure_authorized"])
+        for bad in (0,5,7,9,-1,16):
+            self.assertFalse(m.reviewed_uni_base_closure(bad,self.trees("STEM-01"))["closure_authorized"])
+        reviewed=deepcopy(m.UNI_BASE_REVIEW)
+        reviewed["cells"]["STEM-01"]["provenance"]["contracts"]["artifact_id"]=1
+        with patch("implementation_audit.UNI_BASE_REVIEW",reviewed):
+            self.assertFalse(m.reviewed_uni_base_closure(1,self.trees("STEM-01"))["closure_authorized"])
+        reviewed=deepcopy(m.UNI_BASE_REVIEW)
+        reviewed["cells"]["STEM-01"]["checkout"]="337bac441f4efa8b87916af66344af718772386f"
+        with patch("implementation_audit.UNI_BASE_REVIEW",reviewed):
+            self.assertFalse(m.reviewed_uni_base_closure(1,self.trees("STEM-01"))["closure_authorized"])
+        reviewed=deepcopy(m.UNI_BASE_REVIEW)
+        reviewed["provenance"]["contracts"]["artifact_id"]=1
+        with patch("implementation_audit.UNI_BASE_REVIEW",reviewed):
+            self.assertFalse(m.reviewed_uni_base_closure(2,self.trees("STEM-02"))["closure_authorized"])
+        reviewed=deepcopy(m.UNI_BASE_REVIEW)
+        reviewed["cells"]["STEM-04"]["module_tests"]=999
+        with patch("implementation_audit.UNI_BASE_REVIEW",reviewed):
+            self.assertFalse(m.reviewed_uni_base_closure(4,self.trees("STEM-04"))["closure_authorized"])
