@@ -2240,9 +2240,9 @@ UNI_BOUNDARY_OBSERVED = {
     "sistema-maestro/scripts/mm110_acceptance_receipts.py":
         ("U09/U10 project_amsmath projection", "4380f0bdaa53ca948bc1a408d054c0ebd65a477f"),
     "sistema-maestro/scripts/branch_continuity.py":
-        ("MM-110 continuity and SAC work selection", "aa3eb000f3c145653afa3b6fd4fee8b3f6b634bc"),
+        ("MM-110 continuity and SAC work selection", "2b77c4f2e89ab20f6da558eca518f4a0f406ec55"),
     "sistema-maestro/stem/implementation_audit.py":
-        ("divergent local auditor copy", "15993caf5163ac0f363a4a2a48e5adf397c23c73"),
+        ("divergent local auditor copy", "4089dd9a1aca7b7c11e072253fdf67dcb6d97576"),
     "sistema-maestro/stem/policy_sentinel.py":
         ("divergent local policy sentinel copy", "831ecc00f35cdf21025447b6f462cc3c7e7397f2"),
 }
