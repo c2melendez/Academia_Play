@@ -256,6 +256,22 @@ Leído con `gh api` el 28-dic. `observed_at` `2026-12-28T14:04:55Z`.
 
 El veredicto cubre H-05 y H-06 en el alcance del SHA. No incluye la comprobación de enlaces v2.2, añadida después. No es PASS ni REUSE: la celda sigue `PARCIAL`.
 
+### 9.5c Artefacto `18060506077` con los enlaces v2.2
+
+Run [52317255851](https://github.com/c2melendez/Academia_Play/actions/runs/52317255851) sobre `93d0aa65`, `contracts` y `observations` en `success`. Leído con `gh api`. `observed_at` `2026-12-28T14:51:01Z`, `errors` `{}`.
+
+| Campo | Valor |
+|---|---|
+| `contract_reviews.UNI.status` | `INTEROPERABILITY_VERIFIED` |
+| `review_profile` | `UNI_V6_EXACT_SCOPE` |
+| `heads.UNI` / `canonical_revision` | `93d0aa65` / `8aff410a` |
+| `transitive_dependencies` | `complete: true`, 8 nodos |
+| `uni_v2_2_links.PROMPT_UNI` | `3f0c0183`, blob `b011ba80`, testigo `3f0c0183` |
+| `uni_v2_2_links.PROMPT_MAESTRO` | `ba4666a5`, blob `3891d1ce`, testigo `3c02bc3` |
+| Artefacto | `18060506077`, digest `sha256:c1961c88…` |
+
+H-07 queda confirmada por el artefacto de CI, no solo por la prueba local. H-08 sigue abierta.
+
 ### 9.6 Estado de la celda UN-01
 
 | Dimensión | Estado |
@@ -264,4 +280,4 @@ El veredicto cubre H-05 y H-06 en el alcance del SHA. No incluye la comprobació
 | Vigencia | `REVALIDACIÓN PENDIENTE`: H-08 mantiene sin revisar la equivalencia con el perfil v2.2 vigente del coordinador. |
 | Aceptación | No adjudicada. |
 
-Próxima acción: (1) revisar el delta `3891d1ce` → `9d51fae` y decidir el pin del perfil v2.2 (H-08); (2) conciliar el cursor `continuity.json`; (3) ejecutar la CI del nuevo SHA y conservar el artefacto; (4) no conceder REUSE.
+Próxima acción: (1) revisar el delta `3891d1ce` → `9d51fae` y decidir el pin del perfil v2.2 (H-08); (2) conciliar el cursor `continuity.json`; (3) no conceder REUSE.
