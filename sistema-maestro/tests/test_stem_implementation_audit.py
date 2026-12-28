@@ -3112,3 +3112,98 @@ class Adm07ConsumerTests(unittest.TestCase):
                         check()
         self.assertEqual(results[0], results[1])
         self.assertFalse(results[0]["reuse_authorized"])
+
+
+class Adm13LineageTests(unittest.TestCase):
+    def test_compatible_inputs_and_indirect_changes(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            for n in range(1, 14):
+                group = (getattr(audit, f"adm_stem{n:02}").INPUTS if n in (8, 9)
+                         else getattr(audit, f"ADM{n:02}_INPUTS"))
+                tree.update(group[member])
+            tree["README.md"] = B
+            pin = helper.pin(audit, member, tree, api)
+            for n in range(1, 14):
+                self.assertNotIn(n, pin["changed"])
+            for path in audit.ADM13_INPUTS[member]:
+                if path != audit.ADM_MATRIX:
+                    self.assertEqual([path], audit.adm_instrument_delta(member, 13, tree | {path: B}))
+
+    def test_successor_identity_and_scope(self):
+        import implementation_audit as audit
+        repo = audit.REPOS["SIM"]
+        owner = dict(full_name=repo)
+        pr = dict(merged=True, head=dict(sha=A, repo=owner, ref="next"), base=dict(ref="main", repo=owner))
+        run = dict(id=1, event="pull_request", head_sha=A, repository=owner, head_repository=owner,
+                   workflow_id=2, run_attempt=1, status="completed", conclusion="success")
+        ref = dict(observed_head=B, controls="required")
+        lines = ["Syncing repository: " + repo, "HEAD is now at ccccccc Merge " + A + " into " + B,
+                 "git log -1 --format=%H", "c"*40, "BASE_SHA: " + B, "required"]
+        def check(p=pr, r=run, log=lines):
+            return audit.adm13_lineage(repo, p, r, A, 2, dict(run_id=1), log, ref)
+        self.assertEqual(check(), "c"*40)
+        pr["head"]["ref"] = "adm/celula-m2-witness-visible-binding"
+        for delta in (dict(head_repository=dict(full_name="fork")), dict(run_attempt=2),
+                      dict(event="push"), dict(head_sha=B), dict(conclusion="failure")):
+            with self.assertRaises(ValueError):
+                check(r=run | delta)
+        for changed in (lines[:-1], lines + ["required"], lines[:1] + lines[2:]):
+            with self.assertRaises(ValueError):
+                check(log=changed)
+
+    def test_study_reordering_preserves_exact_results_only(self):
+        import implementation_audit as audit
+        import io, json, zipfile
+        from closure_vigence import digest
+        name = "adm-cell-repaired-study-browser-h"
+        rows = [dict(id=str(i), correct=True) for i in range(150)]
+        expected = digest(dict(records=sorted(rows, key=lambda r: r["id"])))
+        def check(items, sha=A):
+            out = io.BytesIO()
+            with zipfile.ZipFile(out, "w") as z:
+                z.writestr(name[:-2] + ".json", json.dumps(dict(checkout=sha, records=items)))
+            return audit.adm13_browser(out.getvalue(), name, A, expected)
+        self.assertEqual(check(rows[::-1]), 150)
+        for bad in [rows[:-1], rows[1:] + [rows[1]], [dict(rows[0], correct=False)] + rows[1:]]:
+            with self.assertRaises(ValueError):
+                check(bad)
+        with self.assertRaises(ValueError):
+            check(rows, B)
+
+    def test_merge_tree_and_producer_are_both_required(self):
+        import implementation_audit as audit
+        member = "PLAY"
+        repo = audit.REPOS[member]
+        number, run_id, workflow, head = audit.ADM13_SUCCESSORS[member]
+        owner = dict(full_name=repo)
+        ref = dict(repository=repo, mechanism="STEM-13", branch="main", criteria_revision="7.11",
+                   planner="REVIEW_FULL_NATIVE_SCOPE", expected={}, new_pass=0,
+                   reuse_authorized=False, publication_authorized=False, observed_head=B, controls="required",
+                   source_blobs={p: b for p, b in audit.ADM13_INPUTS[member].items()
+                                 if p != audit.ADM_MATRIX and not p.startswith(".github/scripts/")})
+        pr = dict(number=number, merged=True, head=dict(sha=head, repo=owner), base=dict(ref="main", repo=owner),
+                  merge_commit_sha=A)
+        run = dict(id=run_id, event="pull_request", head_sha=head, repository=owner, head_repository=owner,
+                   workflow_id=workflow, run_attempt=1, status="completed", conclusion="success")
+        tested = "c"*40
+        def commit(sha):
+            return dict(sha=sha, tree=dict(sha=B), parents=[dict(sha=B), dict(sha=head)])
+        pages = {f"pulls/{number}": pr, f"actions/runs/{run_id}": run,
+                 f"git/commits/{tested}": commit(tested), f"git/commits/{A}": commit(A)}
+        lines = ["Syncing repository: " + repo, "HEAD is now at ccccccc Merge " + head + " into " + B,
+                 "git log -1 --format=%H", tested, "BASE_SHA: " + B, "required"]
+        def check():
+            return audit.adm13_observe(member, dict(head=A), ref, lambda repo, path: pages[path],
+                                       lambda repo, path: "\n".join(lines).encode())
+        with patch.object(audit.adm_stem09, "jobs_for", return_value={"preflight": dict(id=1, run_id=run_id)}), \
+                patch.object(audit.adm_stem09, "step"):
+            self.assertEqual(check()["tested"], tested)
+            pages[f"git/commits/{A}"]["tree"]["sha"] = A
+            with self.assertRaisesRegex(ValueError, "untested merge tree"):
+                check()
+            pages[f"git/commits/{A}"] = commit(A)
+            pages[f"git/commits/{tested}"]["parents"].reverse()
+            with self.assertRaisesRegex(ValueError, "wrong merge parents"):
+                check()
