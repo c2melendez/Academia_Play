@@ -30,8 +30,11 @@ PACE=ROOT+"pace.py"
 PAIR=ROOT+"PHUMA_PAIR_MASTER.md"
 PROMPT="PROMPT_EJECUTOR_REPOSITORIO.md"
 SCI_PROMPT="qa/certification/CONTINUATION_PROMPT.md"
-# §10 pins the UNI profile independently of the historical sibling prompts.
-UNI_V6_ENTRY = "b8681be26b5ce7636f364d86c167eb7719a372f1"
+# §10 pins the UNI v6.1 profile to the exact current curricular consumer tree.
+# Reviewed 2026-12-28 (STEM-01): current entry, Mensaje 0, local authorities,
+# and linked v2.2 profile revisions. These pins establish interoperability
+# only; they do not grant product PASS, REUSE, publication, or redistribution.
+UNI_V6_ENTRY = "0103869a6bfd5b0091a0ace0cc65ea27c1ee24f7"
 UNI_V6_COORDINATOR = "372cce2ff1d16cc8c06756ad954c654c74bf1dcf"
 UNI_V6_SAC = "3aca6670c7986604ca678615f426fb47b644c4ce"
 UNI_V6_DEPS = {
@@ -41,11 +44,54 @@ UNI_V6_DEPS = {
 }
 UNI_V6_LOCAL = {
     PROMPT: UNI_V6_ENTRY,
-    "sistema-maestro/PROMPT_MAESTRO.md": "eae0d080764af03d3795071df7462c8cdb7fa386",
-    "sistema-maestro/AGENTS.md": "7d1cf682a5a38eae5d373d96ec852bbeaa38c94b",
+    "sistema-maestro/PROMPT_MAESTRO.md": "7c34ecd8560d81cfee2c96a1fc761cbae9544e0c",
+    "sistema-maestro/AGENTS.md": "2ff7906e6d48fecf1789fb89b88b64345cdd3421",
     "sistema-maestro/CONSTITUCION.md": "5f5f6352b97dc269071190424a623dcb92c7342c",
-    "sistema-maestro/RUNBOOK.md": "c576ec23824d22d7450e94200ee3c6041045ae64",
+    "sistema-maestro/RUNBOOK.md": "48bdcc58e4989200eb5647fdd5cc3f378d671ef6",
     "sistema-maestro/GATES.md": "f246e41afddc9461d0887150cdb4db2a74262519",
+}
+UNI_V6_URL_PINS = {
+    "sistema-maestro/stem/v2.2/PROMPT_UNI.md": (
+        "3f0c0183a28bd8d76448b53004fa262cc0bd661f", "b011ba803906ba32d301e6c7b9d823b4778b96f7"),
+    "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md": (
+        "ba4666a5089d04dafd6d1309e2ecab790452e775", "3891d1ce4b2904a4a1a823402912497d1a64e7d2"),
+}
+# The PROMPT_MAESTRO URL points to an unmerged PR head; this integrated
+# squash is the exact-content witness already reviewed by the consumer.
+UNI_V6_URL_WITNESSES = {
+    "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md": "3c02bc3fcff83de420e654c46953ea7105d82a6c",
+}
+# Explicit source -> direct dependency graph for the UNI v6.1 consumer.
+# The complete closure is eight nodes; AGENTS.md is local authority but not
+# transitively referenced by the entry or Mensaje 0.
+UNI_V6_TRANSITIVE_DEPS = {
+    PROMPT: ("sistema-maestro/PROMPT_MAESTRO.md", "sistema-maestro/CONSTITUCION.md",
+             "sistema-maestro/RUNBOOK.md", "sistema-maestro/GATES.md"),
+    "sistema-maestro/PROMPT_MAESTRO.md": (
+        "sistema-maestro/stem/v2/PROMPT_UNI.md",
+        "sistema-maestro/stem/v2/PROMPT_MAESTRO.md",
+        "sistema-maestro/stem/pace.py",
+    ),
+}
+def _uni_transitive_closure_nodes():
+    visited = set()
+    stack = [PROMPT]
+    while stack:
+        src = stack.pop()
+        if src in visited:
+            continue
+        visited.add(src)
+        for dep in UNI_V6_TRANSITIVE_DEPS.get(src, ()):
+            if dep not in visited:
+                stack.append(dep)
+    return visited
+
+_ALL_UNI_EXPECTED_BLOBS = {
+    **UNI_V6_LOCAL,
+    **{path: blob for path, (_, blob) in UNI_V6_DEPS.items()},
+}
+UNI_V6_TRANSITIVE_BLOBS = {
+    path: _ALL_UNI_EXPECTED_BLOBS[path] for path in _uni_transitive_closure_nodes()
 }
 STATES=("NO_VERIFICADO","PENDIENTE","PARCIAL","EN_VALIDACION","IMPLEMENTADO","BLOQUEADO","NO_APLICA")
 # Evidence pointers only, not a new acceptance registry. Each tuple identifies
@@ -201,9 +247,19 @@ def tree_at(get,repo,sha):
 def policy_check(get,member,repo,sha,master_sha,canonical):
     path=SCI_PROMPT if member in ("LITE","PLUS") else PROMPT
     text,blob=read_text(get,repo,sha,path)
-    if member == "UNI" and text.startswith("# Academia Play — entrada UNI v6.0\n"):
+    uni_headers = ("# Academia Play — entrada UNI v6.1\n",
+                   "# Academia Play — entrada operativa UNI v6.1\n")
+    if member == "UNI" and text.startswith(uni_headers):
+        urls = {}
+        for dest in UNI_V6_URL_PINS:
+            refs = set(re.findall(r"https://github\.com/c2melendez/Academia_Play/blob/([0-9a-f]{40})/"
+                                  + re.escape(dest) + r"(?![A-Za-z0-9_.-])", text))
+            urls[dest] = next(iter(refs)) if len(refs) == 1 else None
         return {"entry": path, "entry_blob": blob, "profile": "UNI_V6", "links": {},
-                "content_compatible": blob == UNI_V6_ENTRY}
+                "uni_url_pins": urls,
+                "content_compatible": (blob == UNI_V6_ENTRY and
+                                        all(isinstance(v, str) and SHA.fullmatch(v)
+                                            for v in urls.values()))}
     local_macro="Enmienda STEM-08 v1.2" in text
     if member=="SIM" and blob in (ADM_PAGES_SIM_ENTRY,ADM_V22_LOCAL["SIM"][PROMPT],ADM92_LOCAL["SIM"][PROMPT]):
         try:
@@ -787,6 +843,55 @@ def sci_mandate_identity(get,member,sha,main_sha,tree):
         return result|{"reason":provider_error_reason(exc)}
 
 
+def reconstruct_uni_transitive_deps(tree):
+    """Reconstruct UNI v6.1's transitive dependency closure from the reviewed graph."""
+    graph, visited, missing, mismatched = {}, set(), set(), set()
+    stack = [PROMPT]
+    while stack:
+        src = stack.pop()
+        if src in visited:
+            continue
+        visited.add(src)
+        deps = UNI_V6_TRANSITIVE_DEPS.get(src, ())
+        graph[src] = list(deps)
+        for dep in deps:
+            expected = UNI_V6_TRANSITIVE_BLOBS.get(dep)
+            if dep not in tree:
+                missing.add(dep)
+            elif expected is not None and tree.get(dep) != expected:
+                mismatched.add(dep)
+            if dep not in visited:
+                stack.append(dep)
+    return {"graph": graph, "closure": sorted(visited),
+            "missing": sorted(missing), "mismatched": sorted(mismatched),
+            "complete": not missing and not mismatched}
+
+
+def verify_uni_url_pins(get, main_sha, policy):
+    """Verify exact v2.2 URL pins, using an integrated exact-content witness when needed."""
+    pins = policy.get("uni_url_pins") or {}
+    need(set(pins) == set(UNI_V6_URL_PINS), "UNI v2.2 profile link inventory incomplete")
+    rows = {}
+    for path, (revision, expected) in UNI_V6_URL_PINS.items():
+        need(pins.get(path) == revision, "UNI v2.2 profile link changed: " + path)
+        _, blob = read_text(get, REPOS["AP"], revision, path)
+        need(blob == expected, "UNI v2.2 profile content differs: " + path)
+        witness = revision
+        comparison = get(REPOS["AP"], "compare/" + revision + "..." + main_sha)
+        if comparison["merge_base_commit"]["sha"] != revision:
+            witness = UNI_V6_URL_WITNESSES.get(path)
+            need(witness is not None, "UNI v2.2 profile link not integrated: " + path)
+            _, witnessed = read_text(get, REPOS["AP"], witness, path)
+            need(witnessed == expected, "UNI v2.2 integrated witness mismatch: " + path)
+            again = get(REPOS["AP"], "compare/" + witness + "..." + main_sha)
+            need(again["merge_base_commit"]["sha"] == witness,
+                 "UNI v2.2 witness not integrated: " + path)
+        rows[path] = {"revision": revision, "blob": expected,
+                      "integrated_witness": witness,
+                      "scope": "LINK_IDENTITY_AND_INTEGRATION_ONLY"}
+    return rows
+
+
 def review_uni_v6(get, main_sha, tree, canonical, policy, result):
     repo = REPOS["AP"]
     need(policy.get("entry_blob") == UNI_V6_ENTRY, "UNI v6 entry differs from the reviewed entry")
@@ -803,9 +908,14 @@ def review_uni_v6(get, main_sha, tree, canonical, policy, result):
             comparison = get(repo, "compare/" + revision + "..." + main_sha)
             need(comparison["merge_base_commit"]["sha"] == revision, "UNI v6 pin not integrated: " + path)
         links[path] = {"revision": revision, "blob": expected}
+    transitive = reconstruct_uni_transitive_deps(tree)
+    need(transitive["complete"], "UNI v6 transitive dependency incomplete: missing=" +
+         str(transitive["missing"]) + " mismatched=" + str(transitive["mismatched"]))
+    url_links = verify_uni_url_pins(get, main_sha, policy)
     result.update(status="INTEROPERABILITY_VERIFIED", review_profile="UNI_V6_EXACT_SCOPE",
                   reviewed_entry_blob=UNI_V6_ENTRY, local_authority_blobs=dict(UNI_V6_LOCAL),
-                  supplementary_links=links)
+                  supplementary_links=links, transitive_dependencies=transitive,
+                  uni_v2_2_links=url_links)
     return result
 
 
@@ -2128,7 +2238,7 @@ UNI_BOUNDARY_OBSERVED = {
     "sistema-maestro/scripts/mm110_acceptance_receipts.py":
         ("U09/U10 project_amsmath projection", "4380f0bdaa53ca948bc1a408d054c0ebd65a477f"),
     "sistema-maestro/stem/implementation_audit.py":
-        ("divergent local auditor copy", "bb20ff15cdada2ea4fab479559a3533ccc113262"),
+        ("divergent local auditor copy", "e02d27cacd3f8c5c2c1f16be1e3cc6ec3cc955c4"),
     "sistema-maestro/stem/policy_sentinel.py":
         ("divergent local policy sentinel copy", "831ecc00f35cdf21025447b6f462cc3c7e7397f2"),
 }

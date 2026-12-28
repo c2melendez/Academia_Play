@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "stem"))
 import implementation_audit as m
 
-HEAD = "7f76bb2c1e6b339e9226812d6a3d6e87d64a364e"
+HEAD = "82507f37a7470696acbf4c7a15164f5326159a62"
 BASE = {p: blob for p, (_, blob) in m.UNI_BOUNDARY_OBSERVED.items()}
 FLAGS = ("reuse_authorized", "dispatch_authorized", "product_pass")
 
