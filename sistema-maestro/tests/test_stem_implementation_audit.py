@@ -143,7 +143,12 @@ class ImplementationAuditTests(unittest.TestCase):
             },
             "UNI": {PROMPT: m.UNI_V6_ENTRY},
         }
-        result = m.reconcile_profiles(lambda *args: {}, heads, branches, trees, [])
+        cells = [
+            m.derive_cell(repo, i, (), {repo: {}}, None, None, {}, A)
+            for repo in m.REPOS for i in range(1, 16)
+        ]
+        self.assertEqual(len(cells), 75)
+        result = m.reconcile_profiles(lambda *args: {}, heads, branches, trees, cells)
         uni = result["members"]["UNI"]
         self.assertEqual(uni["identity"], "MATCHED")
         self.assertEqual(uni["expected_entry"], m.UNI_V6_ENTRY)
@@ -152,7 +157,7 @@ class ImplementationAuditTests(unittest.TestCase):
         self.assertFalse(uni["equivalence_authorized"])
 
         trees["UNI"][PROMPT] = "0103869a6bfd5b0091a0ace0cc65ea27c1ee24f7"
-        stale = m.reconcile_profiles(lambda *args: {}, heads, branches, trees, [])
+        stale = m.reconcile_profiles(lambda *args: {}, heads, branches, trees, cells)
         self.assertEqual(stale["members"]["UNI"]["identity"], "REVIEW_REQUIRED")
 
     def test_uni_v2_2_links_require_identity_and_integration(self):
