@@ -348,7 +348,7 @@ El auditor local de `curriculum/mm110` había proyectado `INTEROPERABILITY_VERIF
 | Instrumento/fuente | Academia_Play/main | curriculum/mm110 |
 |---|---|---|
 | Auditor de implementación | `09b0698250d13f426463768ec15eb88b04e7d8fe` | `4089dd9a1aca7b7c11e072253fdf67dcb6d97576` (PR #375 candidato) |
-| `branch_continuity.py` | `e170ebbee9c7466752f832b25caa3c20c805b548` | `aa3eb000f3c145653afa3b6fd4fee8b3f6b634bc` |
+| `branch_continuity.py` | `e170ebbee9c7466752f832b25caa3c20c805b548` | `2b77c4f2e89ab20f6da558eca518f4a0f406ec55` (PR #375 candidato) |
 | `policy_sentinel.py` | `6c03b872571f9f6015339da6b4ea5e1a44d7af65` | `831ecc00f35cdf21025447b6f462cc3c7e7397f2` |
 | `stem_audit.py` | `d0b71613bc9b1fe99499b11a055891fe60185482` (actividad, no mecanismo) | — |
 | `uni_receipts.py` | — | `eefdcf2bf6de9faeeb0f1bd8e58c09d5f73e4f4f` |
@@ -386,3 +386,36 @@ La interoperabilidad del contrato UNI y la identidad de la entrada están verifi
 No hay PASS, REUSE, APROBAR_DISEÑO, aprobación docente, cierre curricular ni aceptación de producto. No se modificaron contenido académico, producción, seguridad, Supabase/BD aplazada ni despliegues. El HTML consolidado de `c2melendez/desafio-gramatical` queda pendiente porque ese repositorio está en solo lectura en esta autorización. El residual staged local `mm110_closure_inventory.py` no es visible mediante GitHub y se conserva sin tocar.
 
 **Siguiente acción:** corregir y ejecutar la prueba de matriz de PR #375; verificar el artifact de continuidad; integrar solo con CI verde; después comprobar que `uni_receipts.py` consume el checkpoint `b238f...` y que el artifact contiene `stem-branch-observation.json`. Detenerse al concluir STEM-01; no anticipar el dictamen de otro mecanismo.
+
+
+## 12. Revalidación de continuidad y auditores · 2026-12-28
+
+### 12.1. Diagnóstico del observador
+
+- Ejecución previa: workflow run `52336309525`, job `161877118364`, commit `33a2efd0ea8c0a8ded6b276657f1f66c60ac5640`.
+- `branch_continuity.py` terminó con `status=INCONCLUSIVE`, `reason=ValueError`, `certification_transfer=false`.
+- El log confirma que el paso ejecutó `python sistema-maestro/scripts/branch_continuity.py | tee stem-branch-observation.json`. El manejador de excepción en `main()` reducía la causa a `type(exc).__name__`, descartando el mensaje. Por tanto, la condición precisa que originó el ValueError no puede adjudicarse a checkpoint, SHA o comparación con ese recibo.
+- **Corrección candidata**: el commit `79e85c9dbafa8d89e481cc204f9a4548f9e5787a` conserva `detail=str(exc)[:500]` junto a `reason`, manteniendo `INCONCLUSIVE` y `certification_transfer=false`. No cambia comparaciones, checkpoints ni gates.
+- El observador usa el mismo archivo y escritor nativos; no se añadió un ledger.
+
+### 12.2. Revalidación automatizada
+
+- Se añadió al workflow `.github/workflows/academia-play-contracts.yml` el paso `python -m unittest discover -s sistema-maestro/tests -p 'test_stem_implementation_audit.py' -v`, commit `f67e9cddc9f9f9d33b40f7b8f885d218c55b622a`. Su resultado queda pendiente de CI para el nuevo HEAD.
+- La suite contiene controles positivos y negativos para matriz 75, identidad de perfil/autoridad, dependencias transitivas completas, faltantes y discrepantes, frontera entre ramas y no transferencia de producto.
+- La auditoría coordinadora del corte `main@8dbfbbaf61a5df20c785a2a71ad7d720cb88e66e` / `curriculum/mm110@b238f231e63fc5fc71fabe23a58f09860450644f` quedó registrada en run `52334974845`, job `161863346371`, SUCCESS; artifact `18067755711`, sha256 `fa7dfaa0e556eab284a991ce4dc98fd8434caa1e81b8e0d2f8a9057832a66c62`. Resultado UNI: `INTEROPERABILITY_VERIFIED`, `MATCHED`, 8 nodos transitivos completos; frontera de cinco instrumentos sin cambios y `NO_INDEPENDENCE_PROOF`. No concede PASS ni REUSE.
+
+### 12.3. Estado de ramas, continuidad y conciliación
+
+- `main`: HEAD `8dbfbbaf61a5df20c785a2a71ad7d720cb88e66e`. Su checkpoint en main conserva `repo_head_sha=30f7b34c4603046c8869e7439046be7ce4cb6065`; PR #377 propone registrar el corte observado `8dbfbbaf...` sin alterar la historia.
+- `curriculum/mm110`: HEAD base `b238f231e63fc5fc71fabe23a58f09860450644f`. El checkpoint propuesto por PR #375 apunta a ese SHA y conserva M9 / DONE_LOCAL, blockers y QA previo. El HEAD de la rama PR es candidato separado y no se presenta como HEAD integrado.
+- PR #375: abierto, base `curriculum/mm110`, 6 archivos, 127 adiciones / 14 eliminaciones al último corte; incluye ficha, auditor local, continuidad, workflow, pruebas y recibos. Último HEAD candidato `f67e9cddc9f9f9d33b40f7b8f885d218c55b622a`.
+- PR #377: abierto, base `main`, un archivo (`continuity.json`), registra la reobservación del coordinador. Su CI anterior finalizó SUCCESS; no se integra automáticamente.
+- El run previo de PR #375 (`52336309525`) terminó SUCCESS, pero su observador interno devolvió INCONCLUSIVE; el resultado verde del job no equivale a continuidad verificada. El nuevo run debe mostrar el detalle del error y validar el nuevo paso de pruebas antes de considerar la corrección verificada.
+
+### 12.4. Proyección al consolidado
+
+- Registro listo para sincronización: ficha canónica `curriculum/mm110/sistema-maestro/stem/STEM-01.md`, recibos nativos del workflow `stem-uni-receipts` y artifact de auditoría transversal `stem-implementation-audit`.
+- Destino consolidado: `c2melendez/desafio-gramatical/qa/stem/Auditoria-STEM-UNI-ADM-SCI.html`. Está fuera del alcance de escritura autorizado; no se modifica ni se declara actualizado.
+- Queda pendiente la proyección por `qa/stem/stem_sync.py` del coordinador, previa lectura de `qa/stem/SINCRONIZACION.md` y conciliación de los 75 estados. No se crea un escritor alternativo ni se ocultan pendientes anteriores.
+
+**Decisión del corte:** STEM-01 continúa PARCIAL. Implementación observada y compatibilidad de contrato positivas; observación de continuidad no adjudicada hasta recuperar el mensaje concreto del ValueError y completar la revalidación del nuevo HEAD. Vigencia de evidencia y aceptación curricular permanecen separadas. No PASS, REUSE, aprobación docente, publicación ni cierre.
