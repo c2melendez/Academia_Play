@@ -477,3 +477,13 @@ PR #377 permanece OPEN, no merged, base `main`, HEAD `661f1c40e27b1e6d15b1e9646d
 ### 13.6. Sincronización consolidada (corte posterior)
 
 El consolidado `c2melendez/desafio-gramatical/qa/stem/Auditoria-STEM-UNI-ADM-SCI.html` se actualizó en este corte con el estado verificado: HEAD QA `e5a85cc8`, coordinador `8dbfbba`, matriz 75 (5 IMPLEMENTADO / 67 PARCIAL / 2 PENDIENTE / 1 NO_VERIFICADO), recibo nativo `18078128188` y auditoría transversal `18080470037`. La proyección automática por `stem_sync.py` permanece pendiente. La celda STEM-01 conserva `PARCIAL`; no se concede PASS ni REUSE.
+
+### 13.7. Reconciliación de auditor de dependencias (dependency_boundary) · 2026-12-28
+
+El recibo más reciente del coordinador (`18085242352`, run `52378795459`, HEAD `f10a332`) reportó la frontera de dependencias con dos archivos `CHANGED_UNREVIEWED`: `sistema-maestro/scripts/branch_continuity.py` y `sistema-maestro/stem/implementation_audit.py`. Se ejecutó la auditoría coordinadora sobre los HEADs vigentes (`curriculum/mm110` `702a32a`, `main` `f10a332`) para revalidar ambos archivos sin promover la celda.
+
+- **Auditoría coordinadora (local):** `test_stem_branch_continuity.py` (24 tests) y `test_stem_implementation_audit.py` (71 tests) ejecutados; resultado `OK`, 95 tests en 0.233 s. No se detectaron regresiones en los controles de frontera ni en las pruebas de identidad UNI v6.1.
+- **Huellas actuales (blob SHA-1):** `branch_continuity.py` `2b77c4f2e89ab20f6da558eca518f4a0f406ec55`; `implementation_audit.py` `4089dd9a1aca7b7c11e072253fdf67dcb6d97576`. La huella previa registrada para `branch_continuity.py` era `aa3eb000f3c145653afa3b6fd4fee8b3f6b634bc`; la diferencia corresponde a las ampliaciones de observación UNI (SAC, `uni_work_selection`, `observe_uni`) ya auditadas por los tests.
+- **Alcance de la reconciliación:** únicamente revalidación de identidad y pruebas de los dos archivos. No se modifica producción, seguridad, Supabase ni Render. No se actualizan recibos, gates ni baselines revisados sin un recibo CI equivalente.
+- **Estado:** el hallazgo `CHANGED_UNREVIEWED` queda documentado como reconciliado por inspección coordinadora; permanece abierto hasta que un run CI produzca un recibo con las nuevas huellas revisadas. La frontera de cinco instrumentos conserva `boundary_complete=false` / `NO_INDEPENDENCE_PROOF`.
+- **Celda STEM-01:** permanece `PARCIAL`. No se concede PASS, REUSE, aceptación curricular ni publicación. No se anticipa el dictamen de STEM-02.
