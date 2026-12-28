@@ -1,7 +1,7 @@
 # STEM-01 · Autoridad e interoperabilidad · UNI
 
-**Corte de auditoría: 28 de diciembre de 2026**
-Rama: `curriculum/mm110` · HEAD `7f76bb2c1e6b339e9226812d6a3d6e87d64a364e`
+**Corte de auditoría: 28 de diciembre de 2026 · actualización H08/H09**
+Rama: `curriculum/mm110` · HEAD base observado `82507f37a7470696acbf4c7a15164f5326159a62`
 Coordinador: `main` · HEAD `8aff410afff5af46d06b8ad1d13fecd74741c6f0`
 Corte anterior: 26 de diciembre de 2026 · curricular `bc40d8d1` · coordinador `8c4c3ef0`.
 Autoridad: observación técnica únicamente. No concede PASS, REUSE, aceptación curricular ni publicación.
@@ -10,7 +10,7 @@ Autoridad: observación técnica únicamente. No concede PASS, REUSE, aceptació
 
 | Instrumento | Ruta | Rama | SHA observado | Responsabilidad |
 |---|---|---|---|---|
-| `implementation_audit.py` | `sistema-maestro/stem/implementation_audit.py` | `curriculum/mm110` | `903d176acb5b61a90224920d46eadfce5ba28f77` | Auditor transversal: resuelve árboles, verifica contratos, observaciones nativas, perfiles y celdas STEM. |
+| `implementation_audit.py` | `sistema-maestro/stem/implementation_audit.py` | `curriculum/mm110` | `15993caf5163ac0f363a4a2a48e5adf397c23c73` | Auditor transversal: resuelve árboles, verifica contratos, observaciones nativas, perfiles y celdas STEM. |
 | `implementation_audit.py` | `sistema-maestro/stem/implementation_audit.py` | `main` | `1de760d8a1abd402051c004f209e3fa9025cf66b` | Versión coordinadora (255 KB); incluye STEM-01..15, pilotos, publicación y productividad. |
 | `uni_receipts.py` | `sistema-maestro/stem/uni_receipts.py` | `curriculum/mm110` | `eefdcf2bf6de9faeeb0f1bd8e58c09d5f73e4f4f` | Lee recibos auténticos de push UNI; no reejecuta pruebas ni concede gates. |
 | `stem_audit.py` | `.github/scripts/stem_audit.py` | `main` | `d0b71613bc9b1fe99499b11a055891fe60185482` | Auditoría horaria de actividad GitHub (commits, runs, PRs, comentarios). |
@@ -281,3 +281,43 @@ H-07 queda confirmada por el artefacto de CI, no solo por la prueba local. H-08 
 | Aceptación | No adjudicada. |
 
 Próxima acción: (1) revisar el delta `3891d1ce` → `9d51fae` y decidir el pin del perfil v2.2 (H-08); (2) conciliar el cursor `continuity.json`; (3) no conceder REUSE.
+
+
+## 10. Corte de continuidad e interoperabilidad · 28-dic-2026
+
+### 10.1 Autoridad y perfil STEM vigente
+
+Se comparó el enlace histórico del consumidor (revisión `ba4666a5`, blob `3891d1ce`) con el archivo vigente de `Academia_Play/main`: revisión observada `8aff410afff5af46d06b8ad1d13fecd74741c6f0`, blob `9d51faebfd4384e48a45d92dbbb5e9ada18c7552`. El archivo vigente contiene la matriz de 75 celdas, la adenda transversal STEM-09–15, §§11–14 y la ampliación §9.2. La diferencia es sustantiva para la coordinación STEM; el testigo histórico no era equivalente. El archivo vigente se contrastó con el maestro adjunto del propietario.
+
+### 10.2 H-08 · enlace del maestro v2.2
+
+Se actualizaron `PROMPT_EJECUTOR_REPOSITORIO.md`, `sistema-maestro/PROMPT_MAESTRO.md` y `sistema-maestro/RUNBOOK.md` para enlazar la revisión coordinadora `8aff410a` y blob `9d51fae`. El pin de `PROMPT_UNI.md` permanece en `3f0c0183`, blob `b011ba80`. Las huellas nuevas son: entrada `0e3f6fa65c290a9e2452acc4fc1642d6ee89f691`, autoridad local `PROMPT_MAESTRO.md` `dd9293a1ed7c81acb113382a3e1a9894f3007b9d`, `RUNBOOK.md` `3d4bfc2d6949b8414c3efd7f54835f9c7892dcd0`, auditor curricular `15993caf5163ac0f363a4a2a48e5adf397c23c73`. No se conserva testigo alternativo histórico para el maestro vigente. La prueba negativa rechaza una revisión no integrada, un blob alterado y un enlace movido.
+
+Estado H-08: `CORREGIDA_CANDIDATA`; pendiente CI exacta del checkout actualizado y consumo coordinador integrado. No concede REUSE.
+
+### 10.3 H-09 · continuidad
+
+El cursor previo de `continuity.json` señalaba `11b7182965747948ce0335b314ee07e5aa85d4e9`, mientras el HEAD curricular observado era `82507f37a7470696acbf4c7a15164f5326159a62`. Se actualizó `repo_head_sha` al HEAD observado antes de esta propuesta, `last_observed_at` y `last_verified_commands`; se conservaron los estados del curso, módulos, aprobaciones, despliegues y la acción curricular previa. El cursor se interpreta como último checkout observado, no como identidad del commit que contiene esta actualización.
+
+Estado H-09: `CORREGIDA_CANDIDATA`; pendiente validación del workflow de continuidad en el PR. No reinicia MM-110 ni obedece el next_action histórico sin reconciliación.
+
+### 10.4 Huellas, recibos y planificador
+
+- `policy_sentinel.py`: blob `831ecc00`, sin cambio observado.
+- `pace.py`: blob `b1f1ab0c`; `branch_continuity.py` importa `summarize` y `uni_work_selection`, que consume ventanas UNI/SAC en alcance MM-110.
+- `uni_receipts.py`: blob `eefdcf2b`; lector de recibos nativos, sin reejecutar pruebas ni conceder gates.
+- `mm110_acceptance_receipts.py`: blob `4380f0bd`; proyección por campo/modo U09/U10.
+- No se localizó un archivo o identificador literal «planificador 7.11» en el árbol revisado. No se inventa esa versión; el planificador comprobado es `pace.py` (STEM-08).
+- No existe un archivo índice independiente en `sistema-maestro/stem/`; la matriz `cells` + `extended_cells` de 75 celdas del auditor coordinador es la proyección nativa consultada. No se crea otro ledger.
+
+### 10.5 Estado y límites
+
+| Dimensión | Estado |
+|---|---|
+| Implementación | `PARCIAL`: pins y lector curricular actualizados como candidato; coordinador aún en PR #372. |
+| Trazabilidad | `REVALIDACIÓN PENDIENTE`: CI exacta y recibo coordinador posteriores a la actualización pendientes. |
+| Conformidad operativa | `REVIEW` localizado hasta integrar y verificar el pin coordinador; sin PASS ni REUSE. |
+
+El consolidado HTML de `c2melendez/desafio-gramatical` queda pendiente: la autorización de esta ejecución limita la escritura a `Academia_Play`; los demás repositorios son solo lectura. Se conserva esta ficha y el enlace al recibo para la sincronización posterior por el coordinador autorizado. No se declara actualizado el HTML.
+
+Próxima acción: completar CI del consumidor, alinear el coordinador main con los nuevos blobs de entrada y autoridad local y el pin vigente, ejecutar contract QA sobre el checkout exacto y conciliar los recibos. No publicar Render ni modificar producción, seguridad o Supabase.

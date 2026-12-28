@@ -134,14 +134,13 @@ class ImplementationAuditTests(unittest.TestCase):
 
     def test_uni_v2_2_links_require_identity_and_integration(self):
         import implementation_audit as m
-        UNI_V6_SAC = m.UNI_V6_SAC
         root = Path(__file__).resolve().parents[2]
         entry = blob((root / PROMPT).read_text(encoding="utf-8"))
         canonical = {p: v for p, (_, v) in m.UNI_V6_DEPS.items()}
         master_path = "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md"
         linked = m.UNI_V6_URL_PINS[master_path][0]
-        witness = m.UNI_V6_URL_WITNESSES[master_path]
-
+        self.assertEqual(linked, "8aff410afff5af46d06b8ad1d13fecd74741c6f0")
+        self.assertNotIn(master_path, m.UNI_V6_URL_WITNESSES)
         def make(not_integrated=False, altered=None):
             def get(repo, path):
                 if path.startswith("contents/"):
@@ -151,7 +150,7 @@ class ImplementationAuditTests(unittest.TestCase):
                     if name in UNI_PROFILE_TEXT:
                         ref = path.rsplit("ref=", 1)[-1]
                         if altered and ref == altered:
-                            return blob("alterado\n")
+                            return blob("alterado\\n")
                         return blob(UNI_PROFILE_TEXT[name])
                     return blob((root / name).read_text(encoding="utf-8"))
                 if path.startswith("compare/"):
@@ -161,23 +160,20 @@ class ImplementationAuditTests(unittest.TestCase):
                     return {"merge_base_commit": {"sha": ref}}
                 raise AssertionError(path)
             return get
-
         policy = policy_check(make(), "UNI", REPOS["AP"], B, m.UNI_V6_SAC, canonical)
         self.assertEqual(set(policy["uni_url_pins"]), set(UNI_PROFILE_TEXT))
         tree = {**m.UNI_V6_LOCAL, **canonical, "continuity.json": A}
         with uni_links():
-            ok = contract_review(make(), "UNI", B, UNI_V6_SAC, tree, canonical, policy, {})
+            ok = contract_review(make(), "UNI", B, m.UNI_V6_SAC, tree, canonical, policy, {})
             self.assertEqual("INTEROPERABILITY_VERIFIED", ok["status"])
             self.assertEqual(ok["uni_v2_2_links"][master_path]["integrated_witness"], linked)
-            # Linked revision not in main: the reviewed integrated witness must match.
-            witnessed = contract_review(make(not_integrated=True), "UNI", B, UNI_V6_SAC, tree, canonical, policy, {})
-            self.assertEqual("INTEROPERABILITY_VERIFIED", witnessed["status"])
-            self.assertEqual(witnessed["uni_v2_2_links"][master_path]["integrated_witness"], witness)
             self.assertEqual("REVIEW_REQUIRED", contract_review(
-                make(not_integrated=True, altered=witness), "UNI", B, UNI_V6_SAC, tree, canonical, policy, {})["status"])
+                make(not_integrated=True), "UNI", B, m.UNI_V6_SAC, tree, canonical, policy, {})["status"])
+            self.assertEqual("REVIEW_REQUIRED", contract_review(
+                make(altered=linked), "UNI", B, m.UNI_V6_SAC, tree, canonical, policy, {})["status"])
             moved = {**policy, "uni_url_pins": {**policy["uni_url_pins"], master_path: "d" * 40}}
             self.assertEqual("REVIEW_REQUIRED", contract_review(
-                make(), "UNI", B, UNI_V6_SAC, tree, canonical, moved, {})["status"])
+                make(), "UNI", B, m.UNI_V6_SAC, tree, canonical, moved, {})["status"])
 
     def test_uni_unrelated_change_conserves_verified_scope(self):
         # A pertinent dependency change must invalidate; a change outside the
@@ -217,10 +213,10 @@ class ImplementationAuditTests(unittest.TestCase):
         from implementation_audit import UNI_V6_DEPS, UNI_V6_LOCAL
         entry = blob((root / PROMPT).read_text(encoding="utf-8"))
         master = blob((root / "sistema-maestro/PROMPT_MAESTRO.md").read_text(encoding="utf-8"))
-        self.assertEqual("0103869a6bfd5b0091a0ace0cc65ea27c1ee24f7", entry["sha"])
-        self.assertEqual("7c34ecd8560d81cfee2c96a1fc761cbae9544e0c", master["sha"])
+        self.assertEqual("0e3f6fa65c290a9e2452acc4fc1642d6ee89f691", entry["sha"])
+        self.assertEqual("dd9293a1ed7c81acb113382a3e1a9894f3007b9d", master["sha"])
         for path, revision in (("PROMPT_UNI.md", "3f0c0183a28bd8d76448b53004fa262cc0bd661f"),
-                               ("PROMPT_MAESTRO.md", "ba4666a5089d04dafd6d1309e2ecab790452e775")):
+                               ("PROMPT_MAESTRO.md", "8aff410afff5af46d06b8ad1d13fecd74741c6f0")):
             url = f"https://github.com/c2melendez/Academia_Play/blob/{revision}/sistema-maestro/stem/v2.2/{path}"
             for doc in (PROMPT, "sistema-maestro/PROMPT_MAESTRO.md", "sistema-maestro/RUNBOOK.md", "README.md"):
                 if path == "PROMPT_MAESTRO.md" and doc == "README.md":

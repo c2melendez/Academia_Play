@@ -30,7 +30,7 @@ SCI_PROMPT="qa/certification/CONTINUATION_PROMPT.md"
 # refresh the PROMPT_UNI/PROMPT_MAESTRO pins and restate the owner's
 # 2026-12-16 durability decision; gates, enums, authority and PASS stay
 # unchanged. Exact blob keeps every future edit in REVIEW_REQUIRED.
-UNI_V6_ENTRY = "0103869a6bfd5b0091a0ace0cc65ea27c1ee24f7"
+UNI_V6_ENTRY = "0e3f6fa65c290a9e2452acc4fc1642d6ee89f691"
 # v2.2 profiles that the UNI v6.1 entry and Mensaje 0 link by URL. They live
 # only on coordinator main, so they cannot be tree nodes of the consumer.
 # Each entry is (linked revision, reviewed blob). A linked revision that is not
@@ -39,13 +39,10 @@ UNI_V6_URL_PINS = {
     "sistema-maestro/stem/v2.2/PROMPT_UNI.md": (
         "3f0c0183a28bd8d76448b53004fa262cc0bd661f", "b011ba803906ba32d301e6c7b9d823b4778b96f7"),
     "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md": (
-        "ba4666a5089d04dafd6d1309e2ecab790452e775", "3891d1ce4b2904a4a1a823402912497d1a64e7d2"),
+        "8aff410afff5af46d06b8ad1d13fecd74741c6f0", "9d51faebfd4384e48a45d92dbbb5e9ada18c7552"),
 }
-# ba4666a5 is the PR #295 head, not integrated. Squash 3c02bc3 introduced the
 # same blob into main. Witness is exact and scoped to this path.
-UNI_V6_URL_WITNESSES = {
-    "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md": "3c02bc3fcff83de420e654c46953ea7105d82a6c",
-}
+UNI_V6_URL_WITNESSES = {}
 UNI_V6_COORDINATOR = "372cce2ff1d16cc8c06756ad954c654c74bf1dcf"
 UNI_V6_SAC = "3aca6670c7986604ca678615f426fb47b644c4ce"
 UNI_V6_DEPS = {
@@ -59,7 +56,7 @@ UNI_V6_LOCAL = {
     # eae0d080 was the v6.0 text, so the set mixed generations. The delta adds
     # the owner decisions of 2026-12-14/16, the publication rule and UNI §9.2;
     # it keeps CONSTITUCION, RUNBOOK, GATES, schemas and APROBAR_DISEÑO.
-    "sistema-maestro/PROMPT_MAESTRO.md": "7c34ecd8560d81cfee2c96a1fc761cbae9544e0c",
+    "sistema-maestro/PROMPT_MAESTRO.md": "dd9293a1ed7c81acb113382a3e1a9894f3007b9d",
     # Reviewed 2026-12-28 (STEM-01): v6.1 successor. Delta changes only the
     # v6.0/v6.1 label and restates the owner's durability decision in rule 7.
     "sistema-maestro/AGENTS.md": "2ff7906e6d48fecf1789fb89b88b64345cdd3421",
@@ -68,7 +65,7 @@ UNI_V6_LOCAL = {
     # Blob c576ec23 is main's copy; the consumer tree carries 48bdcc58 (low-impact
     # RUNBOOK review, STEM-01 2026-12-26). Pinning main's blob made the UNI
     # reviewer reject the real consumer tree forever.
-    "sistema-maestro/RUNBOOK.md": "48bdcc58e4989200eb5647fdd5cc3f378d671ef6",
+    "sistema-maestro/RUNBOOK.md": "3d4bfc2d6949b8414c3efd7f54835f9c7892dcd0",
     "sistema-maestro/GATES.md": "f246e41afddc9461d0887150cdb4db2a74262519",
 }
 
