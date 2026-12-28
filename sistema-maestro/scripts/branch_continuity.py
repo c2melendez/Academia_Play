@@ -208,7 +208,9 @@ def main():
     try:
         result=audit(lambda path:get_json("https://api.github.com/repos/"+REPOSITORY+"/"+path,token), reviewed_pace)
     except Exception as exc:
-        result={"status":"INCONCLUSIVE","reason":type(exc).__name__,"certification_transfer":False}
+        # Preserve the concrete diagnostic while keeping this observer fail-closed.
+        result={"status":"INCONCLUSIVE","reason":type(exc).__name__,
+                "detail":str(exc)[:500], "certification_transfer":False}
     output=json.dumps(result,indent=2,ensure_ascii=False)
     print(output)
     summary=os.environ.get("GITHUB_STEP_SUMMARY")
