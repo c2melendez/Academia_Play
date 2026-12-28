@@ -13,6 +13,7 @@ from datetime import datetime,timezone
 from pathlib import Path
 from urllib.parse import urlencode
 import adm_stem08
+import adm_stem09
 from adm_evidence import get_json,need,SHA,provider_error_reason
 from runner_evidence import observe_play,observe_sim
 from pilot import FROZEN_SOURCE, verify_source_lineage, observe_sim_pilot, observe_lite_history, observe_lite_current
@@ -2991,8 +2992,12 @@ ADM07_OBSERVATION = {'authority': 'CAPABILITY_OBSERVATION_ONLY',
  'status': 'OBSERVED'}
 
 
+def adm08_revision(member, blob):
+    return adm_stem08.revision(member, blob) or adm_stem09.revision(member, blob)
+
+
 def adm07_revision(member, blob):
-    return blob == ADM07_INPUTS[member][ADM_MATRIX] or adm_stem08.revision(member, blob)
+    return blob == ADM07_INPUTS[member][ADM_MATRIX] or adm08_revision(member, blob)
 
 
 def adm07_result(member, q, checkout, ref, observation):
@@ -3256,9 +3261,10 @@ def adm_instrument_delta(member, number, tree):
     current07 = adm07_revision(member, tree.get(ADM_MATRIX))
     current06 = adm06_revision(member, tree.get(ADM_MATRIX))
     current05 = adm05_revision(member, tree.get(ADM_MATRIX))
-    current08 = adm_stem08.revision(member, tree.get(ADM_MATRIX))
-    if current08 and number == 8:
-        return [p for p, expected in adm_stem08.INPUTS[member].items() if tree.get(p) != expected]
+    current08 = adm08_revision(member, tree.get(ADM_MATRIX))
+    current09 = adm_stem09.revision(member, tree.get(ADM_MATRIX))
+    if current09 and number == 9:
+        return [p for p, expected in adm_stem09.INPUTS[member].items() if tree.get(p) != expected]
     def reviewed_inputs(inputs):
         updates = ADM05_INPUTS[member] if current05 else {}
         if current06:
@@ -3267,7 +3273,11 @@ def adm_instrument_delta(member, number, tree):
             updates = updates | ADM07_INPUTS[member]
         if current08:
             updates = updates | adm_stem08.INPUTS[member]
+        if current09:
+            updates = updates | adm_stem09.INPUTS[member]
         return [p for p, old in inputs.items() if tree.get(p) != updates.get(p, old)]
+    if number == 8 and current08:
+        return reviewed_inputs(adm_stem08.INPUTS[member])
     if number == 7 and current07:
         return reviewed_inputs(ADM07_INPUTS[member])
     if number == 6 and current06:
@@ -3621,6 +3631,8 @@ def adm_capture(member,heads,trees,get,fetch,pin=None):
             except Exception as exc:
                 q["_verified_m0"] = {"review": str(exc)[:90] if isinstance(exc, ValueError)
                                      else type(exc).__name__}
+        if adm_stem09.revision(member, pin.get("matrix_blob")):
+            q["_stem09_producer_log"] = log
         passed=adm_controls(log)
         if play and "M0 PASS; informe: m0-evidence.json" in log:
             passed.add("M0 PASS; informe: m0-evidence.json")
@@ -3745,7 +3757,7 @@ def adm_check(member,n,matrix,q,check=None,*,allow_isolated_errors=False):
              obs["c09_authorized"] is False and obs["publication_authorized"] is False,"guided link drift")
         return obs
     if n==8:
-        if check and adm_stem08.revision(member, check.get("matrix_blob")):
+        if check and adm08_revision(member, check.get("matrix_blob")):
             return adm_stem08.review(member, q, checkout, matrix["stem_revalidation_20261227_08"])
         p=q["productivity"]["cell_games" if play else "cell_sim"]
         need(p["windows_observed"]>=2 and p["integrated"]==p["published"]==p["denominator"]==(450 if play else 18)
@@ -3892,7 +3904,7 @@ def annotate_adm_receipts(cells, heads, trees, get, fetch):
                              observed=deepcopy(cut["observations"][n]))
 
 
-def reconcile_adm(cells,heads,trees,get,fetch):
+def reconcile_adm(cells,heads,trees,get,fetch,current_pages=None):
     from closure_vigence import digest
     reviews={}
     by={(c["repository"],c["stem"]):c for c in cells}
@@ -3938,7 +3950,17 @@ def reconcile_adm(cells,heads,trees,get,fetch):
                 changed=(pin or {}).get("changed",{}).get(n)
                 need(not changed,"REVALIDACION_PENDIENTE instrument changed: "+", ".join(changed or []))
                 need(set(titles)<=passed,"positive/negative control unavailable")
-                result=adm_check(member,n,matrix,q,pin,allow_isolated_errors=bool(pin))
+                if n == 9 and pin and adm_stem09.revision(member, pin.get("matrix_blob")):
+                    try:
+                        result = adm_stem09.observe(
+                            member, repo, pin, q["_verified_m0"], matrix["stem_revalidation_20261227_09"],
+                            q["_stem09_producer_log"], get, fetch, (current_pages or {}).get(member, {}))
+                    except Exception as exc:
+                        raise ValueError("STEM-09: " + provider_error_reason(exc)) from exc
+                    reviews[member]["stage_observation"] = result
+                    need(result["live_verified"], "STEM-09: deploy skipped, public marker pending")
+                else:
+                    result=adm_check(member,n,matrix,q,pin,allow_isolated_errors=bool(pin))
                 entry={"receipt":proof,"matrix_blob":pin["matrix_blob"] if pin else ADM_REVIEW[member][1],
                     "decision_sha256":digest(row),"instrument":row["instrument"],"consumer":row["consumer"],
                     "controls":list(titles),"result":result,"residual":row["gap"],"next_action":row["next_action"],
@@ -4445,7 +4467,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
 
     from closure_vigence import annotate
     if live_vigence:
-        report["adm_reconciliation"]=reconcile_adm(cells+extended_cells,heads,trees,get,get_bytes)
+        report["adm_reconciliation"]=reconcile_adm(cells+extended_cells,heads,trees,get,get_bytes,current_pages)
     annotate(report, trees, REPOS, get if live_vigence else None, get_bytes if live_vigence else None,
              reviewed_adm=live_vigence)
     if live_vigence:
