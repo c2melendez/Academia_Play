@@ -41,11 +41,11 @@ class ImplementationAuditTests(unittest.TestCase):
         self.assertIn("no activa ADM v2.1", profile)
 
     def test_uni_v6_accepts_exact_pins_only_for_the_curricular_profile(self):
-        from implementation_audit import UNI_V6_DEPS, UNI_V6_LOCAL, UNI_V6_SAC
+        from implementation_audit import UNI_V6_DEPS, UNI_V6_LOCAL, UNI_V6_SAC, UNI_BOUNDARY_OBSERVED
 
         root = Path(__file__).resolve().parents[2]
         canonical = {path: expected for path, (_, expected) in UNI_V6_DEPS.items()}
-        tree = {**UNI_V6_LOCAL, **canonical, "continuity.json": A}
+        tree = {**UNI_V6_LOCAL, **canonical, "continuity.json": A, **{p: b for p, (_, b) in UNI_BOUNDARY_OBSERVED.items()}}
         # The positive witness is the reviewed v6.1 entry, now the real consumer
         # file. Negative controls must still reject a later candidate.
         from implementation_audit import UNI_V6_ENTRY
@@ -75,6 +75,10 @@ class ImplementationAuditTests(unittest.TestCase):
             self.assertEqual("INTEROPERABILITY_VERIFIED", success["status"])
             self.assertEqual("UNI_V6_EXACT_SCOPE", success["review_profile"])
             self.assertEqual(set(success["uni_v2_2_links"]), set(UNI_PROFILE_TEXT))
+            boundary = success["dependency_boundary"]
+            self.assertEqual(boundary["unreviewed_changes"], [])
+            self.assertFalse(boundary["boundary_complete"])
+            self.assertEqual(boundary["impact"], "NO_INDEPENDENCE_PROOF")
             self.assertEqual("REVIEW_REQUIRED", review({**tree, MASTER: A, PACE: A})["status"])
             self.assertEqual("REVIEW_REQUIRED", review(upstream={**canonical, PACE: A})["status"])
             self.assertEqual("REVIEW_REQUIRED", review({**tree, "sistema-maestro/RUNBOOK.md": A})["status"])
@@ -115,7 +119,7 @@ class ImplementationAuditTests(unittest.TestCase):
 
         policy = policy_check(make(), "UNI", REPOS["AP"], B, m.UNI_V6_SAC, canonical)
         self.assertEqual(set(policy["uni_url_pins"]), set(UNI_PROFILE_TEXT))
-        tree = {**m.UNI_V6_LOCAL, **canonical, "continuity.json": A}
+        tree = {**m.UNI_V6_LOCAL, **canonical, "continuity.json": A, **{p: b for p, (_, b) in m.UNI_BOUNDARY_OBSERVED.items()}}
         with uni_links():
             ok = contract_review(make(), "UNI", B, UNI_V6_SAC, tree, canonical, policy, {})
             self.assertEqual("INTEROPERABILITY_VERIFIED", ok["status"])
@@ -2340,6 +2344,9 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(sum("native_observation" in c for c in rows), 15)
         self.assertFalse(any(c["closure_authorized"] for c in rows))
         self.assertTrue(all(v["identity"] == "MATCHED" for v in result.values()))
+        self.assertEqual(result["UNI"]["entry_blob"], "0e3f6fa65c290a9e2452acc4fc1642d6ee89f691")
+        self.assertEqual(result["UNI"]["consumer_basis"], "3f0c0183a28bd8d76448b53004fa262cc0bd661f")
+        self.assertEqual(result["UNI"]["master_basis"], "8aff410afff5af46d06b8ad1d13fecd74741c6f0")
         for wrong, affected in [(["UNI"], {"UNI"}), (["PLAY"], {"PLAY"}),
                                 (["LITE", "PLUS"], {"LITE", "PLUS"}), (["AP"], set(result))]:
             saved = branches.copy()

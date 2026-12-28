@@ -49,6 +49,8 @@ UNI_V6_LOCAL = {
     "sistema-maestro/CONSTITUCION.md": "5f5f6352b97dc269071190424a623dcb92c7342c",
     "sistema-maestro/RUNBOOK.md": "3d4bfc2d6949b8414c3efd7f54835f9c7892dcd0",
     "sistema-maestro/GATES.md": "f246e41afddc9461d0887150cdb4db2a74262519",
+    "sistema-maestro/stem/DIRECTIVA.md": "2febdafec6d3988d66997a341399711656bad6e0",
+    "sistema-maestro/stem/PROMPT_MAESTRO_STEM.md": "e98271654a5845601983885632c8dfa055d4b687",
 }
 UNI_V6_URL_PINS = {
     "sistema-maestro/stem/v2.2/PROMPT_UNI.md": (
@@ -889,7 +891,7 @@ def verify_uni_url_pins(get, main_sha, policy):
     return rows
 
 
-def review_uni_v6(get, main_sha, tree, canonical, policy, result):
+def review_uni_v6(get, head_sha, main_sha, tree, canonical, policy, result):
     repo = REPOS["AP"]
     need(policy.get("entry_blob") == UNI_V6_ENTRY, "UNI v6 entry differs from the reviewed entry")
     need(all(tree.get(path) == blob for path, blob in UNI_V6_LOCAL.items()),
@@ -913,6 +915,9 @@ def review_uni_v6(get, main_sha, tree, canonical, policy, result):
                   reviewed_entry_blob=UNI_V6_ENTRY, local_authority_blobs=dict(UNI_V6_LOCAL),
                   supplementary_links=links, transitive_dependencies=transitive,
                   uni_v2_2_links=url_links)
+    tracked = (set(UNI_V6_LOCAL) | set(CURRENT_LOCAL["UNI"]) | set(UNI_V6_DEPS)
+               | set(UNI_BOUNDARY_OBSERVED) | {PROMPT, "sistema-maestro/PROMPT_MAESTRO.md"})
+    result["dependency_boundary"] = uni_dependency_boundary(tree, {}, head_sha, tracked)
     return result
 
 
@@ -926,7 +931,7 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         if member in ADM_V22_LOCAL and policy.get("entry_blob") in (ADM_V22_LOCAL[member][PROMPT],ADM92_LOCAL[member][PROMPT]):
             return review_adm_v22_cut(get,member,sha,main_sha,tree,canonical,policy,result)
         if member == "UNI" and policy.get("profile") == "UNI_V6":
-            return review_uni_v6(get, main_sha, tree, canonical, policy, result)
+            return review_uni_v6(get, sha, main_sha, tree, canonical, policy, result)
         if member=="SIM" and policy.get("entry_blob")==ADM_PAGES_SIM_ENTRY:
             return review_adm_sim_pages(get,sha,main_sha,tree,canonical,policy,result)
         scoped=CONTRACT_PATHS[member]
@@ -2143,7 +2148,7 @@ def summarize_matrix(cells):
 # authority. These identities bind only the current normative reading.
 PROFILE_BLOBS = {'MAESTRO': '9d51faebfd4384e48a45d92dbbb5e9ada18c7552', 'ADM': '0c5e88d8ea82c622fe46cb1eccb0002845c1c2dc', 'SCI': 'ceddf8a6a42d07d662676f8e988322bcb4e9fa25', 'UNI': 'b011ba803906ba32d301e6c7b9d823b4778b96f7'}
 PROFILE_ENTRIES = {
-    "UNI": "0103869a6bfd5b0091a0ace0cc65ea27c1ee24f7",
+    "UNI": "0e3f6fa65c290a9e2452acc4fc1642d6ee89f691",
     "PLAY": "f4c1299eeb98b81412be45413b5394442db64cbb",
     "SIM": "08d586dc2e4b5a7fb3d708a03ed5c5377db07151",
     "LITE": "9eabf628349309bd1b2ed2b433c151ec7dda1d73",
@@ -2175,8 +2180,8 @@ CURRENT_PROFILES = {
 CURRENT_LOCAL = {'UNI': {'sistema-maestro/AGENTS.md': '2ff7906e6d48fecf1789fb89b88b64345cdd3421',
          'sistema-maestro/CONSTITUCION.md': '5f5f6352b97dc269071190424a623dcb92c7342c',
          'sistema-maestro/GATES.md': 'f246e41afddc9461d0887150cdb4db2a74262519',
-         'sistema-maestro/PROMPT_MAESTRO.md': '7c34ecd8560d81cfee2c96a1fc761cbae9544e0c',
-         'sistema-maestro/RUNBOOK.md': '48bdcc58e4989200eb5647fdd5cc3f378d671ef6',
+         'sistema-maestro/PROMPT_MAESTRO.md': 'dd9293a1ed7c81acb113382a3e1a9894f3007b9d',
+         'sistema-maestro/RUNBOOK.md': '3d4bfc2d6949b8414c3efd7f54835f9c7892dcd0',
          'sistema-maestro/stem/DIRECTIVA.md': '2febdafec6d3988d66997a341399711656bad6e0',
          'sistema-maestro/stem/PROMPT_MAESTRO_STEM.md': 'e98271654a5845601983885632c8dfa055d4b687',
          'sistema-maestro/stem/pace.py': 'b1f1ab0c195d565b355eccb407c5b22665915333'},
@@ -2331,7 +2336,10 @@ def review_current_contract(get, member, heads, branches, trees, canonical, poli
     if member in ("PLAY", "SIM"):
         witness(SCI22_MASTER, ADM_COMMON_PIN, PROFILE_BLOBS["MAESTRO"])
         witness(CURRENT_CUT, ADM_COMMON_PIN, CURRENT_CUT_BLOB)
-    elif member != "AP":
+    elif member == "UNI":
+        witness(SCI22_MASTER, UNI_V6_URL_PINS["sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md"][0],
+                PROFILE_BLOBS["MAESTRO"])
+    elif member in ("LITE", "PLUS"):
         witness(SCI22_MASTER, ADM_V22_PIN, SCI22_FILES[SCI22_MASTER], (295, ADM_V22_INTEGRATED))
     if member == "UNI":
         witness(CURRENT_CUT, ADM_V22_PIN, CURRENT_CUT_BLOB, (295, ADM_V22_INTEGRATED))
@@ -2516,7 +2524,9 @@ def reconcile_profiles(get, heads, branches, trees, cells):
                 "SCI": "ba4666a5089d04dafd6d1309e2ecab790452e775",
                 "UNI": "3f0c0183a28bd8d76448b53004fa262cc0bd661f",
             }[profile] if tree.get(path) == entry else None,
-            "master_basis": ((ADM_COMMON_PIN if profile == "ADM" else ADM_V22_PIN)
+            "master_basis": ((ADM_COMMON_PIN if profile == "ADM" else
+                              UNI_V6_URL_PINS["sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md"][0]
+                              if profile == "UNI" else ADM_V22_PIN)
                              if tree.get(path) == entry else None),
             "equivalence_authorized": False,
             "identity": "MATCHED" if aligned else "REVIEW_REQUIRED",
