@@ -219,7 +219,7 @@ Comando: `python -m pytest tests/test_stem_implementation_audit.py -q` → **78 
 | Dependencia transitiva ausente | `UNI v6 transitive dependency incomplete`. |
 | Revisión no integrada (compare sin ancestro) | `UNI v6 pin not integrated`. |
 
-No se ejecutó `audit()` contra GitHub en esta ventana: requiere token y red. La ejecución sobre el SHA exacto queda pendiente de CI. No se declara cierre.
+La CI del SHA exacto se ejecutó tras integrar: [run 52308530765](https://github.com/c2melendez/Academia_Play/actions/runs/52308530765), `cdca33a3`, jobs `contracts` y `observations` en `success`. Produjo `stem-implementation-audit` (artefacto `18055024356`, digest `sha256:1efd2697…`) y `mm110-contract-receipt` (`18054843903`). El contenido del artefacto no se pudo descargar sin credenciales en esta ventana: el veredicto UNI del artefacto sigue sin leerse. Un job verde no acredita interoperabilidad. No se declara cierre.
 
 ### 9.6 Estado de la celda UN-01
 
@@ -229,4 +229,4 @@ No se ejecutó `audit()` contra GitHub en esta ventana: requiere token y red. La
 | Vigencia | `REVALIDACIÓN PENDIENTE`: H-07 mantiene el grafo incompleto; el corte anterior sigue válido para su alcance. |
 | Aceptación | No adjudicada. |
 
-Próxima acción: (1) ejecutar `implementation_audit.py` sobre `7f76bb2c`/`8aff410a` y registrar run/job/artefacto; (2) cerrar H-07 con enlaces v2.2 verificados; (3) conciliar el cursor `continuity.json`; (4) no conceder REUSE.
+Próxima acción: (1) descargar y leer el artefacto `18055024356` del run `52308530765` y registrar el veredicto UNI exacto; (2) cerrar H-07 con enlaces v2.2 verificados; (3) conciliar el cursor `continuity.json`; (4) no conceder REUSE.
