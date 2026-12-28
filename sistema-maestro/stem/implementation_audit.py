@@ -2992,8 +2992,83 @@ ADM07_OBSERVATION = {'authority': 'CAPABILITY_OBSERVATION_ONLY',
  'status': 'OBSERVED'}
 
 
+ADM10_INPUTS = {'PLAY': {'.github/scripts/implementation_audit.py': '36538a53b7af1c10c3f335a4aa73ae4daa40382d',
+          '.github/scripts/test_implementation_audit.py': '92041e4996314969a8ac03a0e633b95cac3a1d50',
+          '.github/workflows/ci.yml': '1e72cab4f95179f7b9e89c27fb13458e2e293a95',
+          'qa/certification/rdg/criterion-impact.mjs': '6e2f397753f422a3062496b74be2df94fb57a181',
+          'qa/certification/rdg/incremental-index.mjs': '00c38a849007f717f37bc7d2cd378870edbd9f6d',
+          'qa/certification/rdg/test-incremental-index.mjs': '7736634ee33364284273142840fd9be070676ef4',
+          'qa/certification/stem-adm-matrix-2026-12-16.json': '7a62740795592ba926c6b2edbc18bc336b52ee96',
+          'scripts/preflight-changed-lint.sh': '9fc51cf5e88fb5927fd6e67ded0d41c2d187fd26',
+          'scripts/qa_m0.py': '03532a5bfa15789aab7f4f58c00ec8a091a42c65',
+          'scripts/test-preflight-changed-lint.sh': '9e689004f4eeca67c2be482c9379d8dffc747f64',
+          'scripts/test_qa_m0.py': 'b73d826e997582621bc47bf49dbe7692bb3fd5b5'},
+ 'SIM': {'.github/scripts/stem_audit.py': 'd2a29f9852cefe55f35d4ca6d4896612927862fb',
+         '.github/scripts/test_stem_audit.py': '6ba0dbc98424e32b038c11fcdb057c98f1de841d',
+         '.github/workflows/deploy.yml': 'f1661c3bcb7da8ef8d057b3ad70bec8eded31a79',
+         'qa/certification/criterion-impact.mjs': '3eb13f12820a4ae8c2a48884ca27f3dc6f5a0866',
+         'qa/certification/incremental-index.mjs': '0b6d06c15cc2df1c020044acb96ade23e994782f',
+         'qa/certification/stem-adm-matrix-2026-12-16.json': '4b462982525b7acd16682196c6a0f5d7422f01ad',
+         'scripts/check-syntax.mjs': 'f2ccb5aef69c8923b2d4f545b0e7dd26e9dbf512',
+         'scripts/qa-module.mjs': '97dc6353922cb5ee1c4bfde6d10b68c7c89587fd',
+         'scripts/run-adm-browser-cohorts.mjs': 'ae615ca59ac4482269c0a786802d68a26490f541',
+         'tests/adm-operational-dispatch.test.js': 'de55c2c81fd8416e1998672b4f5bc6d05a0c6e6b',
+         'tests/stem-10-cell-scope.test.js': '328f6becb7d6e3b05152cf15f474f200c6bdfd9d'}}
+
+
+def adm10_revision(member, blob):
+    return blob == ADM10_INPUTS[member][ADM_MATRIX]
+
+
+def adm09_revision(member, blob):
+    return adm_stem09.revision(member, blob) or adm10_revision(member, blob)
+
+
+def adm10_observe(member, pin, native, ref, passed, get, fetch):
+    """One current native run. No dispatch and no historical product acceptance."""
+    from closure_vigence import exact_native_receipt
+    from runner_evidence import verify_archive_checkout
+    repo = REPOS[member]
+    sha, run = pin["head"], pin["ci_run"]
+    proof = native["receipt"]
+    sources = {p: b for p, b in ADM10_INPUTS[member].items()
+               if p != ADM_MATRIX and not p.startswith(".github/scripts/")}
+    need(ref["source_blobs"] == sources and ref["repository"] == repo
+         and ref["mechanism"] == "STEM-10" and ref["criteria_revision"] == "7.11"
+         and ref["new_pass"] == 0 and ref["reuse_authorized"] is False
+         and ref["publication_authorized"] is False, "impact scope mismatch")
+    need(native["decision"] == "OBSERVED_NATIVE_M0" and native["checkout"] == sha
+         and exact_native_receipt(proof, sha) and proof["run_id"] == run
+         and proof["job_id"] == pin["job_id"], "impact M0 mismatch")
+    play = member == "PLAY"
+    need(native["obligations"] == (31 if play else 7), "incomplete M0")
+    result = dict(checkout=sha, ci_run=run, m0=proof, obligations=native["obligations"],
+                  new_pass=0, reuse_authorized=False, dispatch_authorized=False)
+    if play:
+        jobs = adm_stem09.jobs_for(get, repo, run, sha,
+            ["preflight", "verificar", "M4 - navegadores reales y privacidad de solicitudes"])
+        job = jobs["preflight"]
+        need(jobs["verificar"]["id"] == proof["job_id"], "different producer")
+        for title in ("Test early lint planning without dependencies",
+                      "Determine early lint scope before installing dependencies",
+                      "Reject source errors before expensive certification and browser jobs"):
+            adm_stem09.step(job, title)
+        log = fetch(repo, f"actions/jobs/{job['id']}/logs").decode()
+        verify_archive_checkout(log, repo, sha)
+        need(adm_stem09.lines(log).count("STEM-10: lineage, shared inputs and both lint failures verified") == 1,
+             "missing or repeated impact test")
+        result.update(scope="PLAY_EARLY_LINT", selector_job=job["id"])
+    else:
+        need(set(ADM10_SIM_TESTS) <= passed, "missing Cell selector controls")
+        result.update(scope="SIM_CELL_PR_SELECTOR_CLI", selector_job=proof["job_id"])
+    return result
+
+
+ADM10_SIM_TESTS = ('STEM-10 PAA: only exact editorial README-only PR may omit the two Cell-specific browser controls', 'STEM-10 PAA: unknown base, wrong checkout lineage and incomplete diff keep controls required', 'STEM-10 PAA: workflow resolver derives the editorial exception from the exact Git diff')
+
+
 def adm08_revision(member, blob):
-    return adm_stem08.revision(member, blob) or adm_stem09.revision(member, blob)
+    return adm_stem08.revision(member, blob) or adm09_revision(member, blob)
 
 
 def adm07_revision(member, blob):
@@ -3262,8 +3337,11 @@ def adm_instrument_delta(member, number, tree):
     current06 = adm06_revision(member, tree.get(ADM_MATRIX))
     current05 = adm05_revision(member, tree.get(ADM_MATRIX))
     current08 = adm08_revision(member, tree.get(ADM_MATRIX))
-    current09 = adm_stem09.revision(member, tree.get(ADM_MATRIX))
-    if current09 and number == 9:
+    current09 = adm09_revision(member, tree.get(ADM_MATRIX))
+    current10 = adm10_revision(member, tree.get(ADM_MATRIX))
+    if current10 and number == 10:
+        return [p for p, expected in ADM10_INPUTS[member].items() if tree.get(p) != expected]
+    if current09 and not current10 and number == 9:
         return [p for p, expected in adm_stem09.INPUTS[member].items() if tree.get(p) != expected]
     def reviewed_inputs(inputs):
         updates = ADM05_INPUTS[member] if current05 else {}
@@ -3275,7 +3353,11 @@ def adm_instrument_delta(member, number, tree):
             updates = updates | adm_stem08.INPUTS[member]
         if current09:
             updates = updates | adm_stem09.INPUTS[member]
+        if current10:
+            updates = updates | ADM10_INPUTS[member]
         return [p for p, old in inputs.items() if tree.get(p) != updates.get(p, old)]
+    if number == 9 and current10:
+        return reviewed_inputs(adm_stem09.INPUTS[member])
     if number == 8 and current08:
         return reviewed_inputs(adm_stem08.INPUTS[member])
     if number == 7 and current07:
@@ -3631,7 +3713,7 @@ def adm_capture(member,heads,trees,get,fetch,pin=None):
             except Exception as exc:
                 q["_verified_m0"] = {"review": str(exc)[:90] if isinstance(exc, ValueError)
                                      else type(exc).__name__}
-        if adm_stem09.revision(member, pin.get("matrix_blob")):
+        if adm09_revision(member, pin.get("matrix_blob")):
             q["_stem09_producer_log"] = log
         passed=adm_controls(log)
         if play and "M0 PASS; informe: m0-evidence.json" in log:
@@ -3950,7 +4032,13 @@ def reconcile_adm(cells,heads,trees,get,fetch,current_pages=None):
                 changed=(pin or {}).get("changed",{}).get(n)
                 need(not changed,"REVALIDACION_PENDIENTE instrument changed: "+", ".join(changed or []))
                 need(set(titles)<=passed,"positive/negative control unavailable")
-                if n == 9 and pin and adm_stem09.revision(member, pin.get("matrix_blob")):
+                if n == 10 and pin and adm10_revision(member, pin.get("matrix_blob")):
+                    try:
+                        result = adm10_observe(member, pin, q["_verified_m0"],
+                            matrix["stem_revalidation_20261227_10"], passed, get, fetch)
+                    except Exception as exc:
+                        raise ValueError("STEM-10: " + provider_error_reason(exc)) from exc
+                elif n == 9 and pin and adm09_revision(member, pin.get("matrix_blob")):
                     try:
                         result = adm_stem09.observe(
                             member, repo, pin, q["_verified_m0"], matrix["stem_revalidation_20261227_09"],
