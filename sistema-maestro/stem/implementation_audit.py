@@ -34,7 +34,7 @@ SCI_PROMPT="qa/certification/CONTINUATION_PROMPT.md"
 # Reviewed 2026-12-28 (STEM-01): current entry, Mensaje 0, local authorities,
 # and linked v2.2 profile revisions. These pins establish interoperability
 # only; they do not grant product PASS, REUSE, publication, or redistribution.
-UNI_V6_ENTRY = "0103869a6bfd5b0091a0ace0cc65ea27c1ee24f7"
+UNI_V6_ENTRY = "0e3f6fa65c290a9e2452acc4fc1642d6ee89f691"
 UNI_V6_COORDINATOR = "372cce2ff1d16cc8c06756ad954c654c74bf1dcf"
 UNI_V6_SAC = "3aca6670c7986604ca678615f426fb47b644c4ce"
 UNI_V6_DEPS = {
@@ -44,23 +44,20 @@ UNI_V6_DEPS = {
 }
 UNI_V6_LOCAL = {
     PROMPT: UNI_V6_ENTRY,
-    "sistema-maestro/PROMPT_MAESTRO.md": "7c34ecd8560d81cfee2c96a1fc761cbae9544e0c",
+    "sistema-maestro/PROMPT_MAESTRO.md": "dd9293a1ed7c81acb113382a3e1a9894f3007b9d",
     "sistema-maestro/AGENTS.md": "2ff7906e6d48fecf1789fb89b88b64345cdd3421",
     "sistema-maestro/CONSTITUCION.md": "5f5f6352b97dc269071190424a623dcb92c7342c",
-    "sistema-maestro/RUNBOOK.md": "48bdcc58e4989200eb5647fdd5cc3f378d671ef6",
+    "sistema-maestro/RUNBOOK.md": "3d4bfc2d6949b8414c3efd7f54835f9c7892dcd0",
     "sistema-maestro/GATES.md": "f246e41afddc9461d0887150cdb4db2a74262519",
 }
 UNI_V6_URL_PINS = {
     "sistema-maestro/stem/v2.2/PROMPT_UNI.md": (
         "3f0c0183a28bd8d76448b53004fa262cc0bd661f", "b011ba803906ba32d301e6c7b9d823b4778b96f7"),
     "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md": (
-        "ba4666a5089d04dafd6d1309e2ecab790452e775", "3891d1ce4b2904a4a1a823402912497d1a64e7d2"),
+        "8aff410afff5af46d06b8ad1d13fecd74741c6f0", "9d51faebfd4384e48a45d92dbbb5e9ada18c7552"),
 }
-# The PROMPT_MAESTRO URL points to an unmerged PR head; this integrated
-# squash is the exact-content witness already reviewed by the consumer.
-UNI_V6_URL_WITNESSES = {
-    "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md": "3c02bc3fcff83de420e654c46953ea7105d82a6c",
-}
+# The linked coordinator master is now integrated at the exact reviewed revision.
+UNI_V6_URL_WITNESSES = {}
 # Explicit source -> direct dependency graph for the UNI v6.1 consumer.
 # The complete closure is eight nodes; AGENTS.md is local authority but not
 # transitively referenced by the entry or Mensaje 0.
@@ -2238,7 +2235,7 @@ UNI_BOUNDARY_OBSERVED = {
     "sistema-maestro/scripts/mm110_acceptance_receipts.py":
         ("U09/U10 project_amsmath projection", "4380f0bdaa53ca948bc1a408d054c0ebd65a477f"),
     "sistema-maestro/stem/implementation_audit.py":
-        ("divergent local auditor copy", "e02d27cacd3f8c5c2c1f16be1e3cc6ec3cc955c4"),
+        ("divergent local auditor copy", "15993caf5163ac0f363a4a2a48e5adf397c23c73"),
     "sistema-maestro/stem/policy_sentinel.py":
         ("divergent local policy sentinel copy", "831ecc00f35cdf21025447b6f462cc3c7e7397f2"),
 }
