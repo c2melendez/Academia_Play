@@ -424,3 +424,46 @@ No hay PASS, REUSE, APROBAR_DISEÑO, aprobación docente, cierre curricular ni a
 - Queda pendiente la proyección por `qa/stem/stem_sync.py` del coordinador, previa lectura de `qa/stem/SINCRONIZACION.md` y conciliación de los 75 estados. No se crea un escritor alternativo ni se ocultan pendientes anteriores.
 
 **Decisión del corte:** STEM-01 continúa PARCIAL. Implementación observada y compatibilidad de contrato positivas; observación de continuidad sin ValueError tras alinear el esquema, pero con reconciliación histórica pendiente de 121 commits de main y 1212 commits adelantados en curriculum/mm110; no hay transferencia ni merge automático. Vigencia de evidencia y aceptación curricular permanecen separadas. No PASS, REUSE, aprobación docente, publicación ni cierre.
+
+## 13. Revalidación del recibo nativo y reconciliación · 2026-12-28
+
+### 13.1. Observación nativa UNI exacta
+
+El workflow push posterior a la integración ejecutó la observación nativa sin repetir las suites de producto. Contract QA run `52363123810` terminó SUCCESS: jobs `contracts` (`161959907626`) y `observations` (`161966102570`) completados. Chromium run `52363123839`, job `161959907544`, terminó SUCCESS. PostgreSQL run `52363123792`, job `161959907649`, terminó SUCCESS.
+
+El artefacto `stem-uni-receipts` ID `18078128188`, digest `sha256:d7de02ed030f3f5c310725af1351760f70052e300777bc76f95ceb2b0af98f61`, contiene `stem-uni-receipts.json` y `stem-branch-observation.json`. El recibo nativo registra:
+
+- `checkout=e5a85cc80603a73c36de2f4d088ae6c42430b8b6`, igual a `qa_ci_verified_sha`; `selection=PINNED_PRIOR_VERIFIED_CHECKPOINT`; `status=OBSERVED`; autoridad `DIAGNOSTIC_ONLY_NO_PASS`.
+- Contract provenance: run `52359138826`, job `161946258040`, artifact `18078151975`, digest `sha256:3a8f5081131b4d538f910e76f405a76e82496e9a108ecdb03984c3cd3f809755`, 1326 tests.
+- Browser provenance: run `52359138849`, job `161946258234`, artifact `18076239947`, digest `sha256:f3454eb395383876d34015136d549cf78c05a827471395700e4c366100d42989`, 324 tests.
+- 10/10 módulos tienen `ALL_REQUIRED_OBSERVED`; laboratorio: 67/67 familias y 162/162 escenarios observados OK. Ninguno de estos campos concede gate: `gate_authority=NONE`; las 67 familias permanecen `REVIEW_REQUIRED`.
+- Profundidad: 31 claims; 21/28 observaciones históricas pendientes observadas; 41/43 extensiones observadas. Siete familias carecen de observación exacta de profundidad (F31, F38, F44, F45, F46, F47, F54); dos extensiones permanecen OPEN. La evidencia es formativa y no acredita transferencia autónoma ni aceptación curricular.
+
+La observación previa del run `52359138826` que seleccionó b238f queda sustituida para este corte por el recibo que verifica e5a85cc. No se modificó `uni_receipts.py`: su selector por checkpoint verificado funciona según diseño y exige runs push exactos, artefactos, digest, log de subida y checkout coincidente.
+
+### 13.2. Revalidación transversal y matriz
+
+El artefacto `stem-implementation-audit` del run `52363123810` es el ID `18080470037`, digest `sha256:19fc5b455cd91302127ffa26e69b676d151ef21ffda01f0e2c108809f352068f`; `errors={}`, autoridad `OBSERVATION_ONLY_NO_PASS_NO_REUSE`. El coordinador observó `main@8dbfbbaf61a5df20c785a2a71ad7d720cb88e66e` y el consumidor `curriculum/mm110@e6116b562ed924d9ade647d46111c952a9e514b0`. El perfil UNI figura `INTEROPERABILITY_VERIFIED`; el miembro UNI de reconciliación figura `MATCHED`, con entry blob `0e3f6fa65c290a9e2452acc4fc1642d6ee89f691`, base consumidor `3f0c0183a28bd8d76448b53004fa262cc0bd661f` y base maestra `8aff410afff5af46d06b8ad1d13fecd74741c6f0`. El grafo transitivo UNI está completo: 8 nodos, cero faltantes y cero discrepancias.
+
+La matriz única conserva 40 celdas base + 35 extendidas = 75 pares únicos. En este artefacto: 5 IMPLEMENTADO, 67 PARCIAL, 2 PENDIENTE y 1 NO_VERIFICADO (base: 4/33/2/1; extendida: 1/34/0/0, respectivamente). No se trasladan estados entre repositorios. El cierre global sigue `OPEN`; el auditor no declara independencia ni PASS. La evidencia de runner global permanece `UNKNOWN` por falta del paso M0 requerido. Licencias continúan `UNDECLARED_RESTRICTED`; no se autoriza redistribución.
+
+### 13.3. Continuidad bilateral y hallazgos
+
+El archivo `stem-branch-observation.json` preservado en el mismo artefacto reporta `RECONCILE_REQUIRED`: main HEAD `8dbfbbaf61a5df20c785a2a71ad7d720cb88e66e`, curriculum HEAD `e6116b562ed924d9ade647d46111c952a9e514b0`; 121 commits de main no están en curriculum y curriculum tiene 1229 commits adelantados. El checkpoint curricular y QA evidence siguen apuntando a e5a85cc; por tanto el puntero QA coincide con el recibo, pero el checkpoint es histórico respecto del HEAD e611. No se interpreta como fallo del recibo nativo: son identidades distintas (checkout QA fijado frente a HEAD actual).
+
+- **H-09 — continuidad curricular:** parcialmente reconciliada. El recibo nativo acredita exactamente el SHA QA e5a85cc, pero la divergencia bilateral y el puntero de HEAD histórico siguen abiertos.
+- **H-11 — reconciliación del auditor local:** la observación actual de main confirma identidad UNI `MATCHED`; la revalidación contractual y transversal del workflow terminó SUCCESS.
+- **H-13 — persistencia de continuidad:** corregida en alcance de observabilidad; el artefacto ahora contiene ambos JSON, recibo UNI y observación bilateral, con digest verificable.
+- La frontera de cinco instrumentos conserva `boundary_complete=false` / `NO_INDEPENDENCE_PROOF`; no se concede REUSE, despacho ni equivalencia entre ramas.
+
+### 13.4. Estado y próxima acción
+
+| Dimensión | Estado |
+|---|---|
+| Implementación | `PARCIAL`: los auditores y lectores se revalidaron; las suites técnicas y recibos están observados. |
+| Trazabilidad | `PARCIAL`: recibo nativo exacto y observación bilateral persistidos; divergencia de ramas y siete familias de profundidad abiertas. |
+| Conformidad operativa | `REVIEW`: no PASS, REUSE, despacho, aceptación docente/empírica, publicación ni despliegue. |
+
+El consolidado HTML externo sigue pendiente por límite de escritura: `desafio-gramatical` permanece en solo lectura. No se actualiza ni se declara sincronizado.
+
+**Siguiente acción:** reconciliar de forma explícita la continuidad de main y curriculum/mm110 (incluido PR #377 y sus checkpoints), sin forzar historia ni transferir certificación; conservar `qa_ci_verified_sha=e5a85cc...` hasta que exista otro checkout con QA exacto y recibos equivalentes. No repetir suites mientras no cambien los controles ni sus dependencias. Mantener STEM-01 PARCIAL y no anticipar el dictamen de STEM-02.
