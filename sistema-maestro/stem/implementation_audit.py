@@ -3105,8 +3105,175 @@ ADM12_M4 = {"privacy", "gameplay", "spanish", "reading", "operations", "cell_fix
             "cell_public", "uni_successors", "shared_review_candidates"}
 
 
+ADM13_INPUTS = {
+    "PLAY": {
+        ".github/workflows/ci.yml": "1e72cab4f95179f7b9e89c27fb13458e2e293a95",
+        "scripts/preflight-changed-lint.sh": "9fc51cf5e88fb5927fd6e67ded0d41c2d187fd26",
+        "scripts/test-preflight-changed-lint.sh": "9e689004f4eeca67c2be482c9379d8dffc747f64",
+        "src/test/wait-exact-ci.test.ts": "e59c024499daf261a71a5963afb5a26cf5f1888b",
+        "qa/certification/rdg/continuity-cas.mjs": "3c5c659b43eefed4ef6085336c68e422c1900583",
+        "qa/certification/rdg/incremental-index.mjs": "5d9c602cafa759207277aa279797f8b7e1ccd44d",
+        "qa/certification/rdg/production-batches.mjs": "22207ce3c9694580081c6950e81056db17e4c727",
+        "qa/certification/rdg/test-incremental-index.mjs": "7736634ee33364284273142840fd9be070676ef4",
+        "qa/certification/rdg/criterion-impact.mjs": "6e2f397753f422a3062496b74be2df94fb57a181",
+        "qa/certification/rdg/continuity-v242.json": "3e571d86470957b40647e37a168f014a60ee10db",
+        "qa/certification/rdg/plan.schema.json": "136dd7005e0644ec4c66ac36af7115af022fd2ab",
+        ".github/workflows/pages-docente.yml": "191db837afebc5c1479679a5ac1f6ffc1bffcdb3",
+        "scripts/wait-exact-ci.mjs": "68a60a85fc1c1cf50f88f754109d1092f0edee27",
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "f7039364e8dbba1eaa6dbbc6819eb26b0fd8041a",
+        ".github/scripts/test_implementation_audit.py": "81e4c856dabaf576d3c31a836c5780c88ed4980b",
+        ".github/scripts/implementation_audit.py": "269ff9238afaae54fed907120688ccefce89ebc6"
+    },
+    "SIM": {
+        ".github/workflows/deploy.yml": "f1661c3bcb7da8ef8d057b3ad70bec8eded31a79",
+        "scripts/qa-module.mjs": "97dc6353922cb5ee1c4bfde6d10b68c7c89587fd",
+        "scripts/check-syntax.mjs": "f2ccb5aef69c8923b2d4f545b0e7dd26e9dbf512",
+        "scripts/audit-cell-repaired-exclusive-browser.mjs": "cea37cbc41ff7a2e43fd968aadd402c374531c16",
+        "scripts/audit-cell-study-repaired-browser.mjs": "d968f700686f993d9f972e411e525a61e75b3069",
+        "scripts/publish-cell-exclusive-pending.mjs": "3c0bf0d81a576b29a9c0b0cdaeb81433a334ebfe",
+        "scripts/adm-cell-ce03-study-g.mjs": "9b20d237e1dc0366bfcdb3a14622eac93adcdee0",
+        "tests/stem-10-cell-scope.test.js": "328f6becb7d6e3b05152cf15f474f200c6bdfd9d",
+        "tests/stem-adm-mechanisms.test.js": "247addfe3198666950efcad13334398cf7c700b5",
+        "package.json": "63f5bb3d8791a3095baea212f66e2f25afb67018",
+        "qa/certification/cell-family-reconciliation.mjs": "94667730b363f3369d3655c31ebbfa5168bb896d",
+        "qa/certification/cell-focus-dossiers.mjs": "03e98fe590f91b44ecd74d44d03d61e9521d9e30",
+        "qa/certification/cell-publication-e1.mjs": "bb2860ca583107d9c3a4198353dda3a38d97f266",
+        "qa/certification/cell-study-current-evidence.mjs": "5c930d7a9d0375cb88c8d47a75159e5494626b5c",
+        "qa/certification/criterion-impact.mjs": "3eb13f12820a4ae8c2a48884ca27f3dc6f5a0866",
+        "qa/certification/current-continuity-cursor.mjs": "c9f4cb22e3e090450765f3dbbd3be7a833e882f2",
+        ".github/workflows/r54-bilateral.yml": "c48697f8c59b10a0119cf10483f28a31d103e3f0",
+        ".github/workflows/adm-r238-cell-local-witness.yml": "ee819606f4806e4e5dba6fdeedb6a5fb5aa85993",
+        ".github/workflows/adm-r239-cell-pair-witness.yml": "f4a3f9976590a5476194a659c383de45f10d793e",
+        ".github/workflows/adm-r240-cell-level-witness.yml": "f7f85fc370cc00e5cedd75ab4410117d42c6e7f6",
+        ".github/workflows/adm-r241-cell-remaining-witness.yml": "d76d32d7a1f85d753ead591f6890fb56589bbabc",
+        ".github/workflows/adm-r242-cell-reserved-witness.yml": "84a8db23c7dc44cd86ab6c754d44ff03b922850e",
+        ".github/workflows/adm-r246-cell-bilateral.yml": "1cbc77bc7f0335ad313b89c453e231243d927968",
+        ".github/workflows/adm-r247-cell-coverage.yml": "ce73ab697ef0063bd130e9a4a00beb7ece504c30",
+        ".github/workflows/adm-r249-cell-composition.yml": "6f9f13621aca778f65cb2d4f3544c64870d2c5ff",
+        ".github/workflows/pages-docente.yml": "2920dfb4830f730097af1e400c8ac16312c5a77b",
+        "scripts/wait-exact-ci.mjs": "3e74e78ed254f75b167b69f7a2eb3e4f9fe44f77",
+        "scripts/audit-cell-exclusive-browser.mjs": "753ad702bb5f771b5aab31fea6a8960a31ab6172",
+        "qa/certification/cell-repaired-projection.mjs": "3f168f0eb887099988aaf50c9f212674420d6659",
+        "qa/certification/check-provenance.mjs": "701367b23b67bdd238b4742f302c1bf6cfe3b0de",
+        "qa/certification/stem-adm-matrix-2026-12-16.json": "6c3c676e029e1bcd757490bc69163f44a96e9ee0",
+        ".github/scripts/test_stem_audit.py": "0552efbe78a066afd3b37557d6aa640fccbf0b6d",
+        ".github/scripts/stem_audit.py": "b5a3774ee9c178f2f2c30993afb7535f4c2165b7"
+    }
+}
+ADM13_SUCCESSORS = {
+    "PLAY": (601, 52244417205, 419377167, "3c8a56c88f686a3abbd3fad813ec5710fe20f94e"),
+    "SIM": (414, 52246669817, 420101178, "14433c5ab63c277e72322d3a8cf70ab33c119e27"),
+}
+
+
+def adm13_revision(member, blob):
+    return blob == ADM13_INPUTS[member][ADM_MATRIX]
+
+
+def adm13_lineage(repo, pr, run, head, workflow, job, lines, ref):
+    """Trust the same-repository PR and actual merge parents, never the branch label."""
+    need(pr["merged"] is True and pr["base"]["ref"] == "main" and pr["head"]["sha"] == head
+         and pr["head"]["repo"]["full_name"] == pr["base"]["repo"]["full_name"] == repo
+         and run["event"] == "pull_request" and run["head_sha"] == head
+         and run["repository"]["full_name"] == run["head_repository"]["full_name"] == repo
+         and run["workflow_id"] == workflow and run["run_attempt"] == 1
+         and run["status"] == "completed" and run["conclusion"] == "success",
+         "untrusted successor")
+    heads = [lines[i+1] for i, line in enumerate(lines[:-1]) if "git log -1 --format=%H" in line]
+    merges = [m.groups() for line in lines if (m := re.fullmatch(
+        r"HEAD is now at ([0-9a-f]+) Merge ([0-9a-f]{40}) into ([0-9a-f]{40})", line))]
+    base = ref["observed_head"]
+    need(len(heads) == len(merges) == 1 and SHA.fullmatch(heads[0])
+         and heads[0].startswith(merges[0][0]) and merges[0][1:] == (head, base) and head != base
+         and lines.count("Syncing repository: " + repo) == 1 and "BASE_SHA: " + base in lines
+         and lines.count(ref["controls"]) == 1 and job["run_id"] == run["id"],
+         "missing or conflicting selector proof")
+    return heads[0]
+
+
+def adm13_browser(raw, name, sha, expected):
+    import io
+    import zipfile
+    from adm_evidence import decode_adm_receipt
+    from closure_vigence import digest
+    path = name[:-2] + ".json"
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        need(archive.namelist() == [path] and archive.getinfo(path).file_size <= 2000000,
+             "unexpected Cell receipt")
+        data = decode_adm_receipt(archive.read(path))
+    need(data.pop("checkout") == sha, "wrong Cell checkout")
+    if name == "adm-cell-repaired-study-browser-h":
+        data["records"].sort(key=lambda row: row["id"])
+    count = 150 if name == "adm-cell-repaired-study-browser-h" else 18
+    need(len(data["records"]) == len({r["id"] for r in data["records"]}) == count
+         and digest(data) == expected, "different Cell coverage")
+    return count
+
+
+def adm13_observe(member, pin, ref, get, fetch):
+    repo = REPOS[member]
+    number, run_id, workflow, head = ADM13_SUCCESSORS[member]
+    play = member == "PLAY"
+    expected = set() if play else {"adm-cell-repaired-exclusive-browser-h", "adm-cell-repaired-study-browser-h"}
+    need(ref["repository"] == repo and ref["mechanism"] == "STEM-13" and ref["branch"] == "main"
+         and ref["source_blobs"] == {p: b for p, b in ADM13_INPUTS[member].items()
+                                     if p != ADM_MATRIX and not p.startswith(".github/scripts/")}
+         and ref["criteria_revision"] == "7.11" and ref["planner"] == "REVIEW_FULL_NATIVE_SCOPE"
+         and set(ref["expected"]) == expected and ref["new_pass"] == 0
+         and ref["reuse_authorized"] is False and ref["publication_authorized"] is False,
+         "wrong lineage contract")
+    pr = get(repo, f"pulls/{number}")
+    run = get(repo, f"actions/runs/{run_id}")
+    need(run["id"] == run_id and pr["number"] == number, "different PR or producer")
+    names = (["preflight", "verificar", "M4 - navegadores reales y privacidad de solicitudes"]
+             if play else ["validate", "browser-adm"])
+    job = adm_stem09.jobs_for(get, repo, run_id, head, names)["preflight" if play else "browser-adm"]
+    steps = (["Test early lint planning without dependencies",
+              "Determine early lint scope before installing dependencies",
+              "Reject source errors before expensive certification and browser jobs"] if play else
+             ["Resolve Cell candidate controls on the tested PR tree",
+              "Verify repaired Cell exclusive controller in real browser (isolated candidate)",
+              "Verify repaired Cell Study through actual UI (isolated candidate)"])
+    for title in steps:
+        adm_stem09.step(job, title)
+    log = fetch(repo, f"actions/jobs/{job['id']}/logs")
+    lines = [s.strip() for s in adm_stem09.lines(log.decode())]
+    tested = adm13_lineage(repo, pr, run, head, workflow, job, lines, ref)
+    merged = pr["merge_commit_sha"]
+    trees = []
+    for sha in (tested, merged):
+        commit = get(repo, f"git/commits/{sha}")
+        need(commit["sha"] == sha and [p["sha"] for p in commit["parents"]] == [ref["observed_head"], head],
+             "wrong merge parents")
+        trees.append(commit["tree"]["sha"])
+    need(trees[0] == trees[1] and SHA.fullmatch(trees[0]), "untested merge tree")
+    if pin["head"] != merged:
+        lineage = get(repo, f"compare/{merged}...{pin['head']}")
+        need(lineage["merge_base_commit"]["sha"] == merged and lineage["behind_by"] == 0, "unrelated main")
+    receipts = {}
+    for name, signature in ref["expected"].items():
+        page = get(repo, f"actions/runs/{run_id}/artifacts?name={name}&per_page=100")
+        need(len(page["artifacts"]) == page["total_count"] == 1, "missing or ambiguous Cell artifact")
+        item = page["artifacts"][0]
+        aid = item["id"]
+        need(item["name"] == name and item["expired"] is False
+             and item["workflow_run"]["id"] == run_id and item["workflow_run"]["head_sha"] == head
+             and lines.count(f"Artifact {name}.zip successfully finalized. Artifact ID {aid}") == 1,
+             "wrong Cell producer")
+        raw = fetch(repo, f"actions/artifacts/{aid}/zip")
+        sha = hashlib.sha256(raw).hexdigest()
+        need("sha256:" + sha == item["digest"] and
+             lines.count("SHA256 digest of uploaded artifact zip is " + sha) == 1, "wrong Cell digest")
+        receipts[name] = dict(artifact_id=aid, digest=item["digest"],
+                              records=adm13_browser(raw, name, tested, signature))
+    return dict(checkout=pin["head"], pr=number, tested=tested, tree=trees[0], merged=merged,
+                head=head, base=ref["observed_head"], run_id=run_id, job_id=job["id"], attempt=1,
+                log_sha256=hashlib.sha256(log).hexdigest(), artifacts=receipts, control=ref["controls"],
+                new_pass=0, reuse_authorized=False, dispatch_authorized=False, publication_authorized=False)
+
+
 def adm12_revision(member, blob):
-    return blob == ADM12_INPUTS[member][ADM_MATRIX]
+    return blob == ADM12_INPUTS[member][ADM_MATRIX] or adm13_revision(member, blob)
 
 
 def adm12_workers(play, lines):
@@ -3648,7 +3815,10 @@ def adm_instrument_delta(member, number, tree):
     current10 = adm10_revision(member, tree.get(ADM_MATRIX))
     current11 = adm11_revision(member, tree.get(ADM_MATRIX))
     current12 = adm12_revision(member, tree.get(ADM_MATRIX))
-    if current12 and number == 12:
+    current13 = adm13_revision(member, tree.get(ADM_MATRIX))
+    if current13 and number == 13:
+        return [p for p, expected in ADM13_INPUTS[member].items() if tree.get(p) != expected]
+    if current12 and not current13 and number == 12:
         return [p for p, expected in ADM12_INPUTS[member].items() if tree.get(p) != expected]
     if current11 and not current12 and number == 11:
         return [p for p, expected in ADM11_INPUTS[member].items() if tree.get(p) != expected]
@@ -3672,7 +3842,11 @@ def adm_instrument_delta(member, number, tree):
             updates = updates | ADM11_INPUTS[member]
         if current12:
             updates = updates | ADM12_INPUTS[member]
+        if current13:
+            updates = updates | ADM13_INPUTS[member]
         return [p for p, old in inputs.items() if tree.get(p) != updates.get(p, old)]
+    if current13 and number == 12:
+        return reviewed_inputs(ADM12_INPUTS[member])
     if current12 and number == 11:
         return reviewed_inputs(ADM11_INPUTS[member])
     if current11 and number == 10:
@@ -4356,7 +4530,15 @@ def reconcile_adm(cells,heads,trees,get,fetch,current_pages=None):
                 changed=(pin or {}).get("changed",{}).get(n)
                 need(not changed,"REVALIDACION_PENDIENTE instrument changed: "+", ".join(changed or []))
                 need(set(titles)<=passed,"positive/negative control unavailable")
-                if n == 12 and pin and adm12_revision(member, pin.get("matrix_blob")):
+                if n == 13 and pin and adm13_revision(member, pin.get("matrix_blob")):
+                    need(all(by[repo, f"STEM-{k:02}"].get("adm_review", {}).get("receipt") == proof
+                             for k in (1, 4, 5, 6)), "missing current lineage prerequisites")
+                    try:
+                        result = adm13_observe(member, pin, matrix["stem13_lineage"], get, fetch)
+                    except Exception as exc:
+                        raise ValueError("STEM-13: " + (str(exc)[:75] if isinstance(exc, ValueError)
+                                                       else provider_error_reason(exc))) from exc
+                elif n == 12 and pin and adm12_revision(member, pin.get("matrix_blob")):
                     try:
                         result = adm12_observe(member, pin, q["_verified_m0"], matrix["stem12_browser"], get, fetch)
                     except Exception as exc:
