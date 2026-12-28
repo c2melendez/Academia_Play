@@ -19,6 +19,18 @@ class TestV41Operational(unittest.TestCase):
         root = ROOT.parents[0] / "continuity.json"
         self.assertEqual(validate_continuity(json.loads(root.read_text())), [])
 
+    def test_main_stem_vigence_checkpoint_is_accepted(self):
+        root = ROOT.parents[0] / "continuity.json"
+        x = json.loads(root.read_text())
+        x["stem_vigence_checkpoint"] = {"schema": "STEM_CONTINUITY_1", "events": [{}]}
+        self.assertEqual(validate_continuity(x), [])
+
+    def test_malformed_stem_vigence_checkpoint_is_rejected(self):
+        root = ROOT.parents[0] / "continuity.json"
+        x = json.loads(root.read_text())
+        x["stem_vigence_checkpoint"] = {"schema": "STEM_CONTINUITY_1", "events": [], "unexpected": True}
+        self.assertTrue(validate_continuity(x))
+
     def test_design_approval_requires_revision(self):
         root = ROOT.parents[0] / "continuity.json"
         x = json.loads(root.read_text())
