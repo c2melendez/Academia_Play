@@ -2601,7 +2601,7 @@ ADM_CURRENT_TESTS={
         8:("STEM-08 Play: productivity separates net/integrated/published and candidates or green CI never add",
            "STEM-08: complete Cell selection is not a stalled open cohort; invalidate the scoped observation on drift"),
         9:("STEM-09 to STEM-15: native ADM matrix has 15 unique cells and no PASS transfer",
-           "src/test/wait-exact-ci.test.ts (13 tests) passed"),
+           "src/test/wait-exact-ci.test.ts (14 tests) passed"),
         10:("ADM 7.11: a UI dependency change preserves exact B evidence, reopens only H",
             "DEP-04: dependency-only block identifies exact drift even without a prior PASS",
             "DEP-04: additional declared receipt inputs cannot be refreshed or dropped to evade impact"),
