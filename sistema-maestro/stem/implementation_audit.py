@@ -891,7 +891,7 @@ def verify_uni_url_pins(get, main_sha, policy):
     return rows
 
 
-def review_uni_v6(get, head_sha, main_sha, tree, canonical, policy, result):
+def review_uni_v6(get, head_sha, main_sha, tree, canonical, policy, result, coordinator_tree=None):
     repo = REPOS["AP"]
     need(policy.get("entry_blob") == UNI_V6_ENTRY, "UNI v6 entry differs from the reviewed entry")
     need(all(tree.get(path) == blob for path, blob in UNI_V6_LOCAL.items()),
@@ -917,11 +917,11 @@ def review_uni_v6(get, head_sha, main_sha, tree, canonical, policy, result):
                   uni_v2_2_links=url_links)
     tracked = (set(UNI_V6_LOCAL) | set(CURRENT_LOCAL["UNI"]) | set(UNI_V6_DEPS)
                | set(UNI_BOUNDARY_OBSERVED) | {PROMPT, "sistema-maestro/PROMPT_MAESTRO.md"})
-    result["dependency_boundary"] = uni_dependency_boundary(tree, {}, head_sha, tracked)
+    result["dependency_boundary"] = uni_dependency_boundary(tree, coordinator_tree or {}, head_sha, tracked)
     return result
 
 
-def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
+def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta,coordinator_tree=None):
     result={"status":"REVIEW_REQUIRED","role":ROLES[member],"license":license_scope(tree,meta),
             "reviewed_entry_blob":REVIEWED_ENTRIES[member],"canonical_revision":main_sha,
             "authority":"STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS"}
@@ -931,7 +931,7 @@ def contract_review(get,member,sha,main_sha,tree,canonical,policy,meta):
         if member in ADM_V22_LOCAL and policy.get("entry_blob") in (ADM_V22_LOCAL[member][PROMPT],ADM92_LOCAL[member][PROMPT]):
             return review_adm_v22_cut(get,member,sha,main_sha,tree,canonical,policy,result)
         if member == "UNI" and policy.get("profile") == "UNI_V6":
-            return review_uni_v6(get, sha, main_sha, tree, canonical, policy, result)
+            return review_uni_v6(get, sha, main_sha, tree, canonical, policy, result, coordinator_tree)
         if member=="SIM" and policy.get("entry_blob")==ADM_PAGES_SIM_ENTRY:
             return review_adm_sim_pages(get,sha,main_sha,tree,canonical,policy,result)
         scoped=CONTRACT_PATHS[member]
@@ -5330,7 +5330,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
         for member,h in heads.items():
             try:
                 policies[member]=policy_check(get,member,REPOS["AP" if member=="UNI" else member],h,heads["AP"],canonical)
-                contracts[member]=contract_review(get,member,h,heads["AP"],trees[member],canonical,policies[member],metadata["AP" if member=="UNI" else member])
+                contracts[member]=contract_review(get,member,h,heads["AP"],trees[member],canonical,policies[member],metadata["AP" if member=="UNI" else member],trees.get("AP",{}))
                 if member in SCI22_ENTRIES:
                     contracts[member]["effective_profile"]=sci22_identity(
                         get,member,h,heads["AP"],trees[member],trees["AP"])
