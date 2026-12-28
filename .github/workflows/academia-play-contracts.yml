@@ -22,7 +22,10 @@ jobs:
       - name: Validate documentation consistency
         run: python sistema-maestro/scripts/doc_lint.py
       - name: Revalidate transversal STEM implementation auditor
-        run: python -m unittest discover -s sistema-maestro/tests -p 'test_stem_implementation_audit.py' -v
+        run: |
+          python -m unittest discover -s sistema-maestro/tests -p 'test_stem_implementation_audit.py' -v
+          python -m unittest discover -s sistema-maestro/tests -p 'test_stem_branch_continuity.py' -v
+          python -m unittest discover -s sistema-maestro/tests -p 'test_continuity.py' -v
       - name: Check generated schema parity
         run: |
           python sistema-maestro/scripts/build_contracts.py
