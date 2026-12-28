@@ -68,10 +68,10 @@ class ImplementationAuditTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         canonical = {path: expected for path, (_, expected) in UNI_V6_DEPS.items()}
         tree = {**UNI_V6_LOCAL, **canonical, "continuity.json": A}
-        # The old positive witness is the exact reviewed v6.1 entry, not the evolving consumer.
-        # Preserve its strict SHA and negative controls when a later candidate is present.
+        # The positive witness is the reviewed v6.1 entry, now the real consumer
+        # file. Negative controls must still reject a later candidate.
         from implementation_audit import UNI_V6_ENTRY
-        entry = blob("# Academia Play — entrada UNI v6.1\n\nEn `curriculum/mm110`, seguir el [Mensaje 0 de UNI v6.1](sistema-maestro/PROMPT_MAESTRO.md) y el orden canónico de la [Constitución](sistema-maestro/CONSTITUCION.md). Esta entrada se vuelve operativa al integrarse en esa rama tras la revisión de STEM §10. Hasta la integración rige la entrada del HEAD curricular vigente.\n\nResolver el repositorio `c2melendez/Academia_Play`, la rama, HEAD, PR, escritor exclusivo y evidencias del proveedor antes de actuar. Aplicar la semántica de `sistema-maestro/RUNBOOK.md`. Usar `ESTADO` por defecto, `INICIAR` si se aporta un primer curso con sus fuentes y `CONTINUAR`/`AVANZA` cuando se solicite ejecución. Consultar `continuity.json`, conservar IDs y exigir `APROBAR_DISEÑO` exacto cuando corresponda.\n\nUsar la directiva transversal y `sistema-maestro/stem/pace.py` bajo los pins del Mensaje 0. Continuidad y selección consultan SAC solo para el alcance y SHA verificados. Priorizar MM-110 y las mejoras elegibles del currículo adoptado. Conservar las evidencias y permisos por producto. La publicación docente requiere cierre de módulo, CI exacta y revisión del despliegue conforme a UNI §13.\n")
+        entry = blob((root / PROMPT).read_text(encoding="utf-8"))
         self.assertEqual(UNI_V6_ENTRY, entry["sha"])
         stale = False
 
@@ -99,6 +99,51 @@ class ImplementationAuditTests(unittest.TestCase):
         self.assertEqual("REVIEW_REQUIRED", review(current_policy={**policy, "entry_blob": A})["status"])
         stale = True
         self.assertEqual("REVIEW_REQUIRED", review()["status"])
+
+    def test_uni_local_authority_pins_match_the_curricular_tree(self):
+        # A pin copied from coordinator main (RUNBOOK c576ec23) can never match
+        # the consumer tree. Tie every local pin to the real checkout so a
+        # mixed-scope pin is a test failure, not a silent REVIEW_REQUIRED.
+        import implementation_audit as m
+        root = Path(__file__).resolve().parents[2]
+        for path, pinned in m.UNI_V6_LOCAL.items():
+            raw = (root / path).read_bytes()
+            actual = hashlib.sha1(("blob %d" % len(raw)).encode() + bytes(1) + raw).hexdigest()
+            self.assertEqual(pinned, actual, path)
+        for path in m.UNI_V6_TRANSITIVE_BLOBS:
+            self.assertIn(path, m.UNI_V6_LOCAL | {p: v for p, (_, v) in m.UNI_V6_DEPS.items()})
+        raw = (root / m.PROMPT).read_bytes()
+        entry = hashlib.sha1(("blob %d" % len(raw)).encode() + bytes(1) + raw).hexdigest()
+        self.assertEqual(m.UNI_V6_ENTRY, entry)
+
+    def test_uni_unrelated_change_conserves_verified_scope(self):
+        # A pertinent dependency change must invalidate; a change outside the
+        # reconstructed closure must leave the verified scope intact.
+        root = Path(__file__).resolve().parents[2]
+        from implementation_audit import UNI_V6_DEPS, UNI_V6_LOCAL, UNI_V6_SAC, UNI_V6_ENTRY
+        raw = (root / PROMPT).read_bytes()
+        entry = {"sha": hashlib.sha1(("blob %d" % len(raw)).encode() + bytes(1) + raw).hexdigest(),
+                 "encoding": "base64", "content": base64.b64encode(raw).decode()}
+        self.assertEqual(UNI_V6_ENTRY, entry["sha"])
+        canonical = {path: expected for path, (_, expected) in UNI_V6_DEPS.items()}
+
+        def get(repo, path):
+            if path.startswith("compare/"):
+                return {"merge_base_commit": {"sha": path[8:].split("...")[0]}}
+            name = path.removeprefix("contents/").split("?", 1)[0]
+            if name == PROMPT:
+                return entry
+            return blob((root / name).read_text(encoding="utf-8"))
+
+        policy = policy_check(get, "UNI", REPOS["AP"], B, UNI_V6_SAC, canonical)
+        tree = {**UNI_V6_LOCAL, **canonical, "continuity.json": A,
+                "sistema-maestro/stem/STEM-03.md": A, "web/index.html": A}
+        verified = contract_review(get, "UNI", B, UNI_V6_SAC, tree, canonical, policy, {})
+        self.assertEqual("INTEROPERABILITY_VERIFIED", verified["status"])
+        self.assertTrue(verified["transitive_dependencies"]["complete"])
+        changed = contract_review(get, "UNI", B, UNI_V6_SAC, {**tree, "sistema-maestro/GATES.md": A},
+                                  canonical, policy, {})
+        self.assertEqual("REVIEW_REQUIRED", changed["status"])
 
     def test_uni_v61_effective_authority_has_exact_pins_without_legacy_closure(self):
         # Version authority does not certify historical module closure.
@@ -130,15 +175,22 @@ class ImplementationAuditTests(unittest.TestCase):
             if name == PROMPT:
                 return entry
             if path.startswith("compare/"):
-                return {"merge_base_commit": {"sha": A}}
+                return {"merge_base_commit": {"sha": path[8:].split("...")[0]}}
             return blob((root / name).read_text(encoding="utf-8"))
         canonical = {path: expected for path, (_, expected) in UNI_V6_DEPS.items()}
         policy = policy_check(get, "UNI", REPOS["AP"], A, B, canonical)
-        self.assertFalse(policy.get("content_compatible"))
+        self.assertTrue(policy.get("content_compatible"))
+        self.assertEqual("UNI_V6", policy["profile"])
         local = {**UNI_V6_LOCAL, **canonical, PROMPT: entry["sha"],
                  "sistema-maestro/PROMPT_MAESTRO.md": master["sha"], "continuity.json": A}
-        self.assertNotEqual("INTEROPERABILITY_VERIFIED",
-                            contract_review(get, "UNI", A, B, local, canonical, policy, {})["status"])
+        reviewed = contract_review(get, "UNI", A, B, local, canonical, policy, {})
+        # Interoperability identity does not certify historical module closure.
+        self.assertEqual("INTEROPERABILITY_VERIFIED", reviewed["status"])
+        self.assertEqual("STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS", reviewed["authority"])
+        self.assertNotIn("closure_authorized", reviewed)
+        changed = contract_review(get, "UNI", A, B, {**local, "sistema-maestro/GATES.md": A},
+                                  canonical, policy, {})
+        self.assertEqual("REVIEW_REQUIRED", changed["status"])
 
     def test_missing_pilot_vs_unverified_consolidation_and_active_campaign(self):
         p=derive_cell("PLUS",2,(),{"PLUS":{}},None,None,{},A)

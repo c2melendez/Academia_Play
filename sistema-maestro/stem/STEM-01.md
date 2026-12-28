@@ -1,17 +1,18 @@
 # STEM-01 · Autoridad e interoperabilidad · UNI
 
-**Corte de auditoría: 26 de diciembre de 2026**
-Rama: `curriculum/mm110` · HEAD `bc40d8d19653aa15fe55b3115a9bdff660c4df7b`
-Coordinador: `main` · HEAD `8c4c3ef0f56b98d03575b644506885c9c3356fc6`
+**Corte de auditoría: 28 de diciembre de 2026**
+Rama: `curriculum/mm110` · HEAD `7f76bb2c1e6b339e9226812d6a3d6e87d64a364e`
+Coordinador: `main` · HEAD `8aff410afff5af46d06b8ad1d13fecd74741c6f0`
+Corte anterior: 26 de diciembre de 2026 · curricular `bc40d8d1` · coordinador `8c4c3ef0`.
 Autoridad: observación técnica únicamente. No concede PASS, REUSE, aceptación curricular ni publicación.
 
 ## 1. Instrumentos auditores UNI
 
 | Instrumento | Ruta | Rama | SHA observado | Responsabilidad |
 |---|---|---|---|---|
-| `implementation_audit.py` | `sistema-maestro/stem/implementation_audit.py` | `curriculum/mm110` | `d850a509753c7ed06efb95679ed402118b9f2c55` | Auditor transversal: resuelve árboles, verifica contratos, observaciones nativas, perfiles y celdas STEM. |
-| `implementation_audit.py` | `sistema-maestro/stem/implementation_audit.py` | `main` | `0b650034f8daed96b04509f084ac9d44262db65a` | Versión coordinadora (255 KB); incluye STEM-01..15, pilotos, publicación y productividad. |
-| `uni_receipts.py` | `sistema-maestro/stem/uni_receipts.py` | `curriculum/mm110` | (ver checkout) | Lee recibos auténticos de push UNI; no reejecuta pruebas ni concede gates. |
+| `implementation_audit.py` | `sistema-maestro/stem/implementation_audit.py` | `curriculum/mm110` | `903d176acb5b61a90224920d46eadfce5ba28f77` | Auditor transversal: resuelve árboles, verifica contratos, observaciones nativas, perfiles y celdas STEM. |
+| `implementation_audit.py` | `sistema-maestro/stem/implementation_audit.py` | `main` | `1de760d8a1abd402051c004f209e3fa9025cf66b` | Versión coordinadora (255 KB); incluye STEM-01..15, pilotos, publicación y productividad. |
+| `uni_receipts.py` | `sistema-maestro/stem/uni_receipts.py` | `curriculum/mm110` | `eefdcf2bf6de9faeeb0f1bd8e58c09d5f73e4f4f` | Lee recibos auténticos de push UNI; no reejecuta pruebas ni concede gates. |
 | `stem_audit.py` | `.github/scripts/stem_audit.py` | `main` | `d0b71613bc9b1fe99499b11a055891fe60185482` | Auditoría horaria de actividad GitHub (commits, runs, PRs, comentarios). |
 | `implementation_audit.py` | `.github/scripts/implementation_audit.py` | `desafio-gramatical` | (ver repo) | Auditor de Play/PAA; verifica recibos E1 y huellas E2. |
 
@@ -84,7 +85,7 @@ La revisión histórica requiere revalidación porque los blobs de `PROMPT_MAEST
 | `implementation_audit.py` | Existe (255 KB) | Existe (125 KB) |
 | `uni_receipts.py` | No existe | Existe |
 | `stem_audit.py` | Existe | No existe |
-| `STEM-01.md` | No existe | No existe (este documento) |
+| `STEM-01.md` | No existe | Existe (este documento) |
 
 La interoperabilidad técnica se verifica mediante hashes de contratos y dependencias compartidas. La existencia de archivos con el mismo nombre no demuestra interoperabilidad funcional.
 
@@ -163,3 +164,69 @@ La interoperabilidad técnica se verifica mediante hashes de contratos y depende
 
 Lectura documental. Contrastar con la revisión actual. No otorga aceptación, PASS ni REUSE. Registrar los hallazgos fuera de este bloque.
 <!-- /stem-sync:v1 -->
+
+## 9. Corte 2026-12-28 · autoridad e interoperabilidad UNI
+
+Observación técnica. No concede PASS, REUSE, aceptación curricular ni publicación.
+Rama `curriculum/mm110` · HEAD `7f76bb2c1e6b339e9226812d6a3d6e87d64a364e`.
+Coordinador `main` · HEAD `8aff410afff5af46d06b8ad1d13fecd74741c6f0` (antes `8c4c3ef0`; cambió por ADM STEM-15 #371, sin efecto en los pins UNI: `pace.py` y los perfiles `v2/` conservan blob).
+
+### 9.1 Discrepancias de versión registradas
+
+| Elemento | Copia observada | Repositorio | Impacto |
+|---|---|---|---|
+| Prompt Maestro STEM v2.2 | Adjunto `2713c1ff…` (sha256), edición operativa 23-dic, incluye §9 de aplicación operativa | `main` archivo `sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md`, blob `9d51faeb…`, edición integrada 17-dic, sin §9 | La copia adjunta es más nueva que la del coordinador. Las instrucciones operativas de §9 no están versionadas en `main`. `DETECTADA`. |
+| Ficha STEM-01 | Decía «`STEM-01.md` no existe» en ambas ramas | Existe en `curriculum/mm110` | Error documental corregido en este corte. `SUPERADA`. |
+| `continuity.json` | `repo_head_sha` = `11b71829…` (17-dic) | HEAD real `7f76bb2c` | Cursor curricular anterior al HEAD. No se modifica aquí; afecta a quien obedezca `next_action` sin contrastar. `ABIERTA`. |
+
+### 9.2 H-05 · El perfil UNI v6 no se activaba · `CORREGIDA_CANDIDATA`
+
+`policy_check()` reconocía solo el encabezado `# Academia Play — entrada UNI v6.1`. La entrada vigente del consumidor dice `# Academia Play — entrada operativa UNI v6.1`. El perfil `UNI_V6` no se seleccionaba, `review_uni_v6()` no se ejecutaba y la comprobación caía en la ruta genérica AP/UNI. El grafo transitivo quedaba declarado pero no usado: falso negativo del control 16 de §7.
+Corrección: se aceptan los dos encabezados revisados, exactos. Prueba añadida sobre el archivo real del checkout.
+Estado: candidato verificado por pruebas unitarias; falta la ejecución real del auditor sobre el SHA exacto.
+
+### 9.3 H-06 · Pins UNI de generaciones mezcladas · `CORREGIDA_CANDIDATA`
+
+| Pin | Valor anterior | Valor real en el consumidor | Observación |
+|---|---|---|---|
+| `UNI_V6_ENTRY` | `4d092753…` | `0103869a…` | El anterior no es alcanzable desde la historia de la rama. |
+| `PROMPT_MAESTRO.md` | `eae0d080…` | `7c34ecd8…` | El anterior es el texto UNI v6.0. |
+| `AGENTS.md` | `7d1cf682…` | `2ff7906e…` | El anterior es UNI v6.0. |
+| `RUNBOOK.md` | `c576ec23…` | `48bdcc58…` | El anterior es el blob de `main`; el consumidor lleva otro. |
+
+Efecto: `review_uni_v6()` rechazaba siempre el árbol real por «local authority differs», aunque los contratos fueran los revisados. La comprobación no podía distinguir un cambio material de un pin mal ubicado.
+Corrección: pins alineados al árbol revisado v6.1. Deltas observados: etiqueta v6.0→v6.1, decisión del propietario 14/16-dic, regla de publicación docente y UNI §9.2. No cambian gates, enums, `APROBAR_DISEÑO`, esquemas ni permisos. Entrada y maestro conservan su blob exacto: cualquier cambio futuro vuelve a `REVIEW_REQUIRED`.
+Estado: candidato verificado por pruebas unitarias; falta ejecución real.
+
+### 9.4 H-07 · Perfiles v2.2 fuera del cierre transitivo · `ABIERTA`
+
+El Mensaje 0 v6.1 enlaza `v2.2/PROMPT_UNI.md` (`3f0c0183`) y `v2.2/PROMPT_MAESTRO.md` (`ba4666a5`) por URL. Esos archivos solo existen en `main` y no son nodos de `UNI_V6_TRANSITIVE_DEPS`, que fija `v2/`. El cierre cubre el consumidor, `CONSTITUCION`, `RUNBOOK`, `GATES` y los `v2/` locales; no cubre la autoridad v2.2 enlazada.
+Impacto: el grafo es incompleto para REUSE selectivo. La identidad de contrato verificada no demuestra vigencia de los perfiles v2.2.
+Corrección recomendada: añadir enlaces suplementarios con revisión integrada y blob exacto, y una prueba negativa de ancestro. Requiere lectura de red en la ejecución real.
+Estado: `ABIERTA`. Bloquea REUSE, no la observación.
+
+### 9.5 Pruebas de autoridad e interoperabilidad ejecutadas
+
+Comando: `python -m pytest tests/test_stem_implementation_audit.py -q` → **78 passed, 84 subtests passed**.
+
+| Caso | Resultado |
+|---|---|
+| Pins locales iguales al checkout real | Verificado; falla si un pin viene de otra rama o generación. |
+| Autoridad válida (entrada y maestro v6.1 exactos) | `INTEROPERABILITY_VERIFIED`, autoridad `STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS`. |
+| Cambio pertinente (`GATES.md`) | `REVIEW_REQUIRED`. |
+| Cambio ajeno (`web/`, otro mecanismo) | Conserva el alcance verificado. |
+| Autoridad ajena / entrada distinta | `REVIEW_REQUIRED`. |
+| Dependencia transitiva ausente | `UNI v6 transitive dependency incomplete`. |
+| Revisión no integrada (compare sin ancestro) | `UNI v6 pin not integrated`. |
+
+No se ejecutó `audit()` contra GitHub en esta ventana: requiere token y red. La ejecución sobre el SHA exacto queda pendiente de CI. No se declara cierre.
+
+### 9.6 Estado de la celda UN-01
+
+| Dimensión | Estado |
+|---|---|
+| Implementación | `PARCIAL`: auditor corregido en candidato con pruebas; ejecución real pendiente. |
+| Vigencia | `REVALIDACIÓN PENDIENTE`: H-07 mantiene el grafo incompleto; el corte anterior sigue válido para su alcance. |
+| Aceptación | No adjudicada. |
+
+Próxima acción: (1) ejecutar `implementation_audit.py` sobre `7f76bb2c`/`8aff410a` y registrar run/job/artefacto; (2) cerrar H-07 con enlaces v2.2 verificados; (3) conciliar el cursor `continuity.json`; (4) no conceder REUSE.

@@ -25,7 +25,12 @@ PAIR=ROOT+"PHUMA_PAIR_MASTER.md"
 PROMPT="PROMPT_EJECUTOR_REPOSITORIO.md"
 SCI_PROMPT="qa/certification/CONTINUATION_PROMPT.md"
 # §10 pins the UNI profile independently of the historical sibling prompts.
-UNI_V6_ENTRY = "4d09275377428c1b94901653dda0722bf5f8d2f2"
+# Reviewed 2026-12-28 (STEM-01): current consumer entry. The predecessor
+# 4d092753 is no longer reachable from branch history. Successive deltas only
+# refresh the PROMPT_UNI/PROMPT_MAESTRO pins and restate the owner's
+# 2026-12-16 durability decision; gates, enums, authority and PASS stay
+# unchanged. Exact blob keeps every future edit in REVIEW_REQUIRED.
+UNI_V6_ENTRY = "0103869a6bfd5b0091a0ace0cc65ea27c1ee24f7"
 UNI_V6_COORDINATOR = "372cce2ff1d16cc8c06756ad954c654c74bf1dcf"
 UNI_V6_SAC = "3aca6670c7986604ca678615f426fb47b644c4ce"
 UNI_V6_DEPS = {
@@ -35,10 +40,20 @@ UNI_V6_DEPS = {
 }
 UNI_V6_LOCAL = {
     PROMPT: UNI_V6_ENTRY,
-    "sistema-maestro/PROMPT_MAESTRO.md": "eae0d080764af03d3795071df7462c8cdb7fa386",
-    "sistema-maestro/AGENTS.md": "7d1cf682a5a38eae5d373d96ec852bbeaa38c94b",
+    # Reviewed 2026-12-28 (STEM-01): current v6.1 Mensaje 0. Predecessor
+    # eae0d080 was the v6.0 text, so the set mixed generations. The delta adds
+    # the owner decisions of 2026-12-14/16, the publication rule and UNI §9.2;
+    # it keeps CONSTITUCION, RUNBOOK, GATES, schemas and APROBAR_DISEÑO.
+    "sistema-maestro/PROMPT_MAESTRO.md": "7c34ecd8560d81cfee2c96a1fc761cbae9544e0c",
+    # Reviewed 2026-12-28 (STEM-01): v6.1 successor. Delta changes only the
+    # v6.0/v6.1 label and restates the owner's durability decision in rule 7.
+    "sistema-maestro/AGENTS.md": "2ff7906e6d48fecf1789fb89b88b64345cdd3421",
     "sistema-maestro/CONSTITUCION.md": "5f5f6352b97dc269071190424a623dcb92c7342c",
-    "sistema-maestro/RUNBOOK.md": "c576ec23824d22d7450e94200ee3c6041045ae64",
+    # RUNBOOK is read from the curricular checkout, not from coordinator main.
+    # Blob c576ec23 is main's copy; the consumer tree carries 48bdcc58 (low-impact
+    # RUNBOOK review, STEM-01 2026-12-26). Pinning main's blob made the UNI
+    # reviewer reject the real consumer tree forever.
+    "sistema-maestro/RUNBOOK.md": "48bdcc58e4989200eb5647fdd5cc3f378d671ef6",
     "sistema-maestro/GATES.md": "f246e41afddc9461d0887150cdb4db2a74262519",
 }
 
@@ -264,7 +279,9 @@ def tree_at(get,repo,sha):
 def policy_check(get,member,repo,sha,master_sha,canonical):
     path=SCI_PROMPT if member in ("LITE","PLUS") else PROMPT
     text,blob=read_text(get,repo,sha,path)
-    if member == "UNI" and text.startswith("# Academia Play — entrada UNI v6.1\n"):
+    uni_headers = ("# Academia Play — entrada UNI v6.1\n",
+                   "# Academia Play — entrada operativa UNI v6.1\n")
+    if member == "UNI" and text.startswith(uni_headers):
         return {"entry": path, "entry_blob": blob, "profile": "UNI_V6", "links": {},
                 "content_compatible": blob == UNI_V6_ENTRY}
     local_macro="Enmienda STEM-08 v1.2" in text
