@@ -418,6 +418,8 @@ No hay PASS, REUSE, APROBAR_DISEÑO, aprobación docente, cierre curricular ni a
 ### 12.4. Proyección al consolidado
 
 - Registro listo para sincronización: ficha canónica `curriculum/mm110/sistema-maestro/stem/STEM-01.md`, recibos nativos del workflow `stem-uni-receipts` y artifact de auditoría transversal `stem-implementation-audit`.
+- El artifact `stem-uni-receipts` del run PR `52349298816` contiene solo `stem-branch-observation.json`; `uni_receipts.py` se omite en PR y solo se ejecuta en push de `curriculum/mm110`. El recibo nativo de push disponible antes de integrar PR #375 sigue ligado al checkout histórico `11b7182965747948ce0335b314ee07e5aa85d4e9`. La ficha y continuidad proponen `qa_ci_verified_sha=b238f231…`; el recibo push exacto para ese checkout queda pendiente de integrar el PR y verificar el nuevo artifact. El artifact PR no sustituye el recibo de push.
+- Recibo elegible para la proyección de matriz: main push run `52334974845`, artifact `18067755711`, SHA-256 `fa7dfaa0e556eab284a991ce4dc98fd8434caa1e81b8e0d2f8a9057832a66c62`; fue el único run push completado SUCCESS para `main@8dbfbbaf…` en la consulta de runs exactos. La proyección no puede ejecutarse desde esta autorización porque `desafio-gramatical` permanece en solo lectura.
 - Destino consolidado: `c2melendez/desafio-gramatical/qa/stem/Auditoria-STEM-UNI-ADM-SCI.html`. Está fuera del alcance de escritura autorizado; no se modifica ni se declara actualizado.
 - Queda pendiente la proyección por `qa/stem/stem_sync.py` del coordinador, previa lectura de `qa/stem/SINCRONIZACION.md` y conciliación de los 75 estados. No se crea un escritor alternativo ni se ocultan pendientes anteriores.
 
