@@ -12,3 +12,27 @@
 
 Lectura documental. Contrastar con la revisión actual. No otorga aceptación, PASS ni REUSE. Registrar los hallazgos fuera de este bloque.
 <!-- /stem-sync:v1 -->
+
+## Corte UNI STEM-04 · 29 dic 2026 · Ejecución proporcional, runner nativo y recuperación granular
+
+Auditoría acotada al mecanismo seleccionado. Observación técnica; no concede PASS, REUSE, aceptación curricular ni publicación.
+
+### Instrumentos
+- `runner_evidence.py` (`inspect_primary`, `compare_primary`, `observe_play`, `inspect_play_pilot_log`): verifica ejecución real del runner nativo M0 (31 obligaciones; versiones 2/3 con referencias compartidas).
+- `mm110_closure_inventory.py` + `MM110_MANIFEST.json`: inventario y cobertura de familias.
+- Pruebas: `test_stem_runner_evidence.py` 90 passed (88 subtests); `test_mm110_closure_inventory.py` 17 passed (41 subtests).
+
+### Blobs observados
+- `mm110_closure_inventory.py` `b3cc0ea…` (registrado en `UNI_BASE_REVIEW`: `acc91be…` — deriva).
+- `MM110_MANIFEST.json` `c0c5b01…` (coincide).
+- `test_mm110_closure_inventory.py` `69fbcbe…` (coincide).
+- `runner_evidence.py` `64e37a0…` no figura en los blobs revisados de STEM-04.
+
+### Hallazgos
+- H-04-UNI-01 · `mm110_closure_inventory.py` derivó del checkout revisado `337bac4` (se añadió `platform_scope_decision` y se cambió `TEST_END` por `TEST_START`); la base revisada ya no coincide y exige revalidación.
+- H-04-UNI-02 · `runner_evidence.py` implementa la verificación del runner nativo que el mecanismo 04 requiere, pero no está en los blobs revisados de STEM-04; su cobertura no está incluida en la base revisada.
+- H-04-UNI-03 · la selección del perfil revisado (`reviewed_successor`) depende de coincidencia exacta de blobs congelados (`PLAY_PILOT_FILES`/`PLAY_M0_V3_FILES`); cualquier cambio en `qa_m0.py` o `verify_m0_report.py` invalida la selección del perfil.
+- H-04-UNI-04 · no existe recibo E1 exacto de UNI para STEM-04 en el corte actual; la celda proyectada lee `NO_VERIFICADO`.
+
+### Estado
+Implementación: PARCIAL. Vigencia: NO_VERIFICADO (base revisada desalineada; revalidación pendiente). Aceptación: no adjudicada. No se concede PASS ni REUSE.
