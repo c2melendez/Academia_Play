@@ -85,6 +85,11 @@ class ImplementationAuditTests(unittest.TestCase):
             self.assertEqual(boundary["impact"], "NO_INDEPENDENCE_PROOF")
             self.assertEqual(boundary["untracked_pertinent"]["sistema-maestro/stem/implementation_audit.py"]["coordinator"], "c" * 40)
             self.assertEqual(boundary["untracked_pertinent"]["sistema-maestro/stem/policy_sentinel.py"]["coordinator"], "d" * 40)
+            drifted_tree = {**tree, "sistema-maestro/stem/implementation_audit.py": "f" * 40}
+            drifted = review(drifted_tree, coordinator_tree=coordinator_tree)["dependency_boundary"]
+            self.assertIn("sistema-maestro/stem/implementation_audit.py", drifted["unreviewed_changes"])
+            self.assertEqual(drifted["impact"], "UNKNOWN")
+            self.assertFalse(drifted["boundary_complete"])
             self.assertEqual("REVIEW_REQUIRED", review({**tree, MASTER: A, PACE: A})["status"])
             self.assertEqual("REVIEW_REQUIRED", review(upstream={**canonical, PACE: A})["status"])
             self.assertEqual("REVIEW_REQUIRED", review({**tree, "sistema-maestro/RUNBOOK.md": A})["status"])
