@@ -1814,7 +1814,22 @@ def reviewed_uni_receipt_closure(receipt):
           "certification_transfer":False,"reuse_authorized":False,
           "current_live_verified_by_ci":False,"closure_authorized":False}
     try:
-        need(isinstance(receipt,dict) and receipt.get("status")=="OBSERVED"
+        need(isinstance(receipt,dict),"missing UNI receipt")
+        need(receipt.get("schema_version")=="stem-uni-receipts/v2",
+             "receipt schema v1/unknown: criterion-level dependency fingerprints are unavailable")
+        dependency=receipt.get("dependency_fingerprints") or {}
+        families=dependency.get("families") if isinstance(dependency,dict) else None
+        need(isinstance(dependency,dict)
+             and dependency.get("schema")=="stem-05-dependency-fingerprint/v1"
+             and dependency.get("graph_complete") is True
+             and isinstance(families,list) and len(families)==67
+             and all(isinstance(row,dict) and row.get("complete") is True
+                     and row.get("fingerprint_sha256") for row in families)
+             and isinstance(dependency.get("baseline"),dict)
+             and isinstance(dependency.get("head"),dict)
+             and isinstance(dependency.get("candidate"),dict),
+             "criterion-level dependency fingerprints missing or incomplete")
+        need(receipt.get("status")=="OBSERVED"
              and receipt.get("authority")=="DIAGNOSTIC_ONLY_NO_PASS"
              and receipt.get("selection")=="PINNED_PRIOR_VERIFIED_CHECKPOINT",
              "receipt status or authority mismatch")
@@ -1841,7 +1856,7 @@ def reviewed_uni_receipt_closure(receipt):
         return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
                      "reviewed_provenance":dict(UNI_RECEIPT_REVIEW["provenance"]),
                      "limits":"Observation of pinned prior verified checkpoint. Not product PASS, curriculum acceptance, publication, academic or empirical review. Revalidate on checkpoint, receipt or mechanism change."}
-    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+    except (ValueError,TypeError,KeyError,AttributeError,NameError) as exc:
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
 def apply_uni_receipt_closure(cell,receipt):
