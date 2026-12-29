@@ -1981,6 +1981,22 @@ def apply_uni_base_closure(cell,index,trees):
     return review
 
 
+def validate_consumer_matrix_identity(cells, heads, branches):
+    """Require the Academia_Play row to identify curriculum/mm110, never coordinator main."""
+    need(branches.get("AP") == "main", "wrong UNI coordinator branch")
+    need(branches.get("UNI") == "curriculum/mm110", "wrong UNI consumer branch")
+    rows = [cell for cell in cells if cell.get("repository") == REPOS["AP"]]
+    need(len(rows) == 15, "UNI consumer row must contain exactly 15 cells")
+    consumer_head = heads.get("UNI")
+    need(isinstance(consumer_head, str) and SHA.fullmatch(consumer_head),
+         "missing UNI consumer HEAD")
+    need(all(cell.get("head") == consumer_head and cell.get("branch") == "curriculum/mm110"
+             for cell in rows),
+         "UNI matrix row is not bound to the exact curricular checkout")
+    return {"repository": REPOS["AP"], "branch": "curriculum/mm110",
+            "head": consumer_head, "cells": len(rows)}
+
+
 def summarize_matrix(cells):
     """Validate the 75-cell view while keeping the historical 40 series separate."""
     expected={(repo,f"STEM-{i:02d}") for repo in REPOS.values() for i in range(1,16)}
@@ -2357,6 +2373,15 @@ def reconcile_profiles(get, heads, branches, trees, cells):
             info.update(native="REVIEW_REQUIRED", reason=provider_error_reason(exc))
     return {"authority": "OBSERVATION_ONLY_NO_PASS_NO_REUSE", "dispatch_authorized": False,
             "coordinator": heads.get("AP"), "profiles": profiles, "members": members}
+
+
+def matrix_cell_head(member, heads, branches):
+    """Bind the Academia_Play matrix row to its curricular consumer, not main."""
+    if member == "AP":
+        need(branches.get("AP") == "main", "wrong UNI coordinator branch")
+        need(branches.get("UNI") == "curriculum/mm110", "wrong UNI consumer branch")
+        return heads.get("UNI")
+    return heads.get(member)
 
 
 def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
@@ -3317,7 +3342,7 @@ def prioritize_transversal(cells,dominant=None):
         state=cell["state"]
         if mechanism_current(cell):
             continue
-        row={k:cell.get(k) for k in ("repository","stem","scope","state","head","next_action")}
+        row={k:cell.get(k) for k in ("repository","branch","stem","scope","state","head","next_action")}
         row["line"]="ADM" if member in ("PLAY","SIM") else "SCI" if member in ("LITE","PLUS") else "UNI_STEM"
         row["dispatch_authorized"]=False
         index=int(cell["stem"][-2:])
@@ -3667,7 +3692,9 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
         if member=="SIM" and (obs is not None or (candidate_recovery or {}).get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR")):
             obs=(obs or {"kind":"ADM_CANDIDATE_RECOVERY_ONLY"})|{"candidate_recovery":candidate_recovery}
         for index in range(1,16):
-            cell=derive_cell(member,index,(),trees,policies.get(member),obs,s19,heads.get(member))
+            cell_head=matrix_cell_head(member,heads,branches)
+            cell=derive_cell(member,index,(),trees,policies.get(member),obs,s19,cell_head)
+            cell["branch"] = branches["UNI"] if member == "AP" else branches.get(member)
             if index==1:
                 review=contracts.get(member,{})
                 cell["evidence"]=review
@@ -3738,7 +3765,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     vigence_review=report["priority_selection"].get("vigence_review",[])
     report["priority_selection"]=prioritize_transversal(cells+extended_cells,dominant)
     report["priority_selection"]["vigence_review"]=vigence_review
-    report["matrix_75"]=summarize_matrix(cells+extended_cells)
+    uni_matrix_identity=validate_consumer_matrix_identity(cells+extended_cells,heads,branches)
+    report["matrix_75"]=summarize_matrix(cells+extended_cells) | {"uni_consumer":uni_matrix_identity}
     report["reconciliation"]=reconcile_profiles(get, heads, branches, trees, cells+extended_cells)
     report["provider_reads"]=get.metrics()
     return report
