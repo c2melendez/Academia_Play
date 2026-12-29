@@ -771,6 +771,9 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
         probe_group=probe_groups.get(oid,{})
         support_target=support_targets.get(oid,{})
         guide_group=guide_groups.get(oid,{})
+        guide_supplements=[x for x in guides.get("supplements",[])
+                           if x.get("parent_family")==row["family"] or x.get("family")==row["family"]
+                           or x.get("objective")==oid]
         scope_family=scope_families.get(oid,{})
         component_ids=[c["component_id"] for c in (row.get("diagnostic_components") or [])]
         fixture_ids=list(oracle.get("fixture_ids",[]))
@@ -828,7 +831,8 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
             "objective_contract":obj,"module_contract":module,
             "trace_contract":tr,"activity_contract":activity,"route_contract":route,
             "lab_family":lab_family,"probe_group":probe_group,
-            "support_target":support_target,"guide_group":guide_group,"scope_family":scope_family,
+            "support_target":support_target,"guide_group":guide_group,"guide_supplements":guide_supplements,
+            "scope_family":scope_family,
             "activity_id":tr["activity_id"],"activity_variants":(activity.get("variants") or []),
             "route_id":row["route_id"],"route_path":row["route_path"],
             "oracle_id":row["oracle_id"],"oracle_contract":oracle,
