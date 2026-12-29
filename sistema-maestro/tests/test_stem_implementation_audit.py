@@ -2977,6 +2977,25 @@ class UniMatrixConsumerIdentityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_consumer_matrix_identity(cells, heads, branches)
 
+
+    def test_priority_selection_preserves_uni_branch_and_head(self):
+        import implementation_audit as audit
+        rows = []
+        for member in audit.REPOS:
+            for number in range(1, 16):
+                head = "b" * 40 if member == "AP" else "c" * 40
+                branch = "curriculum/mm110" if member == "AP" else "main"
+                cell = audit.derive_cell(member, number, (), {member: {}}, None, None, {}, head)
+                cell["branch"] = branch
+                rows.append(cell)
+        selection = audit.prioritize_transversal(rows)
+        selected = (selection["primary"] + selection["independent"] +
+                    selection["preserve_active"] + selection["recover_unobserved"])
+        uni = next(row for row in selected
+                   if row["repository"] == audit.REPOS["AP"] and row["stem"] == "STEM-01")
+        self.assertEqual(uni["branch"], "curriculum/mm110")
+        self.assertEqual(uni["head"], "b" * 40)
+
     def test_matrix_validation_accepts_exact_curricular_head_and_branch(self):
         from implementation_audit import validate_consumer_matrix_identity
         import implementation_audit as audit
