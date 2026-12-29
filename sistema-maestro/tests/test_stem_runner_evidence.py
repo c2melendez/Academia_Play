@@ -518,3 +518,46 @@ class RuntimeContextTests(unittest.TestCase):
             self.assertEqual(inspect_runtime_context(bad,("node","npm","bun"))["status"],"PARTIAL_RUNTIME_CONTEXT")
         changed=inspect_runtime_context(log.replace("20261129.15.1","20261129.16.1"),("node","npm","bun"))
         self.assertNotEqual(changed["observed_sha256"],r["observed_sha256"])
+
+
+class AdmProducerTests(unittest.TestCase):
+    def test_checkout_is_scoped_to_producer(self):
+        from runner_evidence import verify_archive_checkout as verify, PLAY, SIM
+        cmd = "[command]/usr/bin/git log -1 --format=%H\n"
+        first = "Syncing repository: "+SIM+"\n"+cmd+SHA+"\n"
+        second = "Syncing repository: "+PLAY+"\n"+cmd+"b"*40+"\n"
+        verify(cmd+SHA, PLAY, SHA)
+        verify(first, SIM, SHA)
+        verify(first+second, SIM, SHA)
+        for bad in (second+first, first+first, first+second+second, first+cmd,
+                    first+second.replace(PLAY, "foreign"), second, cmd+SHA+"\n"+cmd+SHA):
+            with self.assertRaises(ValueError):
+                verify(bad, SIM, SHA)
+        with self.assertRaises(ValueError):
+            verify(first+second, SIM, "b"*40)
+
+    def test_only_strict_bounded_queue_gets_larger_limit(self):
+        import hashlib, io, zipfile
+        from unittest.mock import patch
+        import adm_evidence as a
+        name = a.PLAY_QUEUE_FILE
+        def read(payload, queue=True, strict=True, extra=False, wrong=False):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf,"w",zipfile.ZIP_DEFLATED) as z:
+                z.writestr(name,payload)
+                if extra:
+                    z.writestr("other","{}")
+            raw = buf.getvalue()
+            digest = "sha256:"+hashlib.sha256(raw).hexdigest()
+            return a.read_archive(raw, "wrong" if wrong else digest,[name],
+                                  strict_adm_json=strict,play_queue=queue)
+        large = b"{}"+b" "*1200
+        with patch.object(a,"MAX_BYTES",1024), patch.object(a,"PLAY_QUEUE_LIMIT",2048):
+            self.assertEqual(read(large), {name:{}})
+            self.assertEqual(read(b"{}",queue=False), {name:{}})
+            for options in (dict(extra=True),dict(queue=False),dict(strict=False),dict(wrong=True)):
+                with self.assertRaises(ValueError):
+                    read(large,**options)
+            for bad in (large*2,b'{"a":1,"a":2}',b'{"a":NaN}'):
+                with self.assertRaises(ValueError):
+                    read(bad)

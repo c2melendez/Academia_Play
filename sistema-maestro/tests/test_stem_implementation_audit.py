@@ -9,6 +9,20 @@ from implementation_audit import REPOS,MASTER,PACE,PAIR,policy_check,derive_cell
 
 A="a"*40
 B="b"*40
+UNI_ENTRY_TEXT = "# Academia Play — entrada operativa UNI v6.1\n\nEn `curriculum/mm110`, seguir el [Mensaje 0 de UNI v6.1](sistema-maestro/PROMPT_MAESTRO.md) y el orden canónico de la [Constitución](sistema-maestro/CONSTITUCION.md). Por decisión expresa del propietario del 16-dic-2026, UNI v6.1 y STEM v2.2 son definitivos y vigentes; su vigencia no depende de completar la migración de lectores, esquemas o pins de STEM §10. Mientras se adaptan, conservar los contratos y estados locales existentes: no escribir estados incompatibles ni inferir PASS.\n\nResolver el repositorio `c2melendez/Academia_Play`, la rama, HEAD, PR, escritor exclusivo y evidencias del proveedor antes de actuar. Aplicar la semántica de `sistema-maestro/RUNBOOK.md`. Usar `ESTADO` por defecto, `INICIAR` si se aporta un primer curso con sus fuentes y `CONTINUAR`/`AVANZA` cuando se solicite ejecución. Consultar `continuity.json`, conservar IDs y exigir `APROBAR_DISEÑO` exacto cuando corresponda.\n\nUsar la directiva transversal y `sistema-maestro/stem/pace.py` bajo los pins del Mensaje 0. Continuidad y selección consultan SAC solo para el alcance y SHA verificados. Priorizar MM-110 y las mejoras elegibles del currículo adoptado. Conservar las evidencias y permisos por producto. La publicación docente requiere cierre de módulo, CI exacta y revisión del despliegue conforme a UNI §13.\n\n## Enmienda del propietario 2026-12-14 — STEM-CORTE-20261214-01\nLeer [UNI v6.1](https://github.com/c2melendez/Academia_Play/blob/3f0c0183a28bd8d76448b53004fa262cc0bd661f/sistema-maestro/stem/v2.2/PROMPT_UNI.md), [STEM v2.2](https://github.com/c2melendez/Academia_Play/blob/8aff410afff5af46d06b8ad1d13fecd74741c6f0/sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md) y [corte coordinado](https://github.com/c2melendez/Academia_Play/blob/ba4666a5089d04dafd6d1309e2ecab790452e775/sistema-maestro/stem/CORTE_2026-12-14.md) por revisión exacta. Las decisiones expresas de proveedor y vigencia prevalecen en su materia; la migración integral de perfiles/lectores sigue §10 y no concede PASS. Mantener CONSTITUCION, RUNBOOK, GATES, esquema, APROBAR_DISEÑO, rúbrica U01–U20 y decisión BD aplazada.\n\n## Decisión del propietario 2026-12-16\nAplicar UNI §14 al trabajo elegible de MM-110. La adaptación técnica de lectores, esquemas y referencias mantiene la vigencia del mandato y no modifica gates, enums, presupuesto, producción ni la BD aplazada sin el mecanismo y autorización correspondientes.\n\n**Publicación docente UNI.** Solo al cierre efectivo de cada módulo interno de cada asignatura, después de auditoría/corrección/revalidación y CI exacta, desplegar la aplicación acumulativa en Render del propietario (cuenta uselessherohn@gmail.com). Workspace tea-da9r0j2jnfac73elnj4g; servicio uni-docente-mm110-hn srv-dccgfmmtlv9c73d1gscg; https://uni-docente-mm110-hn.onrender.com; repositorio c2melendez/Academia_Play, release/uni-docente. Proveedor confirmó plan free y auto-deploy off. Comprobar identidad, permisos, cuota/coste $0, SHA, release, deploy ID y smoke. No desplegar por commit, PR, documentación, cierre STEM ni retroactivamente por DONE_LOCAL histórico; agrupar correcciones al próximo módulo cerrado. Cualquier excepción fuera de cierre requiere decisión expresa. Sin cuota, conservar corte local y continuar independientes; no declarar LIVE. GitHub Pages anterior es evidencia histórica/auxiliar de revisión, no destino vigente; conservar sus pruebas de exportación/navegación y artefactos CI, no publicar automáticamente. No tocar producción, servicio estático histórico, datos reales, pagos ni Supabase/persistencia diferida. El cierre de módulo local, publicación, técnico, docente y empírico se registran por separado.\n\n**VIGENCIA-STEM-001.** Mismos criterios de cierre que ADM/SCI. IMPLEMENTADO, IMPLEMENTADO — VIGENTE, REVALIDACIÓN PENDIENTE, REABIERTO POR REGRESIÓN; separar implementación histórica y vigencia por impacto transitivo, no reabrir por SHA ajeno, no repetir certificaciones compatibles. Incertidumbre REVIEW, defecto demostrado reabre solo alcance afectado. Mantener estados/lectores actuales hasta pruebas y migración, no convertir cierre STEM en aprobación curricular ni publicación. STEM-05 prioridad transversal, evidencia exacta, CAS y no duplicación.\n"
+UNI_PROFILE_TEXT = {
+ "sistema-maestro/stem/v2.2/PROMPT_UNI.md": "perfil UNI v2.2 revisado\\n",
+ "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md": "perfil STEM v2.2 revisado\\n",
+}
+
+
+def uni_links():
+    import implementation_audit as m
+    pins = {path: (m.UNI_V6_URL_PINS[path][0], blob(UNI_PROFILE_TEXT[path])["sha"])
+            for path in m.UNI_V6_URL_PINS}
+    return patch.dict(m.UNI_V6_URL_PINS, pins)
+
+
 def blob(s):
     raw=s.encode()
     return {"sha":hashlib.sha1(("blob %d"%len(raw)).encode()+bytes(1)+raw).hexdigest(),
@@ -26,54 +40,154 @@ class ImplementationAuditTests(unittest.TestCase):
         self.assertIn("revision-docente.txt", profile)
         self.assertIn("no activa ADM v2.1", profile)
 
-    def test_uni_v6_recovers_exact_curricular_authority_without_granting_acceptance(self):
-        from implementation_audit import UNI_V6_DEPS, UNI_V6_LOCAL, UNI_V6_ENTRY
+    def test_uni_v6_accepts_exact_pins_only_for_the_curricular_profile(self):
+        from implementation_audit import UNI_V6_DEPS, UNI_V6_LOCAL, UNI_V6_SAC, UNI_BOUNDARY_OBSERVED
 
         root = Path(__file__).resolve().parents[2]
-        entry = blob("""# Academia Play — entrada UNI v6.0
-
-En `curriculum/mm110`, seguir el [Mensaje 0 de UNI v6.0](sistema-maestro/PROMPT_MAESTRO.md) y el orden canónico de la [Constitución](sistema-maestro/CONSTITUCION.md). Esta entrada se vuelve operativa al integrarse en esa rama tras la revisión de STEM §10. Hasta la integración rige la entrada del HEAD curricular vigente.
-
-Resolver el repositorio `c2melendez/Academia_Play`, la rama, HEAD, PR, escritor exclusivo y evidencias del proveedor antes de actuar. Aplicar la semántica de `sistema-maestro/RUNBOOK.md`. Usar `ESTADO` por defecto, `INICIAR` si se aporta un primer curso con sus fuentes y `CONTINUAR`/`AVANZA` cuando se solicite ejecución. Consultar `continuity.json`, conservar IDs y exigir `APROBAR_DISEÑO` exacto cuando corresponda.
-
-Usar la directiva transversal y `sistema-maestro/stem/pace.py` bajo los pins del Mensaje 0. Continuidad y selección consultan SAC solo para el alcance y SHA verificados. Priorizar MM-110 y las mejoras elegibles del currículo adoptado. Conservar las evidencias y permisos por producto. La publicación docente requiere cierre de módulo, CI exacta y revisión del despliegue conforme a UNI §13.
-""")
-        self.assertEqual(UNI_V6_ENTRY, entry["sha"])
         canonical = {path: expected for path, (_, expected) in UNI_V6_DEPS.items()}
-        tree = {**UNI_V6_LOCAL, **canonical, "continuity.json": A}
+        tree = {**UNI_V6_LOCAL, **canonical, "continuity.json": A, **{p: b for p, (_, b) in UNI_BOUNDARY_OBSERVED.items()}}
+        # The positive witness is the reviewed v6.1 entry, now the real consumer
+        # file. Negative controls must still reject a later candidate.
+        from implementation_audit import UNI_V6_ENTRY
+        entry = blob(UNI_ENTRY_TEXT)
+        self.assertEqual(UNI_V6_ENTRY, entry["sha"])
+        stale = False
 
         def get(repo, path):
-            self.assertEqual("c2melendez/Academia_Play", repo)
             if path.startswith("compare/"):
-                return {"merge_base_commit": {"sha": path.removeprefix("compare/").split("...")[0]}}
+                return {"merge_base_commit": {"sha": A if stale else path[8:].split("...")[0]}}
             name = path.removeprefix("contents/").split("?", 1)[0]
             if name == PROMPT:
                 return entry
+            if name in UNI_PROFILE_TEXT:
+                return blob(UNI_PROFILE_TEXT[name])
             return blob((root / name).read_text(encoding="utf-8"))
 
-        policy = policy_check(get, "UNI", REPOS["AP"], A, B, canonical)
+        policy = policy_check(get, "UNI", REPOS["AP"], B, UNI_V6_SAC, canonical)
         self.assertEqual("UNI_V6", policy["profile"])
-        self.assertNotIn("profile", policy_check(get, "AP", REPOS["AP"], A, B, canonical))
-        result = contract_review(get, "UNI", A, B, tree, canonical, policy, {})
-        self.assertEqual("UNI_V6_EXACT_SCOPE", result.get("review_profile"))
-        self.assertEqual("INTEROPERABILITY_VERIFIED", result["status"])
-        self.assertEqual("STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS", result["authority"])
-        for path in (PACE, "sistema-maestro/RUNBOOK.md", "sistema-maestro/PROMPT_MAESTRO.md"):
-            with self.subTest(path=path):
-                changed = {**tree, path: A}
-                denied = contract_review(get, "UNI", A, B, changed, canonical, policy, {})
-                self.assertEqual("REVIEW_REQUIRED", denied["status"])
+        self.assertNotIn("profile", policy_check(get, "AP", REPOS["AP"], B, UNI_V6_SAC, canonical))
 
-        def unintegrated(repo, path):
+        def review(local=tree, upstream=canonical, current_policy=policy, coordinator_tree=None):
+            return contract_review(get, "UNI", B, UNI_V6_SAC, local, upstream, current_policy, {}, coordinator_tree)
+
+        with uni_links():
+            coordinator_tree = {
+                "sistema-maestro/stem/implementation_audit.py": "c" * 40,
+                "sistema-maestro/stem/policy_sentinel.py": "d" * 40,
+            }
+            success = review(coordinator_tree=coordinator_tree)
+            self.assertEqual("INTEROPERABILITY_VERIFIED", success["status"])
+            self.assertEqual("UNI_V6_EXACT_SCOPE", success["review_profile"])
+            self.assertEqual(set(success["uni_v2_2_links"]), set(UNI_PROFILE_TEXT))
+            boundary = success["dependency_boundary"]
+            self.assertEqual(boundary["unreviewed_changes"], [])
+            self.assertFalse(boundary["boundary_complete"])
+            self.assertEqual(boundary["impact"], "NO_INDEPENDENCE_PROOF")
+            self.assertEqual(boundary["untracked_pertinent"]["sistema-maestro/stem/implementation_audit.py"]["coordinator"], "c" * 40)
+            self.assertEqual(boundary["untracked_pertinent"]["sistema-maestro/stem/policy_sentinel.py"]["coordinator"], "d" * 40)
+            self.assertEqual("REVIEW_REQUIRED", review({**tree, MASTER: A, PACE: A})["status"])
+            self.assertEqual("REVIEW_REQUIRED", review(upstream={**canonical, PACE: A})["status"])
+            self.assertEqual("REVIEW_REQUIRED", review({**tree, "sistema-maestro/RUNBOOK.md": A})["status"])
+            self.assertEqual("REVIEW_REQUIRED", review(current_policy={**policy, "entry_blob": A})["status"])
+            stale = True
+            self.assertEqual("REVIEW_REQUIRED", review()["status"])
+
+
+    def test_uni_v2_2_links_require_identity_and_integration(self):
+        import implementation_audit as m
+        UNI_V6_SAC = m.UNI_V6_SAC
+        root = Path(__file__).resolve().parents[2]
+        entry = blob(UNI_ENTRY_TEXT)
+        canonical = {p: v for p, (_, v) in m.UNI_V6_DEPS.items()}
+        master_path = "sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md"
+        linked = m.UNI_V6_URL_PINS[master_path][0]
+        witness = m.UNI_V6_URL_WITNESSES.get(master_path)
+
+        def make(not_integrated=False, altered=None):
+            def get(repo, path):
+                if path.startswith("contents/"):
+                    name = path.removeprefix("contents/").split("?", 1)[0]
+                    if name == PROMPT:
+                        return entry
+                    if name in UNI_PROFILE_TEXT:
+                        ref = path.rsplit("ref=", 1)[-1]
+                        if altered and ref == altered:
+                            return blob("alterado\n")
+                        return blob(UNI_PROFILE_TEXT[name])
+                    return blob((root / name).read_text(encoding="utf-8"))
+                if path.startswith("compare/"):
+                    ref = path[8:].split("...")[0]
+                    if not_integrated and ref == linked:
+                        return {"merge_base_commit": {"sha": "f" * 40}}
+                    return {"merge_base_commit": {"sha": ref}}
+                raise AssertionError(path)
+            return get
+
+        policy = policy_check(make(), "UNI", REPOS["AP"], B, m.UNI_V6_SAC, canonical)
+        self.assertEqual(set(policy["uni_url_pins"]), set(UNI_PROFILE_TEXT))
+        tree = {**m.UNI_V6_LOCAL, **canonical, "continuity.json": A, **{p: b for p, (_, b) in m.UNI_BOUNDARY_OBSERVED.items()}}
+        with uni_links():
+            ok = contract_review(make(), "UNI", B, UNI_V6_SAC, tree, canonical, policy, {})
+            self.assertEqual("INTEROPERABILITY_VERIFIED", ok["status"])
+            self.assertEqual(ok["uni_v2_2_links"][master_path]["integrated_witness"], linked)
+            # The current linked revision must be integrated and exact.
+            self.assertEqual("REVIEW_REQUIRED", contract_review(
+                make(not_integrated=True), "UNI", B, UNI_V6_SAC, tree, canonical, policy, {})["status"])
+            self.assertEqual("REVIEW_REQUIRED", contract_review(
+                make(altered=linked), "UNI", B, UNI_V6_SAC, tree, canonical, policy, {})["status"])
+            moved = {**policy, "uni_url_pins": {**policy["uni_url_pins"], master_path: "d" * 40}}
+            self.assertEqual("REVIEW_REQUIRED", contract_review(
+                make(), "UNI", B, UNI_V6_SAC, tree, canonical, moved, {})["status"])
+
+
+    def test_uni_unrelated_change_conserves_verified_scope(self):
+        # A pertinent dependency change must invalidate; a change outside the
+        # reconstructed closure must leave the verified scope intact.
+        root = Path(__file__).resolve().parents[2]
+        from implementation_audit import UNI_V6_DEPS, UNI_V6_LOCAL, UNI_V6_SAC, UNI_V6_ENTRY
+        raw = UNI_ENTRY_TEXT.encode("utf-8")
+        entry = {"sha": hashlib.sha1(("blob %d" % len(raw)).encode() + bytes(1) + raw).hexdigest(),
+                 "encoding": "base64", "content": base64.b64encode(raw).decode()}
+        self.assertEqual(UNI_V6_ENTRY, entry["sha"])
+        canonical = {path: expected for path, (_, expected) in UNI_V6_DEPS.items()}
+
+        def get(repo, path):
             if path.startswith("compare/"):
-                return {"merge_base_commit": {"sha": A}}
-            return get(repo, path)
+                return {"merge_base_commit": {"sha": path[8:].split("...")[0]}}
+            name = path.removeprefix("contents/").split("?", 1)[0]
+            if name == PROMPT:
+                return entry
+            if name in UNI_PROFILE_TEXT:
+                return blob(UNI_PROFILE_TEXT[name])
+            return blob((root / name).read_text(encoding="utf-8"))
 
-        self.assertEqual(
-            "REVIEW_REQUIRED",
-            contract_review(unintegrated, "UNI", A, B, tree, canonical, policy, {})["status"],
-        )
+        policy = policy_check(get, "UNI", REPOS["AP"], B, UNI_V6_SAC, canonical)
+        tree = {**UNI_V6_LOCAL, **canonical, "continuity.json": A,
+                "sistema-maestro/stem/STEM-03.md": A, "web/index.html": A}
+        with uni_links():
+            verified = contract_review(get, "UNI", B, UNI_V6_SAC, tree, canonical, policy, {})
+            self.assertEqual("INTEROPERABILITY_VERIFIED", verified["status"])
+            self.assertTrue(verified["transitive_dependencies"]["complete"])
+            changed = contract_review(get, "UNI", B, UNI_V6_SAC, {**tree, "sistema-maestro/GATES.md": A},
+                                      canonical, policy, {})
+            self.assertEqual("REVIEW_REQUIRED", changed["status"])
 
+
+    def test_uni_transitive_graph_rejects_missing_and_mismatched_nodes(self):
+        from implementation_audit import reconstruct_uni_transitive_deps, UNI_V6_TRANSITIVE_BLOBS
+        complete = reconstruct_uni_transitive_deps(dict(UNI_V6_TRANSITIVE_BLOBS))
+        self.assertTrue(complete["complete"])
+        self.assertEqual(len(complete["closure"]), 8)
+        missing_path = "sistema-maestro/stem/v2/PROMPT_UNI.md"
+        missing = reconstruct_uni_transitive_deps(
+            {p: b for p, b in UNI_V6_TRANSITIVE_BLOBS.items() if p != missing_path})
+        self.assertFalse(missing["complete"])
+        self.assertIn(missing_path, missing["missing"])
+        changed_path = "sistema-maestro/RUNBOOK.md"
+        mismatched = reconstruct_uni_transitive_deps(
+            {**UNI_V6_TRANSITIVE_BLOBS, changed_path: A})
+        self.assertFalse(mismatched["complete"])
+        self.assertIn(changed_path, mismatched["mismatched"])
     def test_complete_matrix_and_no_closure_by_filename(self):
         rows=[derive_cell(m,i,(),{m:{}},None,None,{},A) for m in REPOS for i in range(1,9)]
         self.assertEqual(sum(summarize_cells(rows).values()),40)
@@ -2366,6 +2480,9 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(sum("native_observation" in c for c in rows), 15)
         self.assertFalse(any(c["closure_authorized"] for c in rows))
         self.assertTrue(all(v["identity"] == "MATCHED" for v in result.values()))
+        self.assertEqual(result["UNI"]["entry_blob"], "0e3f6fa65c290a9e2452acc4fc1642d6ee89f691")
+        self.assertEqual(result["UNI"]["consumer_basis"], "3f0c0183a28bd8d76448b53004fa262cc0bd661f")
+        self.assertEqual(result["UNI"]["master_basis"], "8aff410afff5af46d06b8ad1d13fecd74741c6f0")
         for wrong, affected in [(["UNI"], {"UNI"}), (["PLAY"], {"PLAY"}),
                                 (["LITE", "PLUS"], {"LITE", "PLUS"}), (["AP"], set(result))]:
             saved = branches.copy()
@@ -2875,3 +2992,609 @@ class UniMatrixConsumerIdentityTests(unittest.TestCase):
         result = validate_consumer_matrix_identity(cells, heads, branches)
         self.assertEqual(result, {"repository": audit.REPOS["AP"], "branch": "curriculum/mm110",
                                   "head": "b" * 40, "cells": 15})
+
+
+class AdmDecemberReceiptTests(unittest.TestCase):
+    def test_successor_preserves_all_instrument_checks(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, base, tree, api = helper.setup_member(member)
+            tree[audit.ADM_MATRIX] = audit.ADM_DEC26[member]["matrix_blob"]
+            path = audit.ADM_INSTRUMENTS[member]["cells"][1][0]
+            tree[path] = A
+            pin = helper.pin(audit, member, tree, api)
+            self.assertEqual((3, 5), pin["partial"])
+            self.assertIn(path, pin["changed"][1])
+            self.assertIsNone(helper.pin(audit, member, tree | {audit.ADM_MATRIX: A}, api))
+
+    def test_local_decisions_are_not_transferred_to_successors(self):
+        import json
+        for member in ("PLAY", "SIM"):
+            audit, matrix, _, _ = AdmPartialMatrixSuccessorTests().partial_fixture(member)
+            cut = audit.ADM_DEC26[member]
+            sha = cut["checkout"]
+            raw = blob(json.dumps(matrix))
+            trees = {member: {audit.ADM_MATRIX: raw["sha"]}}
+            def get(repo, path):
+                if path.startswith("contents/"):
+                    return raw
+                return dict(id=int(path.split("/")[-1]), head_sha=sha, head_branch="main",
+                            event="push", repository={"full_name": repo}, run_attempt=1,
+                            status="completed", conclusion="success")
+            with patch.dict(cut, matrix_blob=raw["sha"]), patch.object(
+                    audit, "adm_reviewed_archive", side_effect=lambda *args: {}) as check:
+                def observe(head):
+                    return audit.adm_matrix_observation(member, {member: head}, trees, get, None)
+                result = observe(sha)
+                self.assertEqual("EXACT_CHECKOUT", result["archive_scope"])
+                self.assertEqual(15, len(result["rows"]))
+                self.assertEqual(["STEM-03", "STEM-05"], [
+                    k for k, v in result["rows"].items() if v["local_vigence"] == "PARCIAL"])
+                self.assertFalse(result["closure_authorized"])
+                self.assertEqual(len(cut["archives"]), check.call_count)
+                self.assertEqual("HISTORICAL_ONLY", observe(B)["archive_scope"])
+                check.side_effect = ValueError("digest")
+                self.assertTrue(all("review" in x for x in observe(sha)["receipts"].values()))
+                trees[member][audit.ADM_MATRIX] = A
+                with self.assertRaises(ValueError):
+                    observe(sha)
+
+
+class Adm01ConsumerScopeTests(unittest.TestCase):
+    def test_exact_successor_is_only_for_01(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            tree.update(audit.ADM01_INPUTS[member])
+            pin = helper.pin(audit, member, tree, api)
+            self.assertNotIn(1, pin["changed"])
+            self.assertIn(2, pin["changed"])
+            self.assertEqual((3, 5), pin["partial"])
+            self.assertFalse(audit.adm_instrument_delta(member, 1, tree | {"unrelated.md": B}))
+            for path in audit.ADM01_INPUTS[member]:
+                if path == audit.ADM_MATRIX:
+                    self.assertIsNone(helper.pin(audit, member, tree | {path: B}, api))
+                else:
+                    self.assertEqual([path], audit.adm_instrument_delta(member, 1, tree | {path: B}))
+                    self.assertEqual([path], audit.adm_instrument_delta(
+                        member, 1, {p: v for p, v in tree.items() if p != path}))
+
+    def test_runner_authority_is_conditional_on_full_sim_scope(self):
+        helper = CurrentContractTests()
+        helper.setUp()
+        tree, _ = helper.inputs("SIM")
+        tree.update(helper.m.ADM01_INPUTS["SIM"])
+        self.assertIn(MASTER, helper.check("SIM", tree))
+        for path in ("scripts/qa-module.mjs", "tests/qa-module.test.js", helper.m.ADM_MATRIX,
+                     ".github/workflows/deploy.yml", "scripts/phuma-pair-baseline.mjs"):
+            with self.assertRaises(ValueError):
+                helper.check("SIM", tree | {path: B})
+
+    def test_queue_provenance_and_completeness(self):
+        import implementation_audit as audit
+        import copy
+        plan = dict(authority="WORK_BATCHES_ONLY_NO_PASS_NO_REUSE", new_pass=0, batch_limit=450,
+                    unique_ids=1, batches=[dict(items=[dict(id="x")])])
+        front = dict(production_batches=plan, entries=[dict(id="x")], counts=dict(selected=1))
+        sim = dict(front, checkout=A, semanticPromotionAuthorized=False,
+                   next=dict(authority="CURRENT_NATIVE_CURSOR_ONLY_NO_PASS_NO_REUSE",
+                             remaining_native_ids=1, ids=["x"]))
+        self.assertEqual(1, audit.adm01_consumer("SIM", sim, A)[0]["inventory"])
+        for change in (dict(checkout=B), dict(semanticPromotionAuthorized=True),
+                       dict(next=dict(sim["next"], ids=["y"])),
+                       dict(production_batches=dict(plan, batches=plan["batches"] * 2))):
+            with self.assertRaises(ValueError):
+                audit.adm01_consumer("SIM", sim | change, A)
+        play = dict(continuity=dict(checkout=A), fronts=[])
+        for n in range(7):
+            play["fronts"].append(dict(copy.deepcopy(front), scope=dict(topic=str(n)),
+                adjudication=dict(repository=audit.REPOS["PLAY"], criteria_revision="7.11",
+                    authority="DOSSIER_ASSEMBLY_ONLY_NO_PASS_NO_REUSE", new_pass=0,
+                    publication_authorized=False),
+                work_queue=dict(entries=[dict(id="x")], new_pass=0, publication_authorized=False)))
+        self.assertEqual(7, len(audit.adm01_consumer("PLAY", play, A)))
+        for key, value in (("repository", audit.REPOS["SIM"]), ("criteria_revision", "7.10"),
+                           ("publication_authorized", True)):
+            altered = copy.deepcopy(play)
+            altered["fronts"][0]["adjudication"][key] = value
+            with self.assertRaises(ValueError):
+                audit.adm01_consumer("PLAY", altered, A)
+        play["fronts"].pop()
+        with self.assertRaises(ValueError):
+            audit.adm01_consumer("PLAY", play, A)
+
+
+class Adm02ConsumerScopeTests(unittest.TestCase):
+    def test_successor_preserves_01_and_isolates_oracle_changes(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            tree.update(audit.ADM01_INPUTS[member])
+            tree.update(audit.ADM02_INPUTS[member])
+            pin = helper.pin(audit, member, tree, api)
+            self.assertNotIn(1, pin["changed"])
+            self.assertNotIn(2, pin["changed"])
+            self.assertIn(3, pin["changed"])
+            self.assertEqual((3, 5), pin["partial"])
+            self.assertFalse(audit.adm_instrument_delta(member, 2, tree | {"README.md": B}))
+            for path in audit.ADM02_INPUTS[member]:
+                if path == audit.ADM_MATRIX:
+                    self.assertIsNone(helper.pin(audit, member, tree | {path: B}, api))
+                    continue
+                self.assertEqual([path], audit.adm_instrument_delta(member, 2, tree | {path: B}))
+                self.assertEqual([path], audit.adm_instrument_delta(
+                    member, 2, {k: v for k, v in tree.items() if k != path}))
+            oracle = ("src/scoring/models.js" if member == "SIM" else
+                      "qa/certification/rdg/visible-operation-oracle.mjs")
+            self.assertFalse(audit.adm_instrument_delta(member, 1, tree | {oracle: B}))
+            title = audit.ADM02_CONTROLS[member]
+            self.assertIn(title, audit.adm_controls("ok 1 - " + title))
+            self.assertNotIn(title, audit.adm_controls("ok 1 - " + title + " # SKIP"))
+
+    def test_02_inventory_cannot_be_substituted(self):
+        import implementation_audit as audit
+        rows = [dict(id=str(i), content_sha256="a"*64) for i in range(450)]
+        front = dict(block_id="MAT-ARIT-01", entries=rows,
+                     scope=dict(area="matematicas", topic="Aritmética", subtopic="Operaciones"))
+        q = dict(fronts=[front])
+        audit.adm02_play_inventory(q, rows[::-1])
+        for bad in (rows[:-1], rows[1:] + rows[1:2], rows[1:] + [dict(rows[0], id="other")],
+                    rows[1:] + [dict(rows[0], content_sha256="b"*64)]):
+            with self.assertRaises(ValueError):
+                audit.adm02_play_inventory(q, bad)
+        with self.assertRaises(ValueError):
+            audit.adm02_play_inventory(dict(fronts=[front, front]), rows)
+
+    def test_new_sim_tree_retains_01_authority(self):
+        helper = CurrentContractTests()
+        helper.setUp()
+        tree, _ = helper.inputs("SIM")
+        tree.update(helper.m.ADM01_INPUTS["SIM"])
+        tree.update(helper.m.ADM02_INPUTS["SIM"])
+        self.assertIn(MASTER, helper.check("SIM", tree))
+        with self.assertRaises(ValueError):
+            helper.check("SIM", tree | {"scripts/qa-module.mjs": B})
+
+
+class Adm03ConsumerTests(unittest.TestCase):
+    def test_03_changes_preserve_previous_pins(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            tree.update(audit.ADM01_INPUTS[member])
+            tree.update(audit.ADM02_INPUTS[member])
+            tree.update(audit.ADM03_INPUTS[member])
+            pin = helper.pin(audit, member, tree, api)
+            self.assertEqual((5,), pin["partial"])
+            for n in (1, 2, 3):
+                self.assertNotIn(n, pin["changed"])
+            for path in audit.ADM03_INPUTS[member]:
+                if path != audit.ADM_MATRIX:
+                    self.assertEqual([path], audit.adm_instrument_delta(member, 3, tree | {path: B}))
+            self.assertNotIn(audit.ADM03_CONTROL, audit.adm_controls("ok 1 - " + audit.ADM03_CONTROL + " # SKIP"))
+
+    def test_03_requires_exact_inventory_and_obligations(self):
+        import implementation_audit as audit
+        import json
+        for member in ("PLAY", "SIM"):
+            play = member == "PLAY"
+            key = "content_sha256" if play else "content_hash"
+            rows = [{"id": "a", key: "b"*64}]
+            raw = json.dumps([["a", "b"*64]], separators=(",", ":")).encode()
+            proof = dict(checkout=A, revision="7.11", authority="OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+                         records=1, inventory_sha256=hashlib.sha256(raw).hexdigest(),
+                         repeated_content_groups=0, jobs=audit.ADM03_JOBS[member],
+                         environment="ubuntu-latest / Node 24 / Bun" if play else "ubuntu-latest / Node 22",
+                         command="bun install --frozen-lockfile" if play else "node scripts/phuma-pair-baseline.mjs",
+                         decision="KEEP_DISTINCT_OBLIGATIONS", result="DECLARATIONS_ONLY",
+                         changed=[], new_pass=0, reuse_authorized=False, saved_seconds=0)
+            q = dict(fronts=[dict(entries=rows)]) if play else dict(entries=rows)
+            self.assertEqual(proof, audit.adm03_observation(member, dict(q, stem03=proof), A))
+            for delta in (dict(checkout=B), dict(changed=["x"]), dict(reuse_authorized=True),
+                          dict(jobs=proof["jobs"][:1]), dict(saved_seconds=1), dict(command="other")):
+                with self.assertRaises(ValueError):
+                    audit.adm03_observation(member, dict(q, stem03=proof | delta), A)
+            rows[0]["id"] = "other"
+            with self.assertRaises(ValueError):
+                audit.adm03_observation(member, dict(q, stem03=proof), A)
+
+
+class Adm04ConsumerTests(unittest.TestCase):
+    def test_four_isolated_instrument_sets(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            for group in (audit.ADM01_INPUTS, audit.ADM02_INPUTS, audit.ADM03_INPUTS, audit.ADM04_INPUTS):
+                tree.update(group[member])
+            pin = helper.pin(audit, member, tree, api)
+            self.assertEqual((5,), pin["partial"])
+            for n in range(1, 5):
+                self.assertNotIn(n, pin["changed"])
+            for path in audit.ADM04_INPUTS[member]:
+                if path != audit.ADM_MATRIX:
+                    self.assertEqual([path], audit.adm_instrument_delta(member, 4, tree | {path: B}))
+            runner = "scripts/qa_m0.py" if member == "PLAY" else "scripts/qa-module.mjs"
+            self.assertFalse(audit.adm_instrument_delta(member, 3, tree | {runner: B}))
+            self.assertNotIn(audit.ADM04_CONTROL, audit.adm_controls("ok 1 - " + audit.ADM04_CONTROL + " # SKIP"))
+
+    def test_bound_zip_and_authority(self):
+        import implementation_audit as audit
+        import io, json, zipfile
+        for member in ("PLAY", "SIM"):
+            play = member == "PLAY"
+            name = "m0-evidence.json" if play else "qa-m0.json"
+            result = (dict(obligations=31, actual_executions=29, report_version=3) if play
+                      else dict(obligations=7, syntax_invocations=1))
+            report = {"stages" if play else "results": []}
+            data = json.dumps(report).encode()
+            out = io.BytesIO()
+            with zipfile.ZipFile(out, "w") as z:
+                z.writestr(name, data)
+            files = {name: report, "m0-verification.json": {}}
+            obs = dict(revision="7.11", checkout=A, authority="OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+                       new_pass=0, dispatch_authorized=False, reuse_authorized=False,
+                       decision="OBSERVED_NATIVE_M0", contract=hashlib.sha256(b"[]").hexdigest(),
+                       report_sha256=hashlib.sha256(data).hexdigest(), **result)
+            obs.pop("report_version", None)
+            target = "runner_evidence.inspect_primary" if play else "runner_evidence.inspect_sim_primary"
+            with patch(target, return_value=result):
+                self.assertEqual(obs, audit.adm04_native(member, A, files, "", out.getvalue(), obs))
+                for delta in (dict(checkout=B), dict(obligations=0), dict(report_sha256="a"*64),
+                              dict(reuse_authorized=0), dict(contract="b"*64), dict(new_pass=1)):
+                    with self.assertRaises(ValueError):
+                        audit.adm04_native(member, A, files, "", out.getvalue(), obs | delta)
+
+    def test_native_proof_cannot_cross_jobs_or_members(self):
+        import implementation_audit as audit
+        for member in ("PLAY", "SIM"):
+            check = dict(matrix_blob=audit.ADM04_INPUTS[member][audit.ADM_MATRIX],
+                         head=A, ci_run=12, job_id=23)
+            receipt = dict(checkout=A, run_id=12, job_id=23)
+            bound = dict(decision="OBSERVED_NATIVE_M0", receipt=receipt)
+            self.assertEqual(bound, audit.adm_check(member, 4, {}, {"_verified_m0": bound}, check))
+            for bad in [dict(review="unavailable"), bound | {"receipt": receipt | {"job_id": 24}},
+                        bound | {"receipt": receipt | {"checkout": B}}]:
+                with self.assertRaises(ValueError):
+                    audit.adm_check(member, 4, {}, {"_verified_m0": bad}, check)
+
+
+class Adm05ConsumerTests(unittest.TestCase):
+    def test_05_changes_preserve_01_to_04_only_with_reviewed_inputs(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            for group in (audit.ADM01_INPUTS, audit.ADM02_INPUTS, audit.ADM03_INPUTS,
+                          audit.ADM04_INPUTS, audit.ADM05_INPUTS):
+                tree.update(group[member])
+            pin = helper.pin(audit, member, tree, api)
+            self.assertFalse(pin["partial"])
+            for n in range(1, 6):
+                self.assertNotIn(n, pin["changed"])
+            for path in audit.ADM05_INPUTS[member]:
+                if path != audit.ADM_MATRIX:
+                    self.assertEqual([path], audit.adm_instrument_delta(member, 5, tree | {path: B}))
+            self.assertNotIn(audit.ADM05_CONTROL, audit.adm_controls("ok 2 - " + audit.ADM05_CONTROL + " # SKIP"))
+
+    def test_05_rejects_foreign_rows_sources_dependencies_and_authority(self):
+        import implementation_audit as audit
+        from closure_vigence import digest
+        for member in ("PLAY", "SIM"):
+            play = member == "PLAY"
+            criterion = (dict(status="BOUND_7_11", source_hashes=[dict(source_ref="a", source_sha256=A)])
+                         if play else dict(source_status="BOUND_7.11", source_files=[dict(source_ref="a", source_sha256=A)]))
+            row = dict(id="one", content_sha256=A, check_hash=B, content_hash=A)
+            row["criteria" if play else "criterion_evidence"] = dict.fromkeys("ABCDEFGH", criterion)
+            snapshot = {"planner": A}
+            front = dict(entries=[dict(row, live_content_sha256=A)], criterion_evidence_index=[row],
+                         current_dependency_hashes=snapshot, criterion_dependency_snapshot=dict(hashes=snapshot))
+            ref = dict(repository=audit.REPOS[member], reference=dict(artifact=42),
+                       dependency_sha256=digest([[["planner", A]]]))
+            obs = dict(checkout=A, revision="7.11", authority="OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+                       new_pass=0, reuse_authorized=False, dispatch_authorized=False, graph_complete=False,
+                       decision="REVIEW_FULL_NATIVE_SCOPE", reference=42, records=1,
+                       states={"BOUND_7_11" if play else "BOUND_7.11": 8}, source_files=1,
+                       dependency_sha256=ref["dependency_sha256"], changed=[], dependency_drift=False,
+                       reason="MATCHED_WITH_RESIDUALS")
+            q = dict(fronts=[front]) if play else front
+            with patch.dict(audit.ADM05_INDEX, {member: digest([[row]])}):
+                def check(**delta):
+                    return audit.adm05_observation(member, dict(q, stem05=obs | delta), A, ref)
+                self.assertEqual(1, check()["records"])
+                for bad in (dict(checkout=B), dict(reuse_authorized=True), dict(new_pass=1),
+                            dict(dependency_drift=True), dict(reference=43), dict(states={})):
+                    with self.assertRaises(ValueError):
+                        check(**bad)
+                for target, key in ((snapshot, "planner"), (front["entries"][0], "id"),
+                                    (criterion["source_hashes" if play else "source_files"][0], "source_sha256")):
+                    with patch.dict(target, {key: B}), self.assertRaises(ValueError):
+                        check()
+
+
+class Adm06ConsumerTests(unittest.TestCase):
+    def test_six_reviewed_scopes_and_earlier_pins(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            for group in (audit.ADM01_INPUTS, audit.ADM02_INPUTS, audit.ADM03_INPUTS,
+                          audit.ADM04_INPUTS, audit.ADM05_INPUTS, audit.ADM06_INPUTS):
+                tree.update(group[member])
+            pin = helper.pin(audit, member, tree, api)
+            self.assertFalse(pin["partial"])
+            for n in range(1, 7):
+                self.assertNotIn(n, pin["changed"])
+            for path in audit.ADM06_INPUTS[member]:
+                if path != audit.ADM_MATRIX:
+                    self.assertEqual([path], audit.adm_instrument_delta(member, 6, tree | {path: B}))
+            for title in audit.ADM06_CONTROLS[member]:
+                self.assertNotIn(title, audit.adm_controls("ok 4 - " + title + " # SKIP"))
+
+    def test_continuity_rejects_substitutions_and_restarted_attempts(self):
+        import implementation_audit as audit
+        for member in ("PLAY", "SIM"):
+            play = member == "PLAY"
+            repo = audit.REPOS[member]
+            item = dict(id="id", content_sha256=A)
+            plan = dict(batches=[dict(items=[item])], adm_operational=dict(first_wave=[0]))
+            front = dict(entries=[dict(id="id", content_sha256=A, content_hash=A)], production_batches=plan)
+            old = dict(attempt=1, moments=["M1"], writers={"id": "owner"}, version=2, history=[],
+                       repository=repo, scope="ADM-PAA-BANK", authority="CONTINUITY_ATTEMPT_ONLY_NO_PASS")
+            event = dict(event="OBSERVED", checkout=A, branch="main", attempt=1, restarted=False)
+            attempt = dict(old, checkout=A, branch="main", history=[event])
+            queue = dict(registered=1, results=[dict(scope="one")], unregistered=0, unregistered_scopes=[],
+                         catalog=1, errors=[], queue_checked=True, checkout=A, new_pass=0,
+                         authority="OBSERVATION_ONLY_NO_PASS_NO_REUSE")
+            q = (dict(fronts=[front], continuity=queue, dispatch=dict(lanes=["one"])) if play else
+                 dict(front, checkout=A, continuity_attempt=attempt, next=dict(ids=["id"])))
+            ref = dict(repository=repo, revision="7.11", decision="RECOVER_EXISTING", new_pass=0,
+                       reference=dict(artifact=100), reuse_authorized=False, dispatch_authorized=False,
+                       source_blobs={p: v for p, v in audit.ADM06_INPUTS[member].items() if p != audit.ADM_MATRIX},
+                       projection=audit.adm06_projection(member, q))
+            def verify():
+                audit.adm06_review(member, q, A, ref)
+                audit.adm06_attempt(play, dict(continuity_attempt=old), q, False)
+            verify()
+            changes = [(item, "id", "other"), (item, "content_sha256", B),
+                       (queue if play else attempt, "checkout", B)]
+            if play:
+                changes.extend([(queue, "errors", ["missing"]), (q["dispatch"], "lanes", ["other"])])
+            else:
+                changes.extend([(event, "restarted", True), (attempt, "writers", {}),
+                                (attempt, "moments", []), (q["next"], "ids", ["other"])])
+            for obj, key, value in changes:
+                with self.subTest(member=member, key=key), patch.dict(obj, {key: value}), self.assertRaises(ValueError):
+                    verify()
+
+
+class Adm07ConsumerTests(unittest.TestCase):
+    def test_reviewed_provider_and_consumer_preserve_previous_controls(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            for group in (audit.ADM01_INPUTS, audit.ADM02_INPUTS, audit.ADM03_INPUTS, audit.ADM04_INPUTS,
+                          audit.ADM05_INPUTS, audit.ADM06_INPUTS, audit.ADM07_INPUTS):
+                tree.update(group[member])
+            pin = helper.pin(audit, member, tree, api)
+            for n in range(1, 8):
+                self.assertNotIn(n, pin["changed"])
+            for path in audit.ADM07_INPUTS[member]:
+                if path != audit.ADM_MATRIX:
+                    self.assertEqual([path], audit.adm_instrument_delta(member, 7, tree | {path: B}))
+
+    def test_only_identical_aggregate_metadata_crosses_the_pair(self):
+        import implementation_audit as audit
+        obs = audit.ADM07_OBSERVATION
+        planner = dict(checkout=A, revision="7.11", decision="REVIEW_FULL_NATIVE_SCOPE",
+                       reuse_authorized=False, dispatch_authorized=False, new_pass=0)
+        results = []
+        for member in ("PLAY", "SIM"):
+            ref = dict(repository=audit.REPOS[member], scope=obs["scope"], authority=obs["authority"],
+                       source_blobs={p: h for p, h in audit.ADM07_INPUTS[member].items() if p != audit.ADM_MATRIX},
+                       provider_revision=obs["checkout"], provider_sha256=obs["digest"], plan_sha256=obs["plan_sha256"],
+                       new_pass=0, reuse_authorized=False, dispatch_authorized=False,
+                       planner=dict(revision="7.11", decision="EXCLUDED_FROM_ACADEMIC_REUSE",
+                                    fallback="REVIEW_FULL_NATIVE_SCOPE"))
+            q = dict(stem05=planner, checkout=A, continuity=dict(checkout=A))
+            if member == "SIM":
+                q["play_cell_provider"] = obs
+            def check():
+                return audit.adm07_result(member, q, A, ref, obs)
+            results.append(check())
+            for target, values in [(ref, dict(provider_sha256=B)), (ref, dict(repository="foreign")),
+                                   (planner, dict(reuse_authorized=True)), (planner, dict(checkout=B))]:
+                with patch.dict(target, values), self.assertRaises(ValueError):
+                    check()
+            if member == "SIM":
+                changed = [dict(row) for row in obs["byObjective"]]
+                changed[0]["matched"] -= 1
+                changed[1]["matched"] += 1
+                for bad in (None, dict(obs, byObjective=changed), dict(obs, items=[]),
+                            dict(obs, publication_authorized=True), dict(obs, digest=B), dict(obs, new_pass=False)):
+                    with patch.dict(q, play_cell_provider=bad), self.assertRaises(ValueError):
+                        check()
+        self.assertEqual(results[0], results[1])
+        self.assertFalse(results[0]["reuse_authorized"])
+
+
+class Adm13LineageTests(unittest.TestCase):
+    def test_compatible_inputs_and_indirect_changes(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            for n in range(1, 14):
+                group = (getattr(audit, f"adm_stem{n:02}").INPUTS if n in (8, 9)
+                         else getattr(audit, f"ADM{n:02}_INPUTS"))
+                tree.update(group[member])
+            tree["README.md"] = B
+            pin = helper.pin(audit, member, tree, api)
+            for n in range(1, 14):
+                self.assertNotIn(n, pin["changed"])
+            for path in audit.ADM13_INPUTS[member]:
+                if path != audit.ADM_MATRIX:
+                    self.assertEqual([path], audit.adm_instrument_delta(member, 13, tree | {path: B}))
+
+    def test_successor_identity_and_scope(self):
+        import implementation_audit as audit
+        repo = audit.REPOS["SIM"]
+        owner = dict(full_name=repo)
+        pr = dict(merged=True, head=dict(sha=A, repo=owner, ref="next"), base=dict(ref="main", repo=owner))
+        run = dict(id=1, event="pull_request", head_sha=A, repository=owner, head_repository=owner,
+                   workflow_id=2, run_attempt=1, status="completed", conclusion="success")
+        ref = dict(observed_head=B, controls="required")
+        lines = ["Syncing repository: " + repo, "HEAD is now at ccccccc Merge " + A + " into " + B,
+                 "git log -1 --format=%H", "c"*40, "BASE_SHA: " + B, "required"]
+        def check(p=pr, r=run, log=lines):
+            return audit.adm13_lineage(repo, p, r, A, 2, dict(run_id=1), log, ref)
+        self.assertEqual(check(), "c"*40)
+        pr["head"]["ref"] = "adm/celula-m2-witness-visible-binding"
+        for delta in (dict(head_repository=dict(full_name="fork")), dict(run_attempt=2),
+                      dict(event="push"), dict(head_sha=B), dict(conclusion="failure")):
+            with self.assertRaises(ValueError):
+                check(r=run | delta)
+        for changed in (lines[:-1], lines + ["required"], lines[:1] + lines[2:]):
+            with self.assertRaises(ValueError):
+                check(log=changed)
+
+    def test_study_reordering_preserves_exact_results_only(self):
+        import implementation_audit as audit
+        import io, json, zipfile
+        from closure_vigence import digest
+        name = "adm-cell-repaired-study-browser-h"
+        rows = [dict(id=str(i), correct=True) for i in range(150)]
+        expected = digest(dict(records=sorted(rows, key=lambda r: r["id"])))
+        def check(items, sha=A):
+            out = io.BytesIO()
+            with zipfile.ZipFile(out, "w") as z:
+                z.writestr(name[:-2] + ".json", json.dumps(dict(checkout=sha, records=items)))
+            return audit.adm13_browser(out.getvalue(), name, A, expected)
+        self.assertEqual(check(rows[::-1]), 150)
+        for bad in [rows[:-1], rows[1:] + [rows[1]], [dict(rows[0], correct=False)] + rows[1:]]:
+            with self.assertRaises(ValueError):
+                check(bad)
+        with self.assertRaises(ValueError):
+            check(rows, B)
+
+    def test_merge_tree_and_producer_are_both_required(self):
+        import implementation_audit as audit
+        member = "PLAY"
+        repo = audit.REPOS[member]
+        number, run_id, workflow, head = audit.ADM13_SUCCESSORS[member]
+        owner = dict(full_name=repo)
+        ref = dict(repository=repo, mechanism="STEM-13", branch="main", criteria_revision="7.11",
+                   planner="REVIEW_FULL_NATIVE_SCOPE", expected={}, new_pass=0,
+                   reuse_authorized=False, publication_authorized=False, observed_head=B, controls="required",
+                   source_blobs={p: b for p, b in audit.ADM13_INPUTS[member].items()
+                                 if p != audit.ADM_MATRIX and not p.startswith(".github/scripts/")})
+        pr = dict(number=number, merged=True, head=dict(sha=head, repo=owner), base=dict(ref="main", repo=owner),
+                  merge_commit_sha=A)
+        run = dict(id=run_id, event="pull_request", head_sha=head, repository=owner, head_repository=owner,
+                   workflow_id=workflow, run_attempt=1, status="completed", conclusion="success")
+        tested = "c"*40
+        def commit(sha):
+            return dict(sha=sha, tree=dict(sha=B), parents=[dict(sha=B), dict(sha=head)])
+        pages = {f"pulls/{number}": pr, f"actions/runs/{run_id}": run,
+                 f"git/commits/{tested}": commit(tested), f"git/commits/{A}": commit(A)}
+        lines = ["Syncing repository: " + repo, "HEAD is now at ccccccc Merge " + head + " into " + B,
+                 "git log -1 --format=%H", tested, "BASE_SHA: " + B, "required"]
+        def check():
+            return audit.adm13_observe(member, dict(head=A), ref, lambda repo, path: pages[path],
+                                       lambda repo, path: "\n".join(lines).encode())
+        with patch.object(audit.adm_stem09, "jobs_for", return_value={"preflight": dict(id=1, run_id=run_id)}), \
+                patch.object(audit.adm_stem09, "step"):
+            self.assertEqual(check()["tested"], tested)
+            pages[f"git/commits/{A}"]["tree"]["sha"] = A
+            with self.assertRaisesRegex(ValueError, "untested merge tree"):
+                check()
+            pages[f"git/commits/{A}"] = commit(A)
+            pages[f"git/commits/{tested}"]["parents"].reverse()
+            with self.assertRaisesRegex(ValueError, "wrong merge parents"):
+                check()
+
+
+class Adm09PublicationTests(unittest.TestCase):
+    def test_reviewed_shared_sources(self):
+        helper = AdmSuccessorHeadTests()
+        for member in ("PLAY", "SIM"):
+            audit, _, tree, api = helper.setup_member(member)
+            for n in range(1, 14):
+                group = (getattr(audit, f"adm_stem{n:02}").INPUTS if n in (8, 9)
+                         else getattr(audit, f"ADM{n:02}_INPUTS"))
+                tree.update(group[member])
+            tree.update(audit.ADM09_STRICT[member])
+            pin = helper.pin(audit, member, tree, api)
+            for n in range(1, 14):
+                self.assertNotIn(n, pin["changed"])
+            for path in audit.ADM09_STRICT[member]:
+                if path != audit.ADM_MATRIX:
+                    self.assertIn(path, audit.adm_instrument_delta(member, 9, tree | {path: B}))
+
+    def test_report_only_successor(self):
+        import implementation_audit as audit
+        for member in ("PLAY", "SIM"):
+            page, jobs = AdmPagesPublicationTests().fixture(member)
+            steps = jobs["jobs"][1]["steps"]
+            steps.append(dict(name="Verificar SHA servido por GitHub Pages", status="completed", conclusion="success"))
+            doc = "qa/stem/STEM-09.md"
+            def leaf(path, sha):
+                return dict(path=path, sha=sha, type="blob", mode="100644")
+            def tree(sha):
+                return dict(sha=sha, truncated=False, tree=[leaf(doc, sha), leaf(audit.ADM_MATRIX, A)])
+            after = tree(B)
+            data = {"git/ref/heads/main": {"object": {"sha": B}},
+                    "actions/runs/11/attempts/1/jobs?per_page=100": jobs,
+                    f"compare/{A}...{B}": dict(status="ahead", behind_by=0, merge_base_commit=dict(sha=A)),
+                    "git/trees/"+A+"?recursive=1": tree(A), "git/trees/"+B+"?recursive=1": after}
+            for sha in (A, B):
+                data["git/commits/"+sha] = dict(sha=sha, tree=dict(sha=sha))
+            def read(marker=A):
+                return audit.observe_adm_pages(lambda repo, path: data[path], member, A, page,
+                                               lambda _: (marker+"\n").encode(), document_head=B)
+            result = read()
+            self.assertTrue(result["verified_document_successor"])
+            self.assertFalse(result["current_live_verified"])
+            self.assertEqual(result["documentation_delta"], [doc])
+            self.assertEqual(result["checkout"], A)
+            self.assertEqual(read(B)["status"], "UNKNOWN")
+            from unittest.mock import patch
+            ci, pages = page["workflow_runs"]
+            ci["created_at"] = "2026-12-10T09:59:00Z"
+            pages["updated_at"] = "2026-12-10T10:03:00Z"
+            data.update({"actions/runs/10": ci, "actions/runs/11": pages})
+            def get(repo, path):
+                if path.startswith("actions/runs?head_sha=" + A + "&branch=main&"):
+                    return page
+                return data[path]
+            def observe(deploy):
+                stage = dict(live_verified=False, deploy=deploy,
+                             consumption=dict(json_contract="UNIQUE_KEYS_FINITE_V1"))
+                return audit.adm09_release(get, member, dict(head=B), stage, {})
+            with patch.object(audit, "read_pages_marker", return_value=(A+"\n").encode()):
+                proof = observe("skipped")
+                self.assertEqual((proof["checkout"], proof["documentation_delta"]), (A, [doc]))
+                with self.assertRaises(ValueError):
+                    observe("failure")
+            for obj, key, value in ((after, "truncated", True), (after["tree"][0], "mode", "120000"),
+                                    (after["tree"][1], "sha", B), (steps[-1], "conclusion", "skipped"),
+                                    (data["git/ref/heads/main"]["object"], "sha", A),
+                                    (data[f"compare/{A}...{B}"], "behind_by", 1)):
+                prior, obj[key] = obj[key], value
+                self.assertEqual(read()["status"], "UNKNOWN")
+                obj[key] = prior
+
+    def test_contract_and_publication_interval(self):
+        import implementation_audit as audit
+        page, _ = AdmPagesPublicationTests().fixture("PLAY")
+        ci, pages = page["workflow_runs"]
+        ci["created_at"] = "2026-12-10T09:59:00Z"
+        pages["updated_at"] = "2026-12-10T10:03:00Z"
+        stage = dict(live_verified=True, consumption=dict(json_contract="UNIQUE_KEYS_FINITE_V1"))
+        current = dict(checkout=A, run_id=10, pages_run=11, deploy_job=21)
+        def result():
+            return audit.adm09_release(lambda repo, path: {"actions/runs/10":ci, "actions/runs/11":pages}[path],
+                                       "PLAY", dict(head=A), stage, current)
+        self.assertEqual(result()["publication_seconds"], 240)
+        for obj, key, value in ((stage, "consumption", {}), (ci, "head_sha", B), (pages, "run_attempt", 2),
+                                (pages, "updated_at", "2026-12-09T12:03:00Z")):
+            prior, obj[key] = obj[key], value
+            with self.assertRaises(ValueError):
+                result()
+            obj[key] = prior
