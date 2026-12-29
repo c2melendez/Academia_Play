@@ -506,6 +506,9 @@ class DependencyFingerprintTests(unittest.TestCase):
                     {"objective_id":"F01","family":"A","fingerprint_sha256":"a"*64,"prerequisite_ids":[],"complete":True},
                     {"objective_id":"F02","family":"B","fingerprint_sha256":"b"*64,"prerequisite_ids":["F01"],"complete":True},
                     {"objective_id":"F03","family":"C","fingerprint_sha256":"c"*64,"prerequisite_ids":[],"complete":True}]}
+        for i in range(4,68):
+            baseline["families"].append({"objective_id":f"F{i:02d}","family":f"F{i:02d}",
+                                         "fingerprint_sha256":f"{i:064x}","prerequisite_ids":[],"complete":True})
         candidate=deepcopy(baseline)
         candidate["families"][0]["fingerprint_sha256"]="d"*64
         result=compare_dependency_fingerprints(baseline,candidate)
@@ -516,9 +519,12 @@ class DependencyFingerprintTests(unittest.TestCase):
     def test_unrelated_material_change_preserves_independent_family(self):
         baseline={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
                   "families":[
-                    {"objective_id":"F01","family":"A","fingerprint_sha256":"a"*64,"prerequisite_ids":[]},
-                    {"objective_id":"F02","family":"B","fingerprint_sha256":"b"*64,"prerequisite_ids":["F01"]},
-                    {"objective_id":"F03","family":"C","fingerprint_sha256":"c"*64,"prerequisite_ids":[]}]}
+                    {"objective_id":"F01","family":"A","fingerprint_sha256":"a"*64,"prerequisite_ids":[],"complete":True},
+                    {"objective_id":"F02","family":"B","fingerprint_sha256":"b"*64,"prerequisite_ids":["F01"],"complete":True},
+                    {"objective_id":"F03","family":"C","fingerprint_sha256":"c"*64,"prerequisite_ids":[],"complete":True}]}
+        for i in range(4,68):
+            baseline["families"].append({"objective_id":f"F{i:02d}","family":f"F{i:02d}",
+                                         "fingerprint_sha256":f"{i:064x}","prerequisite_ids":[],"complete":True})
         candidate=deepcopy(baseline)
         candidate["families"][2]["fingerprint_sha256"]="e"*64
         result=compare_dependency_fingerprints(baseline,candidate)
@@ -548,6 +554,9 @@ class ModuleDependencyPropagationTests(unittest.TestCase):
                     {"objective_id":"F03","family":"C","fingerprint_sha256":"c"*64,
                      "complete":True,"module_id":"M3","module_objective_ids":["F03"],
                      "module_dependencies":[],"prerequisite_ids":[]}]}
+        for i in range(4,68):
+            baseline["families"].append({"objective_id":f"F{i:02d}","family":f"F{i:02d}",
+                                         "fingerprint_sha256":f"{i:064x}","prerequisite_ids":[],"complete":True})
         candidate=deepcopy(baseline)
         candidate["families"][0]["fingerprint_sha256"]="d"*64
         result=compare_dependency_fingerprints(baseline,candidate)
