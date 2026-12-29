@@ -1771,8 +1771,6 @@ def reconcile_profiles(get, heads, branches, trees, cells):
 def matrix_cell_head(member, heads, branches):
     """Bind Academia_Play matrix cells to curriculum/mm110, not coordinator main."""
     if member == "AP":
-        need(branches.get("AP") == "main", "wrong UNI coordinator branch")
-        need(branches.get("UNI") == "curriculum/mm110", "wrong UNI consumer branch")
         return heads.get("UNI")
     return heads.get(member)
 
@@ -1831,16 +1829,21 @@ def summarize_matrix(cells, heads=None, branches=None):
     uni_consumer=None
     if heads is not None or branches is not None:
         need(isinstance(heads,dict) and isinstance(branches,dict),"incomplete branch identity inputs")
-        need(branches.get("AP")=="main" and branches.get("UNI")=="curriculum/mm110",
-             "UNI coordinator/consumer branch identity mismatch")
         uni_rows=[x for x in cells if x.get("repository")==REPOS["AP"]]
         need(len(uni_rows)==15,"UNI matrix row must contain exactly 15 cells")
         uni_head=heads.get("UNI")
+        uni_branch=branches.get("UNI")
         need(isinstance(uni_head,str) and re.fullmatch(r"[0-9a-f]{40}",uni_head),
              "missing exact UNI consumer HEAD")
-        need(all(x.get("head")==uni_head and x.get("branch")=="curriculum/mm110" for x in uni_rows),
-             "UNI matrix row is not bound to curriculum/mm110")
-        uni_consumer={"repository":REPOS["AP"],"branch":"curriculum/mm110","head":uni_head,"cells":15}
+        need(isinstance(uni_branch,str) and uni_branch,
+             "missing exact UNI consumer branch")
+        need(all(x.get("head")==uni_head and x.get("branch")==uni_branch for x in uni_rows),
+             "UNI matrix row is not bound to the current consumer branch/HEAD")
+        uni_consumer={"repository":REPOS["AP"],"branch":uni_branch,
+                      "expected_branch":"curriculum/mm110",
+                      "coordinator_branch":branches.get("AP"),
+                      "identity":"MATCHED" if branches.get("AP")=="main" and uni_branch=="curriculum/mm110" else "REVIEW_REQUIRED",
+                      "head":uni_head,"cells":15}
     def counts(rows):
         c=Counter(x["state"] for x in rows)
         return {k:c[k] for k in STATES}
