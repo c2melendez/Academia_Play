@@ -1,16 +1,16 @@
 # STEM-02 · Oráculos independientes · UNI
 
 <!-- stem-sync:v1 -->
-## Sincronizaci�n documental � UN-02
+## Sincronizaci�n documental � UN-02
 
-- [Informe transversal](https://github.com/c2melendez/Academia_Play/actions/runs/51479359723) � 2026-12-24T01:10:18.672433+00:00 � artefacto 17724688023
-- Implementaci�n en ese corte � IMPLEMENTADO � vigencia � REVALIDACI�N PENDIENTE
-- SHA observado del coordinador � `8c4c3ef0f56b98d03575b644506885c9c3356fc6`
-- [Fuente nativa](https://github.com/c2melendez/Academia_Play/blob/curriculum/mm110/continuity.json) � Curso unah-mm110 � referencia curricular 11b7182965747948ce0335b314ee07e5aa85d4e9
-- Huella de la entrada local � `7451cb18f8e1ef97bc298edde89c2ac983b927489423974c321b25290ae2a84d`
-- Acci�n del informe � Conservar implementaci�n revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicaci�n
+- [Informe transversal](https://github.com/c2melendez/Academia_Play/actions/runs/51479359723) � 2026-12-24T01:10:18.672433+00:00 � artefacto 17724688023
+- Implementaci�n en ese corte � IMPLEMENTADO � vigencia � REVALIDACI�N PENDIENTE
+- SHA observado del coordinador � `8c4c3ef0f56b98d03575b644506885c9c3356fc6`
+- [Fuente nativa](https://github.com/c2melendez/Academia_Play/blob/curriculum/mm110/continuity.json) � Curso unah-mm110 � referencia curricular 11b7182965747948ce0335b314ee07e5aa85d4e9
+- Huella de la entrada local � `7451cb18f8e1ef97bc298edde89c2ac983b927489423974c321b25290ae2a84d`
+- Acci�n del informe � Conservar implementaci�n revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicaci�n
 
-Lectura documental. Contrastar con la revisi�n actual. No otorga aceptaci�n, PASS ni REUSE. Registrar los hallazgos fuera de este bloque.
+Lectura documental. Contrastar con la revisi�n actual. No otorga aceptaci�n, PASS ni REUSE. Registrar los hallazgos fuera de este bloque.
 <!-- /stem-sync:v1 -->
 
 
@@ -26,13 +26,14 @@ Autoridad: observación técnica únicamente. No concede PASS, REUSE, aceptació
 | `implementation_audit.py` | `sistema-maestro/stem/implementation_audit.py` | `curriculum/mm110` | `d850a509753c7ed06efb95679ed402118b9f2c55` | Auditor transversal: verifica contratos, observaciones nativas, perfiles y celdas STEM. |
 | `mm110_f01_oracle.py` | `sistema-maestro/scripts/mm110_f01_oracle.py` | `curriculum/mm110` | `263fd02535ec42f8ad2054172129cf8c092df630` | Oráculo independiente de equivalencia polinómica exacta sobre Q[x]. |
 | `mm110_f01_oracle_worker.py` | `sistema-maestro/scripts/mm110_f01_oracle_worker.py` | `curriculum/mm110` | `e1e8136d7f32f192bf48f9d8dbbd91fe0ce0d7c5` | Adaptador de subproceso aislado para el oráculo. |
+| `test_mm110_f01_oracle_independent.py` | `sistema-maestro/tests/test_mm110_f01_oracle_independent.py` | `curriculum/mm110` | (nuevo) | Verificación cruzada independiente contra sympy (variantes inéditas y errores del generador). |
 | `mm110_f01_activities.py` | `sistema-maestro/scripts/mm110_f01_activities.py` | `curriculum/mm110` | (ver checkout) | Consumidor del oráculo en actividades F01. |
 | `pilot.py` | `sistema-maestro/stem/pilot.py` | `curriculum/mm110` | `4e285f82273cffe19c3f21be4f247e827503c6ac` | Piloto racional y líneaje. |
 | `arithmetic-pilot.json` | `sistema-maestro/stem/arithmetic-pilot.json` | `curriculum/mm110` | `fcea552a7aee4431261d195bf81a3423fc1bf544` | Fixture congelado del piloto. |
 
 ### Limitaciones conocidas
 
-- El oráculo es su propio referente: no existe una implementación independiente (p. ej. sympy) que contraste sus resultados en el dominio y canal reales. El riesgo de autooráculo persiste.
+- El oráculo sigue siendo su propio referente en el consumidor real, pero ahora existe una verificación cruzada independiente (sympy) en `tests/test_mm110_f01_oracle_independent.py` que contrasta `compare()` contra una referencia independiente en un subconjunto de casos. El riesgo de autooráculo persiste en el consumidor (`mm110_f01_activities`), que sigue usando el mismo oráculo para validar y diagnosticar.
 - Los mutantes probados son los del conjunto de pruebas existente (5 falsas identidades); no cubren todas las salidas erróneas posibles del generador.
 - La variante inédita no se ejercita de forma sistemática fuera de las pruebas unitarias.
 - `implementation_audit.py` verifica blobs y recibos, pero no reconstruye la causalidad de cambios pertinentes/ajenos (limitación H-02 de STEM-01).
@@ -96,22 +97,25 @@ La interoperabilidad técnica se verifica mediante hashes de contratos y depende
 
 ### H-01 · Ausencia de referencia independiente
 
-- **Estado**: `DETECTADA`
+- **Estado**: `DETECTADA` (mitigada parcialmente)
 - **Descripción**: El oráculo `mm110_f01_oracle.py` es el único referente de equivalencia polinómica. No existe una implementación independiente (por ejemplo, basada en sympy o en un parser alternativo) que contraste sus resultados en el dominio y canal reales. El consumidor (`mm110_f01_activities`) utiliza el mismo oráculo para validar la respuesta y para diagnosticar errores, lo que constituye un autooráculo parcial.
+- **Observación 2026-12-29**: se añadió `tests/test_mm110_f01_oracle_independent.py` que contrasta `compare()` contra sympy en 16 casos curados + 40 variantes generadas + errores del generador. Resultado: 3 passed, 54 subtests passed. Concordancia 15/16 en casos curados (la única diferencia es sintáctica: `x^(2)` rechazado por el oráculo, aceptado por sympy). Las variantes generadas y los errores coinciden. Esto mitiga H-01 en un subconjunto, pero no cierra el autooráculo porque la referencia sigue siendo externa al consumidor real.
 - **Impacto**: Un defecto sistemático del oráculo podría pasar desapercibido. El diagnóstico de mutantes depende del mismo motor.
 - **Corrección recomendada**: Introducir una verificación cruzada con una referencia independiente en al menos un subconjunto de casos, o documentar el límite explícitamente.
 
 ### H-02 · Cobertura de mutantes incompleta
 
-- **Estado**: `DETECTADA`
+- **Estado**: `DETECTADA` (parcialmente mitigada)
 - **Descripción**: Las pruebas existentes (`test_mm110_f01_oracle.py`) cubren 5 falsas identidades y 11 identidades exactas. Las salidas erróneas del generador (expresiones mal formadas, denominadores cero, exponentes no enteros) se rechazan, pero no se prueba exhaustivamente que todo error plausible del generador se detecte.
+- **Observación 2026-12-29**: `test_mm110_f01_oracle_independent.py` añade 4 mutantes adicionales y 40 casos generados con mutación de coeficiente constante. Todos rechazados correctamente por el oráculo y por sympy. La cobertura sigue siendo finita; no se prueba exhaustividad.
 - **Impacto**: Un generador que produzca una expresión inválida podría no ser detectado si el caso no está en el conjunto de pruebas.
 - **Corrección recomendada**: Ampliar la suite con casos generados (variantes inéditas) y verificar que el oráculo los rechaza o acepta correctamente.
 
 ### H-03 · Variante inédita no ejercitada sistemáticamente
 
-- **Estado**: `DETECTADA`
+- **Estado**: `DETECTADA` (parcialmente mitigada)
 - **Descripción**: No se ejercita de forma sistemática una variante inédita (expresión no presente en las pruebas actuales) para confirmar que el oráculo la evalúa correctamente en el canal real (entrada de texto del estudiante).
+- **Observación 2026-12-29**: el test independiente genera 40 variantes inéditas (polinomios aleatorios grado 0-4, coeficientes -6..6) y las contrasta con sympy. Todas coinciden. Esto cubre un subconjunto; no acredita robustez ante todo espacio de entrada.
 - **Impacto**: La robustez del oráculo ante entradas no vistas no está acreditada.
 - **Corrección recomendada**: Añadir pruebas de propiedad o mutación que generen variantes inéditas y verifiquen la salida.
 
