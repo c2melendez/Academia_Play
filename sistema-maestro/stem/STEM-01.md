@@ -641,3 +641,48 @@ Estado: `PARCIAL`. Sin PASS, REUSE, aceptación curricular ni publicación.
 La proyección automática del HTML `qa/stem/Auditoria-STEM-UNI-ADM-SCI.html` queda pendiente: el artefacto coordinador no proporciona la identidad de la fila UNI requerida por §11.3. Se conserva el snapshot anterior y el recibo E1 enlazado; no se altera manualmente el bloque generado ni se publica una matriz engañosa. `stem-audit.yml` es un workflow de auditoría de solo lectura; no se encontró un workflow GitHub de sincronización. La documentación de sincronización describe un escritor externo mediante GitHub connector; no se creó otro escritor.
 
 **Próxima acción:** corregir el productor de la matriz y el guard del proyector; ejecutar pruebas positivas/negativas; después actualizar la proyección HTML y comprobar que la ficha, el recibo y el consolidado coinciden. Mantener `RECONCILE_REQUIRED`, sin PASS/REUSE/dispatch, sin aceptación curricular y sin publicación.
+
+
+## 18. Corte de continuidad y reanudación de implementación · 29 dic 2026 16:24Z
+
+**Alcance exclusivo:** STEM-01 del consumidor UNI. Observación técnica y registro de continuidad; no concede PASS, REUSE, aceptación curricular/docente, cierre de producto ni publicación.
+
+### 18.1. Identidad y evidencia exacta
+
+- Coordinador: `Academia_Play/main@0a59a638a50631a415265058f08322ac875afac1`.
+- Consumidor: `Academia_Play/curriculum/mm110@9c65c9d4c548fc2c5b063321b9ab586eb29e7e9d` (merge commit de PR #382, que actualizó el registro del corte anterior).
+- Contrato QA del consumidor: run [52559782620](https://github.com/c2melendez/Academia_Play/actions/runs/52559782620), job `162623642186`, SUCCESS; artifact `mm110-contract-receipt` 18162687004, digest `sha256:600361fb3da981db246fc8f177f6f667d149cb31f952666d6a87d4efb8eda0b3`.
+- Browser QA: run [52559782679](https://github.com/c2melendez/Academia_Play/actions/runs/52559782679), job `162623643551`, SUCCESS; artifact `mm110-browser-receipt` 18163026588, digest `sha256:36886ffb0a292f45e02309168d5c2ffa41122a4ceeaba81fd92f06d8914c7048`.
+- PostgreSQL QA: run [52559782551](https://github.com/c2melendez/Academia_Play/actions/runs/52559782551), SUCCESS. No implica aceptación ni despliegue.
+- El push del corte produjo el artifact `stem-uni-receipts` 18162786724, digest `sha256:07b600fd5a28122d41293f2c3847ed5b4a9e6c5fd35066e6de64b479750af9ba`. El lector consumió el pin anterior `fdc7677b` y devolvió `OBSERVED` para ese checkout; **no** consumió todavía E1 del checkout `9c65c9d4`. Esta rama candidata avanza `repo_head_sha` y `qa_ci_verified_sha` al checkout exacto `9c65c9d4`; el siguiente push de integración debe volver a ejecutar el lector y verificar el recibo E1 correspondiente.
+- Artifact local `stem-implementation-audit` 18162481360, digest `sha256:5f1dccca568ca69182937453898dfc12af52e4e5bc98ed8451f9dc67eeb38965`: la revisión local informa `INTEROPERABILITY_VERIFIED` y una clausura declarada de ocho nodos sin faltantes ni blobs discrepantes. Es evidencia del auditor local en este checkout, no aceptación curricular.
+
+### 18.2. SAC, continuidad y límites
+
+- `stem-branch-observation` del artifact 18162786724: `RECONCILE_REQUIRED`; 124 commits de main ausentes en curriculum y 1.261 commits curriculares por delante. El checkpoint curricular anterior `fdc7677b` es histórico frente al HEAD `9c65c9d4`.
+- Selección UNI: `MEASURE_AND_CONTINUE`; `pace_decision=MEASURE`; `sac=[]`; `dispatch_authorized=false`. No hay acción SAC pendiente autenticada ni se inventa una intervención de productividad. Continúa el trabajo técnico independiente.
+- `continuity.json` de esta rama conserva el historial y fija `repo_head_sha=9c65c9d4`, `qa_ci_verified_sha=9c65c9d4`; el próximo push debe consumir el pin mediante `uni_receipts.py`.
+- No se localizó un índice STEM independiente en el árbol. La matriz técnica vive en `implementation_audit.py`; no se crea un índice paralelo. El maestro canónico §11.3 declara cinco consumidores UN/AP/AA/SL/SP y 75 celdas (40+35).
+
+### 18.3. Hallazgos estables que siguen abiertos
+
+| ID | Estado de causa | Observación de este corte | Próxima acción |
+|---|---|---|---|
+| H-14-UNI-BOUNDARY | `DETECTADA` | El coordinador main conserva baseline local `c273e860`, mientras el auditor del consumidor es blob `3d27abd`. El artifact coordinador run 52398595690/artifact 18156969371 detectó `CHANGED_UNREVIEWED`, impacto UNKNOWN y frontera incompleta. | Revisar el diff, las pruebas y el rol del auditor local; actualizar el baseline solo tras revisión independiente y prueba positiva/negativa. |
+| H-15-UNI-MATRIX-IDENTITY | `DETECTADA` | El maestro §11.3 define UN como consumidor `curriculum/mm110`; la matriz coordinadora usa AP/main como fila de producto y omite la identidad UNI del denominador de cinco consumidores. La cifra 75 no demuestra atribución correcta. | Recuperar PR #352, escritor existente de selector/matriz, y aislar una corrección mínima: UN desde `heads.UNI`; AP/main queda como coordinador fuera de las 75 celdas. |
+| H-16-UNI-PLANNER-711 | `ABIERTA` | No se localizó fuente canónica ni versión de planificador UNI 7.11. `pace.py` blob `b1f1ab0c` es diagnóstico/SAC STEM-08; no se rebautiza como 7.11. | Buscar por índice, workflows e historia; no crear un planificador paralelo ni transferir el 7.11 específico de otra línea. |
+| H-17-UNI-PR-ROLE-COLLISION | `DETECTADA` | PR #23 sigue draft y representa una divergencia curricular grande; la misma ruta de auditoría tiene responsabilidades distintas en main y curriculum. | Mantener draft; integración archivo por archivo, sin merge masivo ni sobrescritura del coordinador. |
+
+### 18.4. Estado de implementación, vigencia y aceptación
+
+- **Implementación observada:** precedencia y compatibilidad de los contratos/perfiles UNI se reconocen; el consumidor conserva su auditor local y lector E1. La frontera del auditor coordinador, la identidad de matriz y el planner siguen sin resolver.
+- **Vigencia:** CI contractual y browser SUCCESS para `9c65c9d4`, pero el lector nativo todavía observó el pin anterior `fdc7677b`; revalidación E1 exacta pendiente del siguiente push.
+- **Aceptación:** no adjudicada. No PASS, REUSE, cierre curricular/docente, ni publicación.
+
+### 18.5. Próxima acción elegible
+
+1. Integrar este refresco de continuidad sin tocar el PR #23 en bloque y recuperar el recibo E1 de `9c65c9d4` en el siguiente push.
+2. Revalidar H-14 mediante revisión del diff del auditor local `3d27abd` y su suite, preservando la separación coordinador/consumidor.
+3. Recuperar PR #352 como escritor existente para corregir H-15 dentro del alcance STEM-01, sin introducir adjudicaciones de los otros mecanismos.
+4. Investigar la fuente canónica de 7.11; mientras tanto, mantener la limitación explícita.
+5. La proyección al consolidado `desafio-gramatical` permanece pendiente: esta directriz autoriza escritura únicamente en Academia_Play y deja los demás proyectos en solo lectura.
