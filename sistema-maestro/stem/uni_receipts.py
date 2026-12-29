@@ -82,7 +82,8 @@ def observe(sha, contracts, browser, get=get_json, fetch=get_bytes):
         provenance[suite] = meta
     result = project(manifest, receipts, sha)
     raw_maps=[r.get("dependency_fingerprints") for r in receipts]
-    raw_map=raw_maps[0] if len(raw_maps)==2 and isinstance(raw_maps[0],dict) and raw_maps[0]==raw_maps[1] else None
+    raw_schema=all(r.get("schema_version")=="mm110-suite-receipt/v2" for r in receipts)
+    raw_map=raw_maps[0] if raw_schema and len(raw_maps)==2 and isinstance(raw_maps[0],dict) and raw_maps[0]==raw_maps[1] else None
     if raw_map is not None:
         need(raw_map.get("schema")=="stem-05-dependency-fingerprint/v1"
              and raw_map.get("head",{}).get("checkout_sha")==sha
