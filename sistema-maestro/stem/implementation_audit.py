@@ -1084,20 +1084,21 @@ def apply_uni_stem07_closure(cell,tree):
     return review
 
 
-# Technical STEM-09..15 review of the exact native UNI contract execution
-# produced by CI run 50108340114 (head 337bac441f4efa8b87916af66344af718772386f),
-# attempt 1, job 154498272445, artifact 17143991709
-# (sha256:b9d0562f7cb6412c03b4382b8521f717ff6f43cd98f1502db437becb1e75784f).
-# The receipt records 1297/1297 OK contract observations and grants no PASS.
+# Technical STEM-09..15 extended review of the exact native UNI
+# contract execution produced by CI run 52440603430 (head
+# 25d4c62994bfbd3ef3e7df78003204f012d23a19), attempt 1, job 162222432186,
+# artifact 18111516803
+# (sha256:1dbec25f0dd45a6de4bc7094b4a0f599b94ba60390c4164777473c9f2152f9d3).
+# The receipt records 1329/1329 OK contract observations and grants no PASS.
 UNI_EXTENDED_MODULE_TESTS={"STEM-09":12,"STEM-10":16,"STEM-11":9,"STEM-12":13,
                           "STEM-13":16,"STEM-14":16,"STEM-15":47}
 UNI_EXTENDED_REVIEW={
-    "checkout":"337bac441f4efa8b87916af66344af718772386f",
+    "checkout":"25d4c62994bfbd3ef3e7df78003204f012d23a19",
     "provenance":{
-        "contracts":{"run_id":50108340114,"attempt":1,"job_id":154498272445,
-                     "artifact_id":17143991709,
-                     "digest":"sha256:b9d0562f7cb6412c03b4382b8521f717ff6f43cd98f1502db437becb1e75784f",
-                     "tests_run":1297},
+        "contracts":{"run_id":52440603430,"attempt":1,"job_id":162222432186,
+                     "artifact_id":18111516803,
+                     "digest":"sha256:1dbec25f0dd45a6de4bc7094b4a0f599b94ba60390c4164777473c9f2152f9d3",
+                     "tests_run":1329},
     },
     "cells":{
         "STEM-09":{"scope":"UNI_RECIBO_EQUIVALENTE_CONSUMO_UNICO_Y_CONTEXTO","module_tests":12,"blobs":{
@@ -1145,7 +1146,7 @@ def reviewed_uni_extended_closure(index,trees):
           "publication_authorized":False,"closure_authorized":False}
     try:
         need(9<=index<=15 and bool(spec),"unreviewed extended mechanism")
-        need(UNI_EXTENDED_REVIEW.get("checkout")=="337bac441f4efa8b87916af66344af718772386f",
+        need(UNI_EXTENDED_REVIEW.get("checkout")=="25d4c62994bfbd3ef3e7df78003204f012d23a19",
              "reviewed checkout changed")
         tree=trees.get("UNI",{}) if isinstance(trees,dict) else None
         need(isinstance(tree,dict),"missing UNI tree")
@@ -1153,11 +1154,11 @@ def reviewed_uni_extended_closure(index,trees):
         need(all(tree.get(path)==blob for path,blob in blobs.items()),
              "reviewed mechanism or consumer blobs changed")
         receipt=UNI_EXTENDED_REVIEW["provenance"]["contracts"]
-        need(receipt.get("run_id")==50108340114 and receipt.get("attempt")==1
-             and receipt.get("job_id")==154498272445
-             and receipt.get("artifact_id")==17143991709
-             and receipt.get("digest")=="sha256:b9d0562f7cb6412c03b4382b8521f717ff6f43cd98f1502db437becb1e75784f"
-             and receipt.get("tests_run")==1297
+        need(receipt.get("run_id")==52440603430 and receipt.get("attempt")==1
+             and receipt.get("job_id")==162222432186
+             and receipt.get("artifact_id")==18111516803
+             and receipt.get("digest")=="sha256:1dbec25f0dd45a6de4bc7094b4a0f599b94ba60390c4164777473c9f2152f9d3"
+             and receipt.get("tests_run")==1329
              and spec.get("module_tests")==UNI_EXTENDED_MODULE_TESTS.get(key),
              "reviewed receipt provenance changed")
         return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
