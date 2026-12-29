@@ -719,6 +719,11 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
     activities=indexed(manifest["activities"],"activity_id")
     routes=indexed(manifest["routes"],"route_id")
     oracles=indexed(manifest["oracles"],"oracle_id")
+    lab_families=indexed(lab.get("families",[]),"objective_id")
+    probe_groups=indexed(probes.get("groups",[]),"objective")
+    support_targets=indexed(support.get("targets",[]),"design_objective")
+    guide_groups=indexed(guides.get("groups",[]),"objective")
+    scope_families=indexed(scope.get("families",[]),"objective_id")
     shared_paths=[*(ROOT/"schemas").glob("*.json")]
     for rel in (
         "scripts/mm110_closure_inventory.py","scripts/mm110_acceptance_receipts.py",
@@ -762,6 +767,11 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
         route=routes[row["route_id"]]
         oracle=oracles[row["oracle_id"]]
         diagnostic_oracle=oracles.get(row["diagnostic_oracle_id"],{})
+        lab_family=lab_families.get(oid,{})
+        probe_group=probe_groups.get(oid,{})
+        support_target=support_targets.get(oid,{})
+        guide_group=guide_groups.get(oid,{})
+        scope_family=scope_families.get(oid,{})
         component_ids=[c["component_id"] for c in (row.get("diagnostic_components") or [])]
         fixture_ids=list(oracle.get("fixture_ids",[]))
         scenario_ids=list(row["scenario_ids"])
@@ -817,7 +827,8 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
             "acceptance_test_ids":list(module.get("acceptance_test_ids") or []),
             "objective_contract":obj,"module_contract":module,
             "trace_contract":tr,"activity_contract":activity,"route_contract":route,
-            "lab_contract":lab,
+            "lab_family":lab_family,"probe_group":probe_group,
+            "support_target":support_target,"guide_group":guide_group,"scope_family":scope_family,
             "activity_id":tr["activity_id"],"activity_variants":(activity.get("variants") or []),
             "route_id":row["route_id"],"route_path":row["route_path"],
             "oracle_id":row["oracle_id"],"oracle_contract":oracle,
