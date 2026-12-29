@@ -4,7 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
-from mm110_closure_inventory import closure_inventory,inputs,project_depth_receipts,DEPTH_BROWSER_SPECS,review_packet,review_inputs
+from mm110_closure_inventory import (closure_inventory,inputs,project_depth_receipts,DEPTH_BROWSER_SPECS,review_packet,review_inputs,native_active_review_packet,compare_dependency_fingerprints)
 
 class ClosureInventoryTests(unittest.TestCase):
     def test_current_closure_inventory(self):
@@ -476,3 +476,58 @@ class ClosureInventoryTests(unittest.TestCase):
             p=deepcopy(packet);mutate(p)
             with self.assertRaises(ValueError):run(p=p)
         print("MM110_P182_EVIDENCE_REVIEW 67 human review queues; exact receipt join; partial evidence stays open; no gate promotion",flush=True)
+
+
+class DependencyFingerprintTests(unittest.TestCase):
+    def test_current_packet_has_67_unique_families_and_separate_pins(self):
+        packet=native_active_review_packet()
+        deps=packet["dependency_fingerprints"]
+        self.assertEqual("stem-05-dependency-fingerprint/v1",deps["schema"])
+        self.assertEqual(67,len(deps["families"]))
+        self.assertEqual(67,len({f["objective_id"] for f in deps["families"]}))
+        self.assertEqual(packet["checkout"],deps["head"]["checkout_sha"])
+        self.assertRegex(deps["baseline"]["last_verified_checkpoint_sha"],r"^[0-9a-f]{40}$")
+        self.assertRegex(deps["candidate"]["checkout_sha"],r"^[0-9a-f]{40}$")
+        self.assertRegex(deps["shared_fingerprint_sha256"],r"^[0-9a-f]{64}$")
+        self.assertTrue(all(re.fullmatch(r"[0-9a-f]{64}",f["fingerprint_sha256"])
+                            for f in deps["families"]))
+        self.assertIsInstance(deps["graph_complete"],bool)
+        self.assertIn("missing",deps["families"][0])
+        print("STEM05_DEPENDENCY_PACKET "+json.dumps({
+            "graph_complete":deps["graph_complete"],
+            "complete_families":sum(f["complete"] for f in deps["families"]),
+            "missing_shared":deps["shared_missing"]},ensure_ascii=False),flush=True)
+
+    def test_material_change_invalidates_only_family_and_transitive_dependents(self):
+        baseline={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
+                  "families":[
+                    {"objective_id":"F01","family":"A","fingerprint_sha256":"a"*64,"prerequisite_ids":[]},
+                    {"objective_id":"F02","family":"B","fingerprint_sha256":"b"*64,"prerequisite_ids":["F01"]},
+                    {"objective_id":"F03","family":"C","fingerprint_sha256":"c"*64,"prerequisite_ids":[]}]}
+        candidate=deepcopy(baseline)
+        candidate["families"][0]["fingerprint_sha256"]="d"*64
+        result=compare_dependency_fingerprints(baseline,candidate)
+        by_id={x["objective_id"]:x["impact"] for x in result["family_impacts"]}
+        self.assertTrue(result["complete"])
+        self.assertEqual({"F01":"INVALIDATED","F02":"INVALIDATED","F03":"UNCHANGED"},by_id)
+
+    def test_unrelated_material_change_preserves_independent_family(self):
+        baseline={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
+                  "families":[
+                    {"objective_id":"F01","family":"A","fingerprint_sha256":"a"*64,"prerequisite_ids":[]},
+                    {"objective_id":"F02","family":"B","fingerprint_sha256":"b"*64,"prerequisite_ids":["F01"]},
+                    {"objective_id":"F03","family":"C","fingerprint_sha256":"c"*64,"prerequisite_ids":[]}]}
+        candidate=deepcopy(baseline)
+        candidate["families"][2]["fingerprint_sha256"]="e"*64
+        result=compare_dependency_fingerprints(baseline,candidate)
+        by_id={x["objective_id"]:x["impact"] for x in result["family_impacts"]}
+        self.assertEqual({"F01":"UNCHANGED","F02":"UNCHANGED","F03":"INVALIDATED"},by_id)
+
+    def test_incomplete_graph_fails_closed_for_selective_reuse(self):
+        baseline={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":False,"families":[]}
+        candidate={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,"families":[]}
+        result=compare_dependency_fingerprints(baseline,candidate)
+        self.assertFalse(result["complete"])
+        self.assertEqual("UNKNOWN",result["status"])
+        self.assertEqual([],result["family_impacts"])
+
