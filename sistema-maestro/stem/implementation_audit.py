@@ -1200,7 +1200,7 @@ UNI_BASE_REVIEW={
             "sistema-maestro/stem/policy_sentinel.py":"831ecc00f35cdf21025447b6f462cc3c7e7397f2",
             "sistema-maestro/tests/test_stem_policy_sentinel.py":"bc80e729f01378c5190fc9a14d3a45a0fd8fc6ab",
             "sistema-maestro/CONSTITUCION.md":"5f5f6352b97dc269071190424a623dcb92c7342c",
-            "sistema-maestro/RUNBOOK.md":"026fd8b16bc70dcc54f1f751dd965583a84a1cc7",
+            "sistema-maestro/RUNBOOK.md":"3d4bfc2d6949b8414c3efd7f54835f9c7892dcd0",
             "sistema-maestro/GATES.md":"f246e41afddc9461d0887150cdb4db2a74262519"}},
         "STEM-02":{"scope":"UNI_ORACULO_INDEPENDIENTE_FIJO_POSITIVO_NEGATIVO","module_tests":40,"blobs":{
             "sistema-maestro/scripts/mm110_f01_oracle.py":"263fd02535ec42f8ad2054172129cf8c092df630",
