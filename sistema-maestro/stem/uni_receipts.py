@@ -8,7 +8,7 @@ from urllib.parse import urlencode
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from mm110_acceptance_receipts import project, project_lab, SHA
-from mm110_closure_inventory import DEPTH_NAMES, project_depth_receipts
+from mm110_closure_inventory import DEPTH_NAMES, project_depth_receipts, compare_dependency_fingerprints
 from branch_continuity import read_pinned_json
 from adm_evidence import get_json, get_bytes, read_archive, need
 
@@ -81,6 +81,15 @@ def observe(sha, contracts, browser, get=get_json, fetch=get_bytes):
         receipts.append(receipt)
         provenance[suite] = meta
     result = project(manifest, receipts, sha)
+    raw_maps=[r.get("dependency_fingerprints") for r in receipts]
+    raw_map=raw_maps[0] if len(raw_maps)==2 and isinstance(raw_maps[0],dict) and raw_maps[0]==raw_maps[1] else None
+    if raw_map is not None:
+        need(raw_map.get("schema")=="stem-05-dependency-fingerprint/v1"
+             and raw_map.get("head",{}).get("checkout_sha")==sha
+             and raw_map.get("candidate",{}).get("checkout_sha")==sha,
+             "raw dependency fingerprint checkout mismatch")
+    result["raw_dependency_fingerprints"]=raw_map
+    result["raw_receipt_schema"]="mm110-suite-receipt/v2" if raw_map is not None else "mm110-suite-receipt/v1"
     lab, lab_blob = read_pinned_json(lambda path: get(REPO,path),sha,LAB)
     result["lab"] = project_lab(lab,receipts,sha)
     result["lab"]["inventory_blob"] = lab_blob
@@ -134,12 +143,43 @@ def select_push_runs(sha,get=get_json):
     need(len(set(ids.values()))==len(SPECS),"duplicate run identity")
     return ids
 
+def compose_dependency_comparison(baseline_result,candidate_result,baseline_sha,head_sha):
+    baseline_map=baseline_result.get("raw_dependency_fingerprints")
+    candidate_map=candidate_result.get("raw_dependency_fingerprints")
+    comparison=compare_dependency_fingerprints(baseline_map,candidate_map)
+    families=candidate_map.get("families",[]) if isinstance(candidate_map,dict) else []
+    complete=comparison.get("complete") is True and len(families)==67
+    return {"schema":"stem-05-dependency-fingerprint/v1","graph_complete":complete,
+            "baseline":{"last_verified_checkpoint_sha":baseline_sha,"checkout_sha":baseline_sha,
+                        "raw_schema":baseline_result.get("raw_receipt_schema")},
+            "head":{"checkout_sha":head_sha,"raw_schema":candidate_result.get("raw_receipt_schema")},
+            "candidate":{"checkout_sha":head_sha},
+            "families":families,"comparison":comparison}
+
+
 def observe_checkpoint(checkpoint,get=get_json,fetch=get_bytes):
-    sha=checkpoint_sha(checkpoint)
-    runs=select_push_runs(sha,get)
-    result=observe(sha,runs["contracts"],runs["browser"],get,fetch)
+    baseline_sha=checkpoint_sha(checkpoint)
+    head_sha=checkpoint.get("repo_head_sha") or baseline_sha
+    need(isinstance(head_sha,str) and SHA.fullmatch(head_sha),"invalid current UNI HEAD")
+    baseline_runs=select_push_runs(baseline_sha,get)
+    baseline_result=observe(baseline_sha,baseline_runs["contracts"],baseline_runs["browser"],get,fetch)
+    if head_sha==baseline_sha:
+        candidate_result=baseline_result
+    else:
+        head_runs=select_push_runs(head_sha,get)
+        candidate_result=observe(head_sha,head_runs["contracts"],head_runs["browser"],get,fetch)
+    dependency=compose_dependency_comparison(baseline_result,candidate_result,baseline_sha,head_sha)
+    result=dict(candidate_result)
+    result["schema_version"]="stem-uni-receipts/v2" if dependency["graph_complete"] else "stem-uni-receipts/v1"
+    result["dependency_fingerprints"]=dependency
+    result["raw_receipt_schemas"]={"baseline":baseline_result.get("raw_receipt_schema"),
+                                   "head":candidate_result.get("raw_receipt_schema")}
+    result["baseline_provenance"]=baseline_result.get("provenance")
+    result.pop("raw_dependency_fingerprints",None)
+    result.pop("raw_receipt_schema",None)
     result["selection"]="PINNED_PRIOR_VERIFIED_CHECKPOINT"
     result["status"]="OBSERVED"
+    result["authority"]="DIAGNOSTIC_ONLY_NO_PASS"
     return result
 
 def main():
