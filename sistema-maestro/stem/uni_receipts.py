@@ -146,7 +146,12 @@ def select_push_runs(sha,get=get_json):
 def compose_dependency_comparison(baseline_result,candidate_result,baseline_sha,head_sha):
     baseline_map=baseline_result.get("raw_dependency_fingerprints")
     candidate_map=candidate_result.get("raw_dependency_fingerprints")
-    comparison=compare_dependency_fingerprints(baseline_map,candidate_map)
+    candidate_pin=(candidate_map.get("baseline") or {}).get("last_verified_checkpoint_sha") if isinstance(candidate_map,dict) else None
+    if candidate_pin!=baseline_sha:
+        comparison={"complete":False,"status":"UNKNOWN","family_impacts":[],
+                    "reason":"candidate dependency map is bound to a different baseline pin"}
+    else:
+        comparison=compare_dependency_fingerprints(baseline_map,candidate_map)
     families=candidate_map.get("families",[]) if isinstance(candidate_map,dict) else []
     complete=comparison.get("complete") is True and len(families)==67
     return {"schema":"stem-05-dependency-fingerprint/v1","graph_complete":complete,
