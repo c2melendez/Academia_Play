@@ -56,6 +56,51 @@ class ImplementationAuditTests(unittest.TestCase):
         self.assertEqual(cell["state"],"PARCIAL")
         self.assertFalse(cell["closure_authorized"])
 
+    def test_uni_matrix_row_uses_curriculum_head_not_coordinator_main(self):
+        from implementation_audit import matrix_cell_head, summarize_matrix
+        heads={"AP":A,"UNI":B,"PLAY":A,"SIM":A,"LITE":A,"PLUS":A}
+        branches={"AP":"main","UNI":"curriculum/mm110","PLAY":"main","SIM":"main",
+                  "LITE":"qa/syntax-audit-in625-a1","PLUS":"qa/syntax-audit-in625-a1"}
+        rows=[]
+        for member in REPOS:
+            for number in range(1,16):
+                cell_head=matrix_cell_head(member,heads,branches)
+                cell=derive_cell(member,number,(),{member:{}},None,None,{},cell_head)
+                cell["branch"]="curriculum/mm110" if member=="AP" else branches[member]
+                rows.append(cell)
+        matrix=summarize_matrix(rows,heads,branches)
+        self.assertEqual(matrix["uni_consumer"],
+                         {"repository":REPOS["AP"],"branch":"curriculum/mm110",
+                          "expected_branch":"curriculum/mm110","coordinator_branch":"main",
+                          "identity":"MATCHED","head":B,"cells":15})
+        self.assertTrue(all(x["head"]==B and x["branch"]=="curriculum/mm110"
+                            for x in rows if x["repository"]==REPOS["AP"]))
+
+    def test_uni_matrix_rejects_coordinator_head_or_wrong_consumer_branch(self):
+        from implementation_audit import matrix_cell_head, summarize_matrix
+        heads={"AP":A,"UNI":B,"PLAY":A,"SIM":A,"LITE":A,"PLUS":A}
+        branches={"AP":"main","UNI":"curriculum/mm110","PLAY":"main","SIM":"main",
+                  "LITE":"qa/syntax-audit-in625-a1","PLUS":"qa/syntax-audit-in625-a1"}
+        rows=[]
+        for member in REPOS:
+            for number in range(1,16):
+                cell_head=A if member=="AP" else heads[member]
+                cell=derive_cell(member,number,(),{member:{}},None,None,{},cell_head)
+                cell["branch"]="curriculum/mm110" if member=="AP" else branches[member]
+                rows.append(cell)
+        with self.assertRaises(ValueError):
+            summarize_matrix(rows,heads,branches)
+        self.assertEqual(matrix_cell_head("AP",heads,{**branches,"UNI":"main"}),B)
+        wrong_branch_rows=[]
+        for member in REPOS:
+            for number in range(1,16):
+                cell=derive_cell(member,number,(),{member:{}},None,None,{},matrix_cell_head(member,heads,branches))
+                cell["branch"]="main" if member=="AP" else branches[member]
+                wrong_branch_rows.append(cell)
+        self.assertEqual(summarize_matrix(wrong_branch_rows,heads,{**branches,"UNI":"main"})["uni_consumer"]["identity"],
+                         "REVIEW_REQUIRED")
+        self.assertIsNone(matrix_cell_head("AP",{"AP":A},branches))
+
     def test_uni_sac_drives_advisory_work_only_for_the_observed_head(self):
         from implementation_audit import observation
 
@@ -143,10 +188,13 @@ class ImplementationAuditTests(unittest.TestCase):
             },
             "UNI": {PROMPT: m.UNI_V6_ENTRY},
         }
-        cells = [
-            m.derive_cell(repo, i, (), {repo: {}}, None, None, {}, A)
-            for repo in m.REPOS for i in range(1, 16)
-        ]
+        cells = []
+        for repo in m.REPOS:
+            for i in range(1, 16):
+                cell_head=m.matrix_cell_head(repo,heads,branches)
+                cell=m.derive_cell(repo,i,(),{repo:{}},None,None,{},cell_head)
+                cell["branch"]="curriculum/mm110" if repo=="AP" else branches.get(repo)
+                cells.append(cell)
         self.assertEqual(len(cells), 75)
         result = m.reconcile_profiles(lambda *args: {}, heads, branches, trees, cells)
         uni = result["members"]["UNI"]
@@ -1058,8 +1106,18 @@ class ReviewedUniReceiptClosureTests(unittest.TestCase):
         return deepcopy({
             "checkout":UNI_RECEIPT_REVIEW["checkout"],
             "authority":"DIAGNOSTIC_ONLY_NO_PASS",
+            "schema_version":"stem-uni-receipts/v2",
             "status":"OBSERVED",
             "selection":"PINNED_PRIOR_VERIFIED_CHECKPOINT",
+            "dependency_fingerprints":{
+                "schema":"stem-05-dependency-fingerprint/v1",
+                "graph_complete":True,
+                "baseline":{"last_verified_checkpoint_sha":UNI_RECEIPT_REVIEW["checkout"]},
+                "head":{"checkout_sha":UNI_RECEIPT_REVIEW["checkout"]},
+                "candidate":{"checkout_sha":UNI_RECEIPT_REVIEW["checkout"]},
+                "families":[{"family":f"F{i:02d}","complete":True,
+                             "fingerprint_sha256":"a"*64} for i in range(1,68)],
+            },
             "manifest_blob":UNI_RECEIPT_REVIEW["manifest_blob"],
             "suite_observations":{"contracts":"COMPLETE","browser":"COMPLETE"},
             "registered_modules_observed":10,"registered_modules_total":10,
@@ -1069,6 +1127,26 @@ class ReviewedUniReceiptClosureTests(unittest.TestCase):
                    "families_total":67,"families_all_scenarios_observed_ok":67,
                    "scenarios_total":162,"scenarios_observed_ok":162,"browser_receipt_complete":True},
         })
+
+    def test_v1_receipt_without_dependency_fingerprints_never_closes_stem05(self):
+        from copy import deepcopy
+        from implementation_audit import reviewed_uni_receipt_closure
+        receipt=deepcopy(self.receipt())
+        receipt.pop("schema_version",None)
+        receipt.pop("dependency_fingerprints",None)
+        result=reviewed_uni_receipt_closure(receipt)
+        self.assertFalse(result["closure_authorized"])
+        self.assertEqual(result["status"],"REVIEW_REQUIRED")
+        self.assertIn("criterion-level dependency fingerprints",result["reason"])
+
+    def test_incomplete_dependency_graph_never_closes_stem05(self):
+        from copy import deepcopy
+        from implementation_audit import reviewed_uni_receipt_closure
+        receipt=deepcopy(self.receipt())
+        receipt["dependency_fingerprints"]["graph_complete"]=False
+        result=reviewed_uni_receipt_closure(receipt)
+        self.assertFalse(result["closure_authorized"])
+        self.assertEqual(result["status"],"REVIEW_REQUIRED")
 
     def test_exact_receipt_closes_uni_stem05_scope_only(self):
         from implementation_audit import reviewed_uni_receipt_closure,apply_uni_receipt_closure
@@ -1335,16 +1413,25 @@ class ReconciliationTests(unittest.TestCase):
     def test_identity_is_scoped_and_does_not_promote(self):
         import implementation_audit as audit
         import json
-        rows = [derive_cell(m, n, (), {}, None, None, {}, A)
-                for m in REPOS for n in range(1, 16)]
         trees = {"AP": {audit.ROOT+"v2.2/PROMPT_"+k+".md": v
                         for k, v in audit.PROFILE_BLOBS.items()}}
         for m, entry in audit.PROFILE_ENTRIES.items():
             trees[m] = {SCI_PROMPT if m in ("LITE", "PLUS") else PROMPT: entry}
         heads = dict.fromkeys(trees, A)
+        heads["UNI"] = B
         branches = dict.fromkeys(trees, "main")
         branches["UNI"] = "curriculum/mm110"
         branches["LITE"] = branches["PLUS"] = "qa/syntax-audit-in625-a1"
+        def build_rows():
+            result=[]
+            for member in REPOS:
+                for number in range(1,16):
+                    cell_head=audit.matrix_cell_head(member,heads,branches)
+                    cell=derive_cell(member,number,(),{},None,None,{},cell_head)
+                    cell["branch"]=branches.get("UNI") if member=="AP" else branches.get(member)
+                    result.append(cell)
+            return result
+        rows=build_rows()
         native = {"repository": REPOS["PLAY"], "schema": 1,
                   "authority": "STEM_V22_COORDINATION_OBSERVATION_ONLY_NO_PASS",
                   "cells": [{"mechanism": f"STEM-{i:02d}", "estado_legacy": "IMPLEMENTADO",
@@ -1356,6 +1443,7 @@ class ReconciliationTests(unittest.TestCase):
             reads.append((repo, path))
             return source
         def check():
+            rows[:] = build_rows()
             return audit.reconcile_profiles(get, heads, branches, trees, rows)["members"]
         result = check()
         self.assertEqual(reads, [(REPOS["PLAY"], "contents/"+audit.NATIVE_ADM+"?ref="+A)])
