@@ -243,6 +243,7 @@
     "2026-12-29T19:20:50Z | Coordinator PR #384 head 13ec9ca92a67804ea76966be5ac0c84f73ce365a: contract QA run 52594726953/job 162745015600 SUCCESS; artifact 18175664055 sha256:df3e88cf0f0412411f8cae4bb39f5735342f9b788db57dfff8685ed8773c4f78. Audit output errors=[]; matrix_75=75 with UNI row 15 cells bound to curriculum/mm110 HEAD 4c3a471c. STEM-05 remains PARCIAL, closure_authorized=false, reason receipt schema v1/unknown. H-19 NameError path is now fail-closed in candidate, not integrated."
   ],
   "last_verified_commands": [
+    "STEM-01 UNI 2026-12-29T19:50:18Z: PR 384 13ec9ca9 y PR 385 e87a357d, pruebas locales de matriz 31 y 7 passed respectivamente; main 0a59a638, curriculum/mm110 4c3a471c. H-14/H-15 candidatos, integraci\u00f3n y E1 exacta pendientes. H-16/H-17 abiertos. V\u00e9ase STEM-01.md \u00a720. Sin PASS/REUSE ni publicaci\u00f3n.",
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
     "RECONCILIAR connector-observed CI run 45511001993 deployment dep-dc31tk8473hc73bkjicg",
     "APROBAR_DISEÑO 9988754f5897bf58ec1e3a2ce73c732f5228d03114ce267226cc0df76c38568b: registro humano MM110_REVISION_F01.json",
