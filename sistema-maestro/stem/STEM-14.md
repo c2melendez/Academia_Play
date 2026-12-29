@@ -15,4 +15,5 @@ Lectura documental. Contrastar con la revisión actual. No otorga aceptación, P
 
 ## Revalidación de blob · 29 dic 2026
 
-- `mm110_closure_inventory.py`: blob revalidado de `acc91be…` a `b3cc0ea…` en `UNI_EXTENDED_REVIEW` (STEM-14), mismo cambio material que STEM-04 (`platform_scope_decision` + `TEST_END`→`TEST_START`), verificado por `test_mm110_closure_inventory.py` 17 passed. Celda permanece `PARCIAL`. No se concede PASS ni REUSE.
+- `mm110_closure_inventory.py`: blob revalidado de `acc91be…` a `b3cc0ea…` en `UNI_EXTENDED_REVIEW` (STEM-14), mismo cambio material que STEM-04 (`platform_scope_decision` + `TEST_END`→`TEST_START`), verificado por `test_mm110_closure_inventory.py` 17 passed.
+- La revisión extendida se reconcilió al recibo vigente (checkout `25d4c62`, run `52440603430`, artifact `18111516803`); el blob rezagado `test_stem_branch_continuity.py` se alineó a `6c6bcfe…`. Celda permanece `PARCIAL`. No se concede PASS ni REUSE.

@@ -484,7 +484,7 @@ Observación técnica. No concede PASS, REUSE, aceptación curricular ni publica
 
 - `RUNBOOK.md` blob revalidado en `UNI_BASE_REVIEW` de `026fd8b16bc70dcc54f1f751dd965583a84a1cc7` a `3d4bfc2d6949b8414c3efd7f54835f9c7892dcd0` (cambio ya clasificado PERTINENTE en corte 2026-12-26: solo puntero URL a `PROMPT_UNI.md` y rewording de la decisión del propietario; sin cambio en semántica de comandos, autoridad, gates, enums ni permisos).
 - La base revisada vuelve a `IMPLEMENTATION_SCOPE_VERIFIED` (`closure_authorized=true`) para STEM-01 sobre el árbol actual (`curriculum/mm110` HEAD `61da5e7`).
-- Checkout revisado (`337bac4`) y recibo E1 (`run 50108340114`, artifact `17143991709`) se mantienen: no existe un nuevo recibo de contratos en este corte. La revalidación se basa en revisión de código + pruebas que pasan (80 passed, 84 subtests).
+- La revisión extendida (`UNI_EXTENDED_REVIEW`) se reconcilió al mismo recibo vigente: checkout `25d4c62`, run `52440603430`, artifact `18111516803`; los blobs rezagados de la revisión extendida se alinearon al HEAD actual. La celda STEM-01 permanece `PARCIAL`; no se concede PASS ni REUSE.
 - No se añaden nuevos blobs al alcance revisado; `policy_sentinel.py`, `CONSTITUCION.md`, `GATES.md` y la prueba conservan sus blobs.
 - La celda STEM-01 permanece `PARCIAL`: esta revalidación cubre solo el drift de `RUNBOOK.md`; los hallazgos H-08/H-09 y la reconciliación de continuidad siguen abiertos. No se concede PASS ni REUSE.
 
