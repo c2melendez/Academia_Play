@@ -3659,3 +3659,37 @@ class UniReceiptSchemaGuardTests(unittest.TestCase):
         self.assertFalse(result["closure_authorized"])
         self.assertIn("UNI_RECEIPT_REVIEW",result["reason"])
 
+
+
+class UniAuthorityBoundaryObservationTests(unittest.TestCase):
+    def test_pinned_authority_and_unrelated_change(self):
+        import implementation_audit as audit
+        pins = dict(audit.UNI_V6_TRANSITIVE_BLOBS)
+        pins.update({p: blob for p, (_, blob) in audit.UNI_BOUNDARY_OBSERVED.items()})
+        tracked = set(audit.UNI_V6_TRANSITIVE_BLOBS)
+        head = "a" * 40
+        first = audit.uni_dependency_boundary(pins, {}, head, tracked)
+        second = audit.uni_dependency_boundary(
+            {**pins, "unrelated.md": "b" * 40}, {}, head, tracked)
+        self.assertEqual(first["authority_dependency_review"], second["authority_dependency_review"])
+        self.assertFalse(first["authority_dependency_review"]["requires_review"])
+        self.assertFalse(first["boundary_complete"])
+        self.assertFalse(first["reuse_authorized"])
+
+    def test_changed_missing_and_unpinned_authority_require_review(self):
+        import implementation_audit as audit
+        pins = dict(audit.UNI_V6_TRANSITIVE_BLOBS)
+        changed = "sistema-maestro/RUNBOOK.md"
+        missing = "sistema-maestro/GATES.md"
+        pins[changed] = "b" * 40
+        del pins[missing]
+        pins["unreviewed.md"] = "c" * 40
+        result = audit.uni_dependency_boundary(
+            pins, {}, "a" * 40, {changed, missing, "unreviewed.md"})
+        review = result["authority_dependency_review"]
+        self.assertTrue(review["requires_review"])
+        self.assertEqual(review["dependencies"][changed]["status"], "CHANGED_UNREVIEWED")
+        self.assertEqual(review["dependencies"][missing]["status"], "MISSING")
+        self.assertEqual(review["dependencies"]["unreviewed.md"]["status"], "UNPINNED")
+        self.assertFalse(result["dispatch_authorized"])
+        self.assertFalse(result["product_pass"])

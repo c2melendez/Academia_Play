@@ -2269,7 +2269,34 @@ def uni_dependency_boundary(tree, coordinator, head_sha, tracked):
         rows[path] = {"role": role, "observed_baseline": observed, "current": current,
                       "coordinator": coordinator.get(path), "status": status}
     changed = sorted(p for p, r in rows.items() if r["status"] != "UNCHANGED_SINCE_OBSERVATION")
+    # Compare the already declared authority dependencies as well as the fixed
+    # instrument boundary. A matching pin is an observation, not a proof of
+    # independence from other files or permission to reuse evidence.
+    pins = {}
+    for source in (UNI_V6_TRANSITIVE_BLOBS, UNI_V6_LOCAL, CURRENT_LOCAL["UNI"]):
+        for path, blob in source.items():
+            pins.setdefault(path, set()).add(blob)
+    for path, (_, blob) in UNI_BOUNDARY_OBSERVED.items():
+        pins.setdefault(path, set()).add(blob)
+    authority_rows = {}
+    for path in sorted(set(tracked)):
+        expected = sorted(pins.get(path, ()))
+        current = tree.get(path)
+        status = ("PIN_CONFLICT" if len(expected) > 1 else
+                  "MISSING" if current is None else
+                  "UNPINNED" if not expected else
+                  "UNCHANGED_SINCE_OBSERVATION" if current == expected[0] else
+                  "CHANGED_UNREVIEWED")
+        authority_rows[path] = {"expected": expected, "current": current,
+                                "coordinator": coordinator.get(path), "status": status}
+    authority_review = {
+        "dependencies": authority_rows,
+        "requires_review": any(r["status"] != "UNCHANGED_SINCE_OBSERVATION"
+                               for r in authority_rows.values()),
+        "authority": "OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+    }
     return {"authority": "OBSERVATION_ONLY_NO_PASS_NO_REUSE", "consumer_head": head_sha,
+            "authority_dependency_review": authority_review,
             "tracked": sorted(set(tracked)), "untracked_pertinent": rows,
             "unreviewed_changes": changed, "boundary_complete": False,
             "impact": "UNKNOWN" if changed else "NO_INDEPENDENCE_PROOF",
