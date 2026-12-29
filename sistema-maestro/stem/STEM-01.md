@@ -570,3 +570,74 @@ Se ejecutó la auditoría coordinadora sobre `curriculum/mm110` HEAD `f7a2ba0`: 
 - H-09 (divergencia bilateral de ramas) permanece abierto.
 
 Estado: `PARCIAL`. Sin PASS, REUSE, aceptación curricular ni publicación.
+## 17. Corte de auditoría STEM-01 — 2026-12-29
+
+**Alcance:** únicamente STEM-01 del consumidor UNI. Los otros mecanismos se consultaron solo para dependencias y no reciben dictamen. Este corte contiene observaciones técnicas; no concede PASS, REUSE, cierre curricular, aceptación docente ni publicación.
+
+### 17.1. Identidad, autoridad y versiones
+
+- Coordinador: `c2melendez/Academia_Play@main`, SHA `0a59a638a50631a415265058f08322ac875afac1`.
+- Consumidor: `c2melendez/Academia_Play@curriculum/mm110`, SHA observado `fdc7677b3605e0d92e2612889a6f7466630ecfb9`.
+- PR #381 reparó la sintaxis de `continuity.json` y quedó integrado en `fdc7677b`; el JSON se vuelve a parsear correctamente y conserva las 373 entradas históricas anteriores a este corte.
+- PR #377 fue integrado en `main` mediante merge commit `f10a33210155ace33d1dde6d84f921423a62663d`; no integró por ello la rama curricular. La divergencia bilateral continúa. PR #23 sigue en draft y no debe fusionarse en bloque. PR #378 se cerró como supersedido, sin integrar su recibo antiguo.
+- La copia adjunta del ejecutor STEM v2.2 está fechada 23-dic-2026 e incorpora instrucciones operativas en §9. El archivo canónico `sistema-maestro/stem/v2.2/PROMPT_MAESTRO.md` en main está fijado en el commit testigo `8aff410` (blob `9d51fa`), del corte 17-dic. No son copias idénticas: se usa la adjunta como instrucción de ejecución y el archivo canónico/perfiles del commit fijado como referencia normativa; no se reemplaza uno por otro ni se presume equivalencia textual.
+- El mandato UNI v6.1 adjunto rige esta auditoría. El auditor local comprueba las fuentes nativas `CONSTITUCION.md`, `RUNBOOK.md`, `GATES.md` y los perfiles STEM fijados, pero no almacena una huella independiente del archivo adjunto v6.1. La correspondencia de ese mandato externo con las fuentes nativas queda como trazabilidad documental, no como verificación automática del auditor.
+
+### 17.2. Recibos E1 y continuidad del consumidor
+
+- Push de contratos sobre el checkout exacto `fdc7677b`: run `52551829042`, job `162605978261`, artifact `mm110-contract-receipt` `18158696703`, digest `sha256:e7089d0697f6ba312676ef899bb933f695d6ec4f17446eddafe580847456eb41`; 1.329/1.329 pruebas.
+- Push de navegador sobre el mismo checkout: run `52551829030`, job `162595900247`, artifact `mm110-browser-receipt` `18157159124`, digest `sha256:3aca8ff695b55ab74a5a403ad383f54774aa8093ed0210799867bd003c7f139b`; 324/324 pruebas.
+- PostgreSQL QA: run `52551829046`, SUCCESS. No implica aceptación curricular ni publicación.
+- El artifact `stem-uni-receipts` `18158502073` de esa corrida todavía observó el checkpoint anterior `25d4c629`; no se presenta como revalidación del checkout `fdc7677b`. Este corte propone actualizar `qa_ci_verified_sha` al checkout exacto `fdc7677b`; el lector `uni_receipts.py` deberá consumirlo en el siguiente push posterior a integrar este registro.
+- El observador bilateral informó `RECONCILE_REQUIRED`, con 124 commits de main no presentes en curriculum y 1.257 commits curriculares por delante. Es un estado de continuidad, no una regresión ni una autorización para fusionar.
+
+### 17.3. H-14 — cambio no revalidado del auditor local
+
+- **ID estable:** `H-14-UNI-BOUNDARY`.
+- **Repositorio/consumidor:** Academia_Play, `curriculum/mm110`; coordinador `main`.
+- **Fuente:** `sistema-maestro/stem/implementation_audit.py`. Baseline observado por el coordinador: blob `c273e860a1d218965bf1fab9c3766d1b26110210`; blob actual del consumidor: `3d27abd00b09ec3b18c847045dcc6b6bd3724556`; auditor coordinador de main: `fae5746e62b0ce670fda4898e4871a0646346492`.
+- **Evidencia:** auditoría coordinadora run `52398595690`, intento 2, SHA main `0a59a638`, consumidor `fdc7677b`, artifact `18156969371`, digest `sha256:cacbd2ab59e2b0290ce7302b88c8a3a96414f448af3c781b184f136972eda6de`.
+- **Resultado:** `CHANGED_UNREVIEWED`; único cambio no revisado `sistema-maestro/stem/implementation_audit.py`; `impact=UNKNOWN`, `boundary_complete=false`, `reuse_authorized=false`, `dispatch_authorized=false`, `product_pass=false). Los otros cuatro instrumentos de la frontera observada conservaron sus blobs.
+- **Contraste:** el commit `9337d414` actualizó los pins del recibo `UNI_BASE_REVIEW`; el recibo de origen fue run `52440603430`, checkout `25d4c629`, 1.329 pruebas, artifact `18111516803`. La suite actual de consumidor volvió a ejecutarse sobre `fdc7677b`. La diferencia es explicable por renovación de evidencia, pero sigue siendo una dependencia pertinente y el coordinador no ha rebaselined esa versión.
+- **Estado de causa:** `DETECTADA`. **Vigencia:** `REVALIDACIÓN PENDIENTE`.
+- **Recomendación:** revisar el diff y el recibo exacto; actualizar el baseline del coordinador solo mediante cambio separado y revisión de roles. No copiar el auditor local del consumidor sobre el auditor coordinador de main. El PR #23 contiene ambos bajo la misma ruta y permanece draft.
+- **Pruebas:** en main se ejecutaron los controles positivo/negativo de cambio pertinente, cambio ajeno y checkout inválido; en curriculum se ejecutó la suite de contratos actual. No se concede REUSE.
+
+### 17.4. H-15 — identidad incorrecta de la fila UNI en la matriz de 75 celdas
+
+- **ID estable:** `H-15-UNI-MATRIX-IDENTITY`.
+- **Fuentes:** `sistema-maestro/stem/implementation_audit.py` en main y `qa/stem/stem_sync.py` en `desafio-gramatical/main`.
+- **Discrepancia:** el coordinador genera las 75 celdas iterando `AP`, `PLAY`, `SIM`, `LITE` y `PLUS`; no incluye `UNI` como miembro de la matriz. La identidad `UNI` aparece aparte en `heads.UNI`, `contract_reviews.UNI` y `reconciliation.members.UNI`, pero no en `cells`/ `extended_cells`. La fila `Academia_Play` de `STEM-01` usa el SHA de main `0a59a638`, scope `Registro maestro`, estado `PARCIAL`; el consumidor real está en `curriculum/mm110@fdc7677b`.
+- **Impacto:** el total numérico sigue siendo 75, pero una fila representa al coordinador en vez del quinto consumidor UNI. El proyector actual usa `KEYS[0]=AP` junto con `CODES[0]=UN`, por lo que puede presentar `Academia_Play/main` como si fuera `curriculum/mm110`. El SHA de main no acredita vigencia del consumidor.
+- **Estado de causa:** `DETECTADA`. **Vigencia de la matriz consolidada:** `REVALIDACIÓN PENDIENTE`.
+- **Recomendación:** el productor debe emitir cinco filas de consumidores: UN desde `heads.UNI`/`branches.UNI=curriculum/mm110`, manteniendo AP/main como coordinador fuera del denominador. El proyector debe rechazar una celda UN que use AP/main. No cambiar el denominador 75 ni transferir estados.
+- **Prueba necesaria:** positivo con `heads.UNI` y rama `curriculum/mm110`; negativo con SHA o rama de AP/main; conservar los otros cuatro consumidores. Hasta corregir productor y lector, no ejecutar la proyección de 75 celdas ni sustituir el snapshot anterior del HTML.
+
+### 17.5. H-16 — fuente del planificador 7.11 no localizada
+
+- **ID estable:** `H-16-UNI-PLANNER-711`.
+- **Resultado de búsqueda:** no se identificó archivo, versión o huella canónica denominada planificador 7.11 en el árbol de Academia_Play ni en las fuentes adjuntas. `sistema-maestro/stem/pace.py` se identifica como diagnóstico/SAC de STEM-08; `branch_continuity.py` contiene `uni_work_selection` y usa `pace.summarize`, pero no declara versión 7.11.
+- **Estado de causa:** `ABIERTA`. **Impacto:** no se puede afirmar que el planificador 7.11 esté aplicado ni que su grafo sea el usado por el consumidor.
+- **Recomendación:** localizar la fuente canónica por índice, workflows e historia; no renombrar `pace.py` ni crear un planificador paralelo para suplir la brecha.
+
+### 17.6. H-17 — colisión de responsabilidades en PR de integración
+
+- **ID estable:** `H-17-UNI-PR-ROLE-COLLISION`.
+- **Evidencia:** PR #23, draft, contiene `sistema-maestro/stem/implementation_audit.py` con 1.123 adiciones y 18 eliminaciones. En main esa ruta es el auditor coordinador; en curriculum/mm110 es el auditor local del consumidor, con responsabilidades y blobs distintos. El PR también incorpora la ficha curricular `STEM-01.md`, que no existe en main.
+- **Impacto:** una fusión en bloque sobrescribiría el auditor coordinador con la copia local y mezclaría coordinación con consumo curricular.
+- **Estado de causa:** `DETECTADA`. **Recomendación:** mantener PR #23 en draft y hacer integración archivo por archivo, preservando ambas responsabilidades. Se dejó comentario preventivo en el PR; no se fusionó.
+
+### 17.7. Inventario de instrumentos y alcance de la verificación
+
+- `main:sistema-maestro/stem/implementation_audit.py`: auditor coordinador; reconstruye identidad y frontera declarada, pero la matriz de 75 celdas no contiene la fila UNI correcta y la frontera de dependencias permanece incompleta.
+- `curriculum/mm110:sistema-maestro/stem/implementation_audit.py`: auditor local del consumidor; valida pins locales y cierre transitivo declarado de ocho nodos. Ese cierre es completo solo dentro del grafo declarado, no demuestra completitud global.
+- `main:.github/scripts/stem_audit.py`: auditor de actividad/continuidad; no sustituye la auditoría de contratos ni la lectura de la ficha curricular.
+- `curriculum/mm110:sistema-maestro/stem/uni_receipts.py`: lector de recibos E1 de contratos/navegador por repositorio, rama y checkout; no adjudica PASS.
+- `curriculum/mm110:sistema-maestro/stem/policy_sentinel.py`: comprueba precedencia local UNI y rechaza perfil/orden ajeno; la identidad de los blobs se contrasta además con los pins del auditor local.
+- El auditor coordinador de main no lee automáticamente `sistema-maestro/stem/STEM-01.md`; la ficha pertenece al consumidor curricular y debe enlazarse mediante continuidad/proyección explícita.
+
+### 17.8. Proyección consolidada y próxima acción
+
+La proyección automática del HTML `qa/stem/Auditoria-STEM-UNI-ADM-SCI.html` queda pendiente: el artefacto coordinador no proporciona la identidad de la fila UNI requerida por §11.3. Se conserva el snapshot anterior y el recibo E1 enlazado; no se altera manualmente el bloque generado ni se publica una matriz engañosa. `stem-audit.yml` es un workflow de auditoría de solo lectura; no se encontró un workflow GitHub de sincronización. La documentación de sincronización describe un escritor externo mediante GitHub connector; no se creó otro escritor.
+
+**Próxima acción:** corregir el productor de la matriz y el guard del proyector; ejecutar pruebas positivas/negativas; después actualizar la proyección HTML y comprobar que la ficha, el recibo y el consolidado coinciden. Mantener `RECONCILE_REQUIRED`, sin PASS/REUSE/dispatch, sin aceptación curricular y sin publicación.
