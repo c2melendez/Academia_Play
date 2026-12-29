@@ -13,3 +13,14 @@ Usar `python sistema-maestro/stem/frontend_evidence.py`. Captura de cuatro jobs 
 
 Lectura documental. Contrastar con la revisión actual. No otorga aceptación, PASS ni REUSE. Registrar los hallazgos fuera de este bloque.
 <!-- /stem-sync:v1 -->
+
+
+## 2. Corte de continuidad — 2026-12-29T19:08Z
+
+- **Mecanismo/consumidor:** STEM-05 · UNI · `curriculum/mm110` · checkout observado `4c3a471c6f70f3bda7f5fe40903f365603219127`. Estado de implementación: PARCIAL; vigencia de evidencia: requiere relectura; aceptación: no adjudicada.
+- **Evidencia:** contract QA `52588124133` (1329/1329), Chromium QA `52588124223` y PostgreSQL QA `52588124272` terminaron SUCCESS. El lector `uni_receipts.py` produjo `stem-uni-receipts` artifact `18174780827` con estado OBSERVED para el checkpoint anterior `9c65c9d4`; no demuestra todavía el recibo del checkout `4c3a`.
+- **Discrepancia H-18:** el JSON actual de `uni_receipts.py` no declara `schema_version=stem-uni-receipts/v2` ni contiene `dependency_fingerprints` por familia. El auditor local esperaba otro shape (conteos/huella de inventario) y su cierre anterior podía tratar la mera coincidencia de un recibo como evidencia suficiente. PR #385 incorpora un guard fail-closed: v1, grafo incompleto o ausencia de baseline/HEAD/candidate permanecen REVIEW_REQUIRED.
+- **Cobertura existente reutilizable:** `mm110_closure_inventory.py` ya construye paquetes de revisión para 67 familias con fuentes, módulo, prerrequisitos, rutas, oráculos, componentes diagnósticos, escenarios y enlaces de apoyo. Todavía no emite huellas transitivas por criterio que enlacen contrato, oráculo, fixture, componente y entorno con sus blobs.
+- **Corrección candidata:** ampliar los instrumentos existentes `mm110_closure_inventory.py`, `mm110_acceptance_receipts.py` y `uni_receipts.py`; no crear ledger paralelo. El recibo debe separar diseño aprobado, último checkpoint verificado, HEAD y candidate, calcular fingerprint por familia y propagar invalidación solo a dependencias demostradas. Un nodo ausente debe forzar impacto UNKNOWN y cobertura amplia.
+- **Pruebas requeridas:** cambio de oráculo/fixture pertinente invalida familia y descendientes; cambio ajeno conserva familias independientes demostradas; contrato/esquema incompatible se rechaza; dependencia ausente fuerza UNKNOWN; entorno compartido alterado invalida el alcance que lo consume; conservar DONE_LOCAL y decisiones curriculares sin convertirlas en PASS.
+- **Próxima acción:** implementar el mapa en los productores/lectores nativos existentes, emitir recibo v2 en el consumidor, validar positivos/negativos y actualizar la revisión del auditor solo con evidencia E1 exacta. Hasta entonces STEM-05 permanece PARCIAL y bloquea los mecanismos dependientes; no se concede REUSE.
