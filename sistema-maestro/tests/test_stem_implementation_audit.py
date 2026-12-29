@@ -3622,3 +3622,40 @@ class Adm09PublicationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 result()
             obj[key] = prior
+
+
+class UniReceiptSchemaGuardTests(unittest.TestCase):
+    def test_unversioned_receipt_fails_closed_before_pin_lookup(self):
+        import implementation_audit as audit
+        receipt={"status":"OBSERVED","authority":"DIAGNOSTIC_ONLY_NO_PASS",
+                 "selection":"PINNED_PRIOR_VERIFIED_CHECKPOINT"}
+        result=audit.reviewed_uni_receipt_closure(receipt)
+        self.assertEqual(result["status"],"REVIEW_REQUIRED")
+        self.assertFalse(result["closure_authorized"])
+        self.assertIn("schema v1/unknown",result["reason"])
+
+    def test_incomplete_v2_dependency_graph_fails_closed(self):
+        import implementation_audit as audit
+        receipt={"schema_version":"stem-uni-receipts/v2",
+                 "dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1",
+                                            "graph_complete":False,"families":[]}}
+        result=audit.reviewed_uni_receipt_closure(receipt)
+        self.assertEqual(result["status"],"REVIEW_REQUIRED")
+        self.assertFalse(result["closure_authorized"])
+
+    def test_complete_v2_receipt_without_reviewed_coordinator_pin_does_not_crash_or_close(self):
+        import implementation_audit as audit
+        receipt={"schema_version":"stem-uni-receipts/v2","status":"OBSERVED",
+                 "authority":"DIAGNOSTIC_ONLY_NO_PASS",
+                 "selection":"PINNED_PRIOR_VERIFIED_CHECKPOINT",
+                 "dependency_fingerprints":{
+                    "schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
+                    "baseline":{"last_verified_checkpoint_sha":A},
+                    "head":{"checkout_sha":B},"candidate":{"checkout_sha":B},
+                    "families":[{"family":f"F{i:02d}","complete":True,
+                                 "fingerprint_sha256":"a"*64} for i in range(1,68)]}}
+        result=audit.reviewed_uni_receipt_closure(receipt)
+        self.assertEqual(result["status"],"REVIEW_REQUIRED")
+        self.assertFalse(result["closure_authorized"])
+        self.assertIn("UNI_RECEIPT_REVIEW",result["reason"])
+
