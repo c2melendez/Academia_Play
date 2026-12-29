@@ -738,7 +738,12 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
             missing_shared.append(str(path))
         else:
             shared.append(ref)
-    shared_fingerprint=_canonical_fingerprint(shared)
+    runtime_environment={"python_version":sys.version.split()[0],
+                         "platform":platform.platform(),
+                         "runner_os":os.environ.get("RUNNER_OS"),
+                         "image_os":os.environ.get("ImageOS"),
+                         "image_version":os.environ.get("ImageVersion")}
+    shared_fingerprint=_canonical_fingerprint({"files":shared,"environment":runtime_environment})
     index=_dependency_file_index(repo_root)
     script_roots=(ROOT/"scripts",ROOT/"pilot")
     fixture_roots=(ROOT/"tests",ROOT/"pilot")
@@ -816,7 +821,7 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
             "head":{"checkout_sha":checkout,"branch":branch,"source":"git rev-parse HEAD"},
             "candidate":{"checkout_sha":candidate_sha,"branch":branch,"source":"GITHUB_SHA_or_HEAD"},
             "shared_dependencies":shared,"shared_fingerprint_sha256":shared_fingerprint,
-            "shared_missing":missing_shared,"families":rows,
+            "environment":runtime_environment,"shared_missing":missing_shared,"families":rows,
             "limitations":"A missing edge, unresolved oracle/fixture/component/route/design source or shared dependency makes the graph incomplete; no selective reuse is authorized."}
 
 
