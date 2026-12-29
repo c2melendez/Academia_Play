@@ -293,7 +293,7 @@ Se comparó el enlace histórico del consumidor (revisión `ba4666a5`, blob `389
 
 Se actualizaron `PROMPT_EJECUTOR_REPOSITORIO.md`, `sistema-maestro/PROMPT_MAESTRO.md` y `sistema-maestro/RUNBOOK.md` para enlazar la revisión coordinadora `8aff410a` y blob `9d51fae`. El pin de `PROMPT_UNI.md` permanece en `3f0c0183`, blob `b011ba80`. Las huellas nuevas son: entrada `0e3f6fa65c290a9e2452acc4fc1642d6ee89f691`, autoridad local `PROMPT_MAESTRO.md` `dd9293a1ed7c81acb113382a3e1a9894f3007b9d`, `RUNBOOK.md` `3d4bfc2d6949b8414c3efd7f54835f9c7892dcd0`, auditor curricular `15993caf5163ac0f363a4a2a48e5adf397c23c73`. No se conserva testigo alternativo histórico para el maestro vigente. La prueba negativa rechaza una revisión no integrada, un blob alterado y un enlace movido.
 
-Estado H-08: `CORREGIDA_CANDIDATA`; pendiente CI exacta del checkout actualizado y consumo coordinador integrado. No concede REUSE.
+Estado H-08: `CORREGIDA_CANDIDATA`; pendiente CI del checkout actualizado y consumo coordinador integrado. No concede REUSE.
 
 ### 10.3 H-09 · continuidad
 
@@ -530,7 +530,7 @@ La divergencia bilateral de ramas (main vs `curriculum/mm110`) permanece `RECONC
 La celda STEM-01 **no** se promueve a `IMPLEMENTADO`. Motivos:
 
 - `boundary_complete=false` y `NO_INDEPENDENCE_PROOF` persisten; `reuse_authorized=false`, `dispatch_authorized=false`, `product_pass=false`.
-- H-08 reconciliada: el pin v2.2 del maestro se movió a `8aff410a…` / blob `9d51fae…` con prueba negativa; pendiente CI exacta del checkout actualizado. La celda sigue `PARCIAL`.
+- H-08 reconciliada: el pin v2.2 del maestro se movió a `8aff410a…` / blob `9d51fae…` con prueba negativa; pendiente CI del checkout actualizado. La celda sigue `PARCIAL`.
 - H-09 a nivel de rama permanece abierto (divergencia bilateral).
 - No se concede PASS, REUSE, aceptación curricular ni publicación.
 
@@ -554,9 +554,9 @@ Estado: `PARCIAL`. Sin PASS, REUSE, aceptación curricular ni publicación.
 
 ## 16. Reconciliación H-08 y auditoría coordinadora · 29 dic 2026
 
-### 16.1. H-08 · pin v2.2 con corrida exacta del checkout actualizado
+### 16.1. H-08 · pin v2.2 verificado contra origin/main
 
-El pin del perfil STEM v2.2 del maestro (`8aff410afff5af46d06b8ad1d13fecd74741c6f0` / blob `9d51faebfd4384e48a45d92dbbb5e9ada18c7552`) se verificó contra el checkout actualizado `f7a2ba0` mediante la auditoría local: `test_stem_implementation_audit.py` 80 passed (84 subtests) y `test_stem_policy_sentinel.py` 5 passed (6 subtests). La identidad del enlace, el ancestro de `main` y la prueba negativa (revisión no integrada, blob alterado, enlace movido) siguen pasando. No se afirma equivalencia sustantiva con revisiones posteriores del coordinador.
+El pin del perfil STEM v2.2 del maestro (`8aff410afff5af46d06b8ad1d13fecd74741c6f0` / blob `9d51faebfd4384e48a45d92dbbb5e9ada18c7552`) se verificó contra `origin/main` (HEAD `0a59a638`): el blob del archivo real coincide con el pin y la revisión del pin es ancestro de `origin/main`. La auditoría local sobre `f7a2ba0` pasó: `test_stem_implementation_audit.py` 80 passed (84 subtests) y `test_stem_policy_sentinel.py` 5 passed (6 subtests). La identidad del enlace, el ancestro y la prueba negativa (revisión no integrada, blob alterado, enlace movido) siguen pasando. No se afirma equivalencia sustantiva con revisiones posteriores del coordinador.
 
 ### 16.2. Auditoría coordinadora sobre el HEAD actual
 
