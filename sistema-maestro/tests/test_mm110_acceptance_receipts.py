@@ -3,7 +3,7 @@ import copy,io,json,sys,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
-from mm110_acceptance_receipts import ReceiptResult,required_modules,project,project_lab,lab_test_method,SUITES,planned_ids
+from mm110_acceptance_receipts import ReceiptResult,required_modules,project,project_lab,lab_test_method,SUITES,planned_ids,attach_dependency_fingerprints
 
 class ReceiptTests(unittest.TestCase):
     def setUp(self):
@@ -158,3 +158,14 @@ class ReceiptTests(unittest.TestCase):
         rows={r["module_id"]:r for r in project(self.manifest,receipts,self.sha)["modules"]}
         self.assertEqual("OPEN",rows["M5"]["observation"])
         self.assertTrue(all(r["observation"]=="ALL_REQUIRED_OBSERVED" for mid,r in rows.items() if mid!="M5"))
+
+    def test_raw_receipt_attaches_versioned_dependency_map_without_adjudication(self):
+        payload={"checkout":self.sha,"suite":"contracts","authority":"RAW_TEST_OBSERVATIONS_NO_PASS"}
+        packet={"dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1",
+                                           "graph_complete":False,"families":[]}}
+        result=attach_dependency_fingerprints(payload,packet)
+        self.assertEqual("mm110-suite-receipt/v2",result["schema_version"])
+        self.assertEqual(packet["dependency_fingerprints"],result["dependency_fingerprints"])
+        self.assertEqual("RAW_TEST_OBSERVATIONS_NO_PASS",result["authority"])
+        with self.assertRaises(ValueError):
+            attach_dependency_fingerprints(payload,{"dependency_fingerprints":None})
