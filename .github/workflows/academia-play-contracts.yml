@@ -26,6 +26,8 @@ jobs:
           python -m unittest discover -s sistema-maestro/tests -p 'test_stem_implementation_audit.py' -v
           python -m unittest discover -s sistema-maestro/tests -p 'test_stem_branch_continuity.py' -v
           python -m unittest discover -s sistema-maestro/tests -p 'test_continuity.py' -v
+          python -m unittest discover -s sistema-maestro/tests -p 'test_mm110_f01_oracle.py' -v
+          python -m unittest discover -s sistema-maestro/tests -p 'test_mm110_f01_oracle_independent.py' -v
       - name: Check generated schema parity
         run: |
           python sistema-maestro/scripts/build_contracts.py
