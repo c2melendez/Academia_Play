@@ -92,3 +92,51 @@ class UniReceiptTests(unittest.TestCase):
         with self.assertRaises(ValueError):select_push_runs(sha,get)
         with self.assertRaises(ValueError):
             select_push_runs(sha,lambda r,p:{"total_count":2,"workflow_runs":rows})
+
+
+class DependencyReceiptComparisonTests(unittest.TestCase):
+    def test_complete_baseline_and_head_maps_produce_v2(self):
+        from uni_receipts import compose_dependency_comparison
+        rows=[{"objective_id":f"mm110-f{i:02d}","family":f"F{i:02d}",
+               "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]}
+              for i in range(1,68)]
+        m={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,"families":rows}
+        baseline={"raw_dependency_fingerprints":m,"raw_receipt_schema":"mm110-suite-receipt/v2"}
+        candidate={"raw_dependency_fingerprints":copy.deepcopy(m),"raw_receipt_schema":"mm110-suite-receipt/v2"}
+        result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
+        self.assertTrue(result["graph_complete"])
+        self.assertEqual("COMPLETE",result["comparison"]["status"])
+        self.assertEqual("a"*40,result["baseline"]["last_verified_checkpoint_sha"])
+        self.assertEqual("b"*40,result["head"]["checkout_sha"])
+        self.assertEqual(67,len(result["families"]))
+
+    def test_missing_baseline_map_keeps_graph_incomplete(self):
+        from uni_receipts import compose_dependency_comparison
+        rows=[{"objective_id":f"mm110-f{i:02d}","family":f"F{i:02d}",
+               "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]}
+              for i in range(1,68)]
+        candidate={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1",
+                   "graph_complete":True,"families":rows},"raw_receipt_schema":"mm110-suite-receipt/v2"}
+        baseline={"raw_dependency_fingerprints":None,"raw_receipt_schema":"mm110-suite-receipt/v1"}
+        result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
+        self.assertFalse(result["graph_complete"])
+        self.assertFalse(result["comparison"]["complete"])
+        self.assertEqual("UNKNOWN",result["comparison"]["status"])
+
+    def test_material_change_propagates_only_to_transitive_dependents(self):
+        from uni_receipts import compose_dependency_comparison
+        rows=[{"objective_id":"F01","family":"A","fingerprint_sha256":"a"*64,"complete":True,"prerequisite_ids":[]},
+              {"objective_id":"F02","family":"B","fingerprint_sha256":"b"*64,"complete":True,"prerequisite_ids":["F01"]},
+              {"objective_id":"F03","family":"C","fingerprint_sha256":"c"*64,"complete":True,"prerequisite_ids":[]}]
+        for i in range(4,68):
+            rows.append({"objective_id":f"F{i:02d}","family":f"F{i:02d}",
+                         "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]})
+        changed=copy.deepcopy(rows);changed[0]["fingerprint_sha256"]="d"*64
+        baseline={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,"families":rows}}
+        candidate={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,"families":changed}}
+        result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
+        impacts={x["objective_id"]:x["impact"] for x in result["comparison"]["family_impacts"]}
+        self.assertEqual("INVALIDATED",impacts["F01"])
+        self.assertEqual("INVALIDATED",impacts["F02"])
+        self.assertEqual("UNCHANGED",impacts["F03"])
+
