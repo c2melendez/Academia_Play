@@ -1,5 +1,5 @@
 """Native contract coverage of closure joins; no gate promotion."""
-import json,sys,unittest,subprocess
+import json,sys,unittest,subprocess,re
 from copy import deepcopy
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -501,9 +501,9 @@ class DependencyFingerprintTests(unittest.TestCase):
     def test_material_change_invalidates_only_family_and_transitive_dependents(self):
         baseline={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
                   "families":[
-                    {"objective_id":"F01","family":"A","fingerprint_sha256":"a"*64,"prerequisite_ids":[]},
-                    {"objective_id":"F02","family":"B","fingerprint_sha256":"b"*64,"prerequisite_ids":["F01"]},
-                    {"objective_id":"F03","family":"C","fingerprint_sha256":"c"*64,"prerequisite_ids":[]}]}
+                    {"objective_id":"F01","family":"A","fingerprint_sha256":"a"*64,"prerequisite_ids":[],"complete":True},
+                    {"objective_id":"F02","family":"B","fingerprint_sha256":"b"*64,"prerequisite_ids":["F01"],"complete":True},
+                    {"objective_id":"F03","family":"C","fingerprint_sha256":"c"*64,"prerequisite_ids":[],"complete":True}]}
         candidate=deepcopy(baseline)
         candidate["families"][0]["fingerprint_sha256"]="d"*64
         result=compare_dependency_fingerprints(baseline,candidate)
