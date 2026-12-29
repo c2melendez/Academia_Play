@@ -2111,8 +2111,32 @@ def reviewed_uni_base_closure(index,trees):
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
-def apply_uni_base_closure(cell,index,trees):
+def apply_uni_base_closure(cell,index,trees,contract_review=None):
     review=reviewed_uni_base_closure(index,trees)
+    if index==1 and not review["closure_authorized"]:
+        cell["state"]="PARCIAL"
+        cell["closure_authorized"]=False
+    if index==1 and review["closure_authorized"]:
+        # Historical pins do not establish the current consumer boundary.
+        contract=contract_review if isinstance(contract_review,dict) else {}
+        boundary=contract.get("dependency_boundary")
+        boundary=boundary if isinstance(boundary,dict) else {}
+        authority=boundary.get("authority_dependency_review")
+        authority=authority if isinstance(authority,dict) else {}
+        head=cell.get("head")
+        current=(contract.get("status")=="INTEROPERABILITY_VERIFIED"
+                 and isinstance(head,str) and bool(SHA.fullmatch(head))
+                 and boundary.get("consumer_head")==cell.get("head")
+                 and boundary.get("boundary_complete") is True
+                 and authority.get("requires_review") is False)
+        if not current:
+            review={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+                    "status":"REVIEW_REQUIRED","closure_authorized":False,
+                    "historical_scope_review":review,
+                    "reason":"Current UNI authority or complete consumer boundary requires review"}
+            cell["state"]="PARCIAL"
+            cell["closure_authorized"]=False
+            cell["next_action"]="Revalidar autoridad y frontera del consumidor exacto; conservar recibo histórico"
     cell["evidence"]=review
     if review["closure_authorized"]:
         cell["state"]="IMPLEMENTADO"
@@ -5601,7 +5625,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
             if member=="AP" and index==5:
                 apply_uni_receipt_closure(cell,uni_receipts)
             if member=="AP" and index in (1,2,3,4,6,8):
-                apply_uni_base_closure(cell,index,trees)
+                apply_uni_base_closure(cell,index,trees,contracts.get("UNI") if index==1 and compatible else None)
             if member=="AP" and index==7:
                 apply_uni_stem07_closure(cell,trees.get("UNI",{}))
             if member=="AP" and index>8:

@@ -3693,3 +3693,41 @@ class UniAuthorityBoundaryObservationTests(unittest.TestCase):
         self.assertEqual(review["dependencies"]["unreviewed.md"]["status"], "UNPINNED")
         self.assertFalse(result["dispatch_authorized"])
         self.assertFalse(result["product_pass"])
+
+
+class UniAuthorityCurrentClosureTests(unittest.TestCase):
+    def test_historical_pins_without_current_contract_do_not_close(self):
+        import implementation_audit as audit
+        tree = dict(audit.UNI_BASE_REVIEW["cells"]["STEM-01"]["blobs"])
+        cell = {"state": "IMPLEMENTADO", "head": "a" * 40, "closure_authorized": True}
+        result = audit.apply_uni_base_closure(cell, 1, {"UNI": tree})
+        self.assertEqual(cell["state"], "PARCIAL")
+        self.assertFalse(cell["closure_authorized"])
+        self.assertTrue(result["historical_scope_review"]["closure_authorized"])
+
+    def test_current_scope_requires_exact_consumer_and_complete_boundary(self):
+        import implementation_audit as audit
+        tree = dict(audit.UNI_BASE_REVIEW["cells"]["STEM-01"]["blobs"])
+        head = "a" * 40
+        for checkout, complete, needs_review, expected in (
+            (head, True, False, True),
+            ("b" * 40, True, False, False),
+            (head, False, False, False),
+            (head, True, True, False),
+        ):
+            contract = {"status": "INTEROPERABILITY_VERIFIED",
+                        "dependency_boundary": {
+                            "consumer_head": checkout, "boundary_complete": complete,
+                            "authority_dependency_review": {"requires_review": needs_review}}}
+            cell = {"state": "PARCIAL", "head": head, "closure_authorized": False}
+            audit.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract)
+            self.assertEqual(cell["closure_authorized"], expected)
+
+    def test_changed_historical_pin_clears_prior_closure(self):
+        import implementation_audit as audit
+        tree = dict(audit.UNI_BASE_REVIEW["cells"]["STEM-01"]["blobs"])
+        tree["sistema-maestro/GATES.md"] = "b" * 40
+        cell = {"state": "IMPLEMENTADO", "head": "a" * 40, "closure_authorized": True}
+        audit.apply_uni_base_closure(cell, 1, {"UNI": tree}, {"status": "INTEROPERABILITY_VERIFIED"})
+        self.assertEqual(cell["state"], "PARCIAL")
+        self.assertFalse(cell["closure_authorized"])
