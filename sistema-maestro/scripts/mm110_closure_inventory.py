@@ -681,12 +681,14 @@ def _dependency_file_index(repo_root):
 
 
 def _matched_refs(index,tokens,allowed_roots):
-    tokens=tuple(sorted({str(t) for t in tokens if isinstance(t,str) and t}))
+    tokens=tuple(sorted({str(t).lower() for t in tokens if isinstance(t,str) and t}))
     found=[]
     for path,text,ref in index:
         if not any(path.is_relative_to(root) for root in allowed_roots):
             continue
-        if any(token in path.name or token in text for token in tokens):
+        path_name=path.name.lower()
+        lower_text=text.lower()
+        if any(token in path_name or token in lower_text for token in tokens):
             found.append(ref)
     return found
 
@@ -766,7 +768,7 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
         item_ids=[item for values in (row.get("registered_items_by_role") or {}).values() for item in values]
         module_tokens=[row["module_id"],oid,row["family"]]
         oracle_tokens=[row["oracle_id"],row["diagnostic_oracle_id"]]
-        fixture_tokens=fixture_ids+scenario_ids+item_ids
+        fixture_tokens=fixture_ids+scenario_ids+item_ids+list(module.get("acceptance_test_ids") or [])
         module_files=_matched_refs(index,module_tokens,(ROOT/"scripts",ROOT/"pilot",ROOT/"tests"))
         oracle_files=_matched_refs(index,oracle_tokens,script_roots)
         # The core oracle engines are shared when an oracle ID is data-driven
@@ -793,6 +795,7 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
             "family":row["family"],"objective_id":oid,"module_id":row["module_id"],
             "prerequisite_ids":list(obj.get("prerequisite_ids",[])),
             "module_dependencies":list((module.get("depends_on") or [])),
+            "acceptance_test_ids":list(module.get("acceptance_test_ids") or []),
             "activity_id":tr["activity_id"],"activity_variants":(activity.get("variants") or []),
             "route_id":row["route_id"],"route_path":row["route_path"],
             "oracle_id":row["oracle_id"],"oracle_contract":oracle,
