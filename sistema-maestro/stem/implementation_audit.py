@@ -2237,7 +2237,7 @@ UNI_BOUNDARY_OBSERVED = {
     "sistema-maestro/scripts/branch_continuity.py":
         ("MM-110 continuity and SAC work selection", "2b77c4f2e89ab20f6da558eca518f4a0f406ec55"),
     "sistema-maestro/stem/implementation_audit.py":
-        ("divergent local auditor copy", "c273e860a1d218965bf1fab9c3766d1b26110210"),
+        ("divergent local auditor copy", "3d27abd00b09ec3b18c847045dcc6b6bd3724556"),
     "sistema-maestro/stem/policy_sentinel.py":
         ("divergent local policy sentinel copy", "831ecc00f35cdf21025447b6f462cc3c7e7397f2"),
 }
