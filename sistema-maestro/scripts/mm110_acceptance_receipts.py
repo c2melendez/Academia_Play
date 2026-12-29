@@ -338,11 +338,18 @@ def main():
         if sorted(planned_ids(suite))!=sorted(planned):raise RuntimeError("browser discovery inventory changed")
         planned=planned_ids(suite)
     result = unittest.TextTestRunner(verbosity=2, resultclass=ReceiptResult).run(suite)
-    payload = {"checkout": checkout, "suite": args.suite, "tests": result.rows,
+    from mm110_closure_inventory import native_active_review_packet
+    dependency_packet=native_active_review_packet()
+    dependency_fingerprints=dependency_packet.get("dependency_fingerprints")
+    if not isinstance(dependency_fingerprints,dict):
+        raise RuntimeError("native dependency fingerprint packet unavailable")
+    payload = {"schema_version":"mm110-suite-receipt/v2",
+               "checkout": checkout, "suite": args.suite, "tests": result.rows,
                "planned_tests": planned, "tests_run": result.testsRun,
                "suite_success": result.wasSuccessful() and bool(planned)
                and len(planned) == len(set(planned)) == result.testsRun
                and set(planned) == set(result.rows),
+               "dependency_fingerprints":dependency_fingerprints,
                "authority": "RAW_TEST_OBSERVATIONS_NO_PASS"}
     args.output.write_text(json.dumps(payload, indent=2, sort_keys=True)+"\n", encoding="utf8")
     return 0 if payload["suite_success"] else 1
