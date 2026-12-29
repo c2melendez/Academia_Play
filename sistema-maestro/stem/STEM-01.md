@@ -499,3 +499,39 @@ El recibo más reciente del coordinador (`18085242352`, run `52378795459`, HEAD 
 - **Nota de provenance (artefacto limpio):** se re-despachó la auditoría coordinadora (run `52398613691`) tras actualizar el baseline de `implementation_audit.py` a `c273e860…` (PR #380, merge `0a59a63`). El nuevo artefacto `stem-implementation-audit` ID `18093292832`, digest `sha256:f23a1bd22ac33babe372aae96cc7b39fe6f1a78665787ba7f1a320ed9571a4e5`, reporta `errors={}` y `unreviewed_changes=[]`. El artefacto anterior `18089229586` (run `52392792261`) registraba un error de observación `SIM_HEAD`; queda como antecedente. El cierre genuino de `dependency_boundary` se mantiene basado en `unreviewed_changes=[]`.
 - **Estado:** el hallazgo `CHANGED_UNREVIEWED` queda documentado como reconciliado por inspección coordinadora y cerrado por CI. La frontera de cinco instrumentos conserva `boundary_complete=false` / `NO_INDEPENDENCE_PROOF`.
 - **Celda STEM-01:** permanece `PARCIAL`. No se concede PASS, REUSE, aceptación curricular ni publicación. No se anticipa el dictamen de STEM-02.
+
+## 14. Cierre de puntero H-09 y recibo de contratos vigente · 2026-12-29
+
+### 14.1. Puntero de continuidad (H-09)
+
+Se reconcilia el puntero local de `continuity.json` con el HEAD observado y el último recibo de contratos verde:
+
+- `repo_head_sha`: `e5a85cc…` → `9337d41407492eceed3367b97b46314ca8e078c` (HEAD local actual).
+- `qa_ci_verified_sha`: `e5a85cc…` → `25d4c62994bfbd3ef3e7df78003204f012d23a19` (checkout con recibo de contratos verde).
+- `last_observed_at`: `2026-12-29T12:00:00.000Z`.
+
+El cursor se interpreta como último checkout observado, no como identidad del commit que contiene esta actualización. La validación estructural (`validate_continuity`) pasa.
+
+### 14.2. Recibo de contratos vigente (UNI_BASE_REVIEW)
+
+Recibo publicado y consumido por `implementation_audit.py` (UNI_BASE_REVIEW):
+
+- Run: `52440603430`; job `162222432186`; artifact `18111516803`.
+- Digest: `sha256:1dbec25f0dd45a6de4bc7094b4a0f599b94ba60390c4164777473c9f2152f9d3`.
+- Checkout: `25d4c62994bfbd3ef3e7df78003204f012d23a19`; 1329/1329 OK; `suite_success=true`.
+- Artefacto consolidado `Auditoria-STEM-UNI-ADM-SCI.html` actualizado con este recibo (commit `fc4c0e55` en `desafio-gramatical`).
+
+### 14.3. Decisión sobre la divergencia bilateral
+
+La divergencia bilateral de ramas (main vs `curriculum/mm110`) permanece `RECONCILE_REQUIRED`: PR #377 sigue abierto pendiente de decisión explícita del propietario (merge ordinario rechazado con HTTP 405; no se ejecutó squash/rebase por el límite de no alterar historia). No se declara integrado el checkpoint coordinador. El puntero local queda reconciliado, pero la rama coordinadora no contiene aún los commits curriculares.
+
+### 14.4. Decisión de promoción
+
+La celda STEM-01 **no** se promueve a `IMPLEMENTADO`. Motivos:
+
+- `boundary_complete=false` y `NO_INDEPENDENCE_PROOF` persisten; `reuse_authorized=false`, `dispatch_authorized=false`, `product_pass=false`.
+- H-08 permanece `CORREGIDA_CANDIDATA` (pendiente CI exacta del checkout actualizado).
+- H-09 a nivel de rama permanece abierto (divergencia bilateral).
+- No se concede PASS, REUSE, aceptación curricular ni publicación.
+
+Estado: `PARCIAL`. Sin PASS, REUSE, aceptación curricular ni publicación.
