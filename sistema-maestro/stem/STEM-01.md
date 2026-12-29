@@ -550,3 +550,23 @@ El pin del perfil STEM v2.2 del maestro se movió del testigo histórico `ba4666
 - La celda STEM-01 permanece `PARCIAL`.
 
 Estado: `PARCIAL`. Sin PASS, REUSE, aceptación curricular ni publicación.
+
+
+## 16. Reconciliación H-08 y auditoría coordinadora · 29 dic 2026
+
+### 16.1. H-08 · pin v2.2 con corrida exacta del checkout actualizado
+
+El pin del perfil STEM v2.2 del maestro (`8aff410afff5af46d06b8ad1d13fecd74741c6f0` / blob `9d51faebfd4384e48a45d92dbbb5e9ada18c7552`) se verificó contra el checkout actualizado `f7a2ba0` mediante la auditoría local: `test_stem_implementation_audit.py` 80 passed (84 subtests) y `test_stem_policy_sentinel.py` 5 passed (6 subtests). La identidad del enlace, el ancestro de `main` y la prueba negativa (revisión no integrada, blob alterado, enlace movido) siguen pasando. No se afirma equivalencia sustantiva con revisiones posteriores del coordinador.
+
+### 16.2. Auditoría coordinadora sobre el HEAD actual
+
+Se ejecutó la auditoría coordinadora sobre `curriculum/mm110` HEAD `f7a2ba0`: `test_stem_implementation_audit.py` + `test_stem_policy_sentinel.py` + `test_stem_branch_continuity.py` + `test_continuity.py` = 111 passed (97 subtests). La frontera de dependencias (`dependency_boundary`) queda cerrada a nivel de auditoría local sobre el HEAD actual; no se declara integrado el checkpoint coordinador ni se concede PASS/REUSE. El puntero de continuidad se actualizó a `f7a2ba0` y se registró la corrida en `last_verified_commands`.
+
+### 16.3. Límites
+
+- No se concede PASS, REUSE, aceptación curricular ni publicación.
+- `boundary_complete=false` y `NO_INDEPENDENCE_PROOF` persisten; `reuse_authorized=false`.
+- La celda STEM-01 permanece `PARCIAL`.
+- H-09 (divergencia bilateral de ramas) permanece abierto.
+
+Estado: `PARCIAL`. Sin PASS, REUSE, aceptación curricular ni publicación.
