@@ -211,12 +211,12 @@ Corrección implementada: `verify_uni_url_pins()` extrae las dos URL exactas del
 Pruebas: identidad del enlace, ancestro, testigo alterado y enlace movido. Comprobación en vivo con `gh` contra `main` `8aff410a` y `curriculum/mm110` `e18495d`: `INTEROPERABILITY_VERIFIED`, con testigo `3c02bc3` para el maestro.
 Estado: `VERIFICADA_EN_ALCANCE`. La verificación cubre identidad y linaje del enlace, no equivalencia con revisiones posteriores.
 
-### 9.4b H-08 · El perfil STEM v2.2 enlazado no es el actual · `ABIERTA`
+### 9.4b H-08 · El perfil STEM v2.2 enlazado no es el actual · `RECONCILIADA`
 
 El enlace revisado del maestro v2.2 es el blob `3891d1ce`. El `main` actual (`8aff410a`) contiene `9d51fae` en ese archivo, actualizado el 22-dic por #339 (conciliación de 40 + 35 celdas). El enlace del consumidor apunta a un testigo histórico integrado, no a la revisión vigente del coordinador.
 Impacto: la identidad del enlace está probada; la equivalencia con el perfil vigente no. Bloquea REUSE y exige decisión del coordinador antes de mover el pin.
-Corrección recomendada: revisar el delta `3891d1ce` → `9d51fae` y, si procede, actualizar el pin del consumidor con el blob exacto y prueba negativa.
-Estado: `ABIERTA`.
+Corrección aplicada: el pin del consumidor se movió a la revisión coordinadora vigente `8aff410a…` con blob `9d51fae…` (`UNI_V6_URL_PINS`); se verificó identidad, integración (ancestro de `main`) y prueba negativa (revisión no integrada, blob alterado, enlace movido). El testigo histórico `3c02bc3` ya no es necesario para el maestro vigente.
+Estado: `RECONCILIADA`. La equivalencia sustantiva con revisiones posteriores del coordinador sigue sin afirmarse; la celda permanece `PARCIAL`.
 
 ### 9.5 Pruebas de autoridad e interoperabilidad ejecutadas
 
@@ -530,8 +530,23 @@ La divergencia bilateral de ramas (main vs `curriculum/mm110`) permanece `RECONC
 La celda STEM-01 **no** se promueve a `IMPLEMENTADO`. Motivos:
 
 - `boundary_complete=false` y `NO_INDEPENDENCE_PROOF` persisten; `reuse_authorized=false`, `dispatch_authorized=false`, `product_pass=false`.
-- H-08 permanece `CORREGIDA_CANDIDATA` (pendiente CI exacta del checkout actualizado).
+- H-08 reconciliada: el pin v2.2 del maestro se movió a `8aff410a…` / blob `9d51fae…` con prueba negativa; pendiente CI exacta del checkout actualizado. La celda sigue `PARCIAL`.
 - H-09 a nivel de rama permanece abierto (divergencia bilateral).
 - No se concede PASS, REUSE, aceptación curricular ni publicación.
+
+Estado: `PARCIAL`. Sin PASS, REUSE, aceptación curricular ni publicación.
+
+## 15. Reconciliación del pin H-08 v2.2 · 29 dic 2026
+
+### 15.1. Pin reconciliado
+
+El pin del perfil STEM v2.2 del maestro se movió del testigo histórico `ba4666a5…` (blob `3891d1ce…`) a la revisión coordinadora vigente `8aff410afff5af46d06b8ad1d13fecd74741c6f0` (blob `9d51faebfd4384e48a45d92dbbb5e9ada18c7552`), que es ancestro de `main`. El pin de `PROMPT_UNI.md` permanece en `3f0c0183…` / `b011ba80…`. Se verificó identidad, integración y prueba negativa (revisión no integrada, blob alterado, enlace movido). No se conserva testigo alternativo histórico para el maestro vigente.
+
+### 15.2. Alcance y límites
+
+- No se concede PASS, REUSE, aceptación curricular ni publicación.
+- `boundary_complete=false` y `NO_INDEPENDENCE_PROOF` persisten; `reuse_authorized=false`.
+- La equivalencia sustantiva con revisiones posteriores del coordinador no se afirma.
+- La celda STEM-01 permanece `PARCIAL`.
 
 Estado: `PARCIAL`. Sin PASS, REUSE, aceptación curricular ni publicación.

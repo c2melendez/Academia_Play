@@ -1106,7 +1106,7 @@ UNI_EXTENDED_REVIEW={
             "sistema-maestro/tests/test_stem_uni_receipts.py":"4bbdd8ff7cb277da186f8625d66d427236114cdf",
             "sistema-maestro/tests/test_mm110_acceptance_receipts.py":"c3e66758f2b15127bd2098b85add3461940b56a2"}},
         "STEM-10":{"scope":"UNI_REGRESION_POR_IMPACTO_FUENTES_PREREQUISITOS","module_tests":16,"blobs":{
-            "sistema-maestro/scripts/mm110_closure_inventory.py":"acc91be5a1ba08dd7a8a1a8cc820ee484c8b2c73",
+            "sistema-maestro/scripts/mm110_closure_inventory.py":"b3cc0eaa8eee8533737c269cc126bf9de26655fa",
             "sistema-maestro/tests/test_mm110_closure_inventory.py":"69fbcbeadb8814a854f4a83244a4531bf8facd65",
             "sistema-maestro/docs/mm110/MM110_MANIFEST.json":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b"}},
         "STEM-11":{"scope":"UNI_LOTES_POR_MODULO_DECISION_INDIVIDUAL_SIN_PUBLICAR_INCOMPLETOS","module_tests":9,"blobs":{
@@ -1122,7 +1122,7 @@ UNI_EXTENDED_REVIEW={
             "sistema-maestro/tests/test_stem_branch_continuity.py":"11f95791a927c9fad8005ebec798fec51fae7469",
             "sistema-maestro/tests/test_mm110_design_trace.py":"28dd897883c9adf185b5b4955f706396493d77bb"}},
         "STEM-14":{"scope":"UNI_INTEGRIDAD_SUSTANTIVA_PREREQUISITOS_APROBACIONES_GATES_SEPARADOS","module_tests":16,"blobs":{
-            "sistema-maestro/scripts/mm110_closure_inventory.py":"acc91be5a1ba08dd7a8a1a8cc820ee484c8b2c73",
+            "sistema-maestro/scripts/mm110_closure_inventory.py":"b3cc0eaa8eee8533737c269cc126bf9de26655fa",
             "sistema-maestro/tests/test_mm110_closure_inventory.py":"69fbcbeadb8814a854f4a83244a4531bf8facd65",
             "sistema-maestro/scripts/validate_academia_play.py":"1d3c2c75619fff75ff17536be29fc782946ebf1c"}},
         "STEM-15":{"scope":"UNI_RENDIMIENTO_SAC_UNIDAD_ACEPTADA_SIN_DUPLICAR_CIERRES","module_tests":47,"blobs":{

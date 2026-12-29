@@ -12,3 +12,7 @@
 
 Lectura documental. Contrastar con la revisión actual. No otorga aceptación, PASS ni REUSE. Registrar los hallazgos fuera de este bloque.
 <!-- /stem-sync:v1 -->
+
+## Revalidación de blob · 29 dic 2026
+
+- `mm110_closure_inventory.py`: blob revalidado de `acc91be…` a `b3cc0ea…` en `UNI_EXTENDED_REVIEW` (STEM-10), mismo cambio material que STEM-04 (`platform_scope_decision` + `TEST_END`→`TEST_START`), verificado por `test_mm110_closure_inventory.py` 17 passed. Celda permanece `PARCIAL`. No se concede PASS ni REUSE.

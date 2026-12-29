@@ -38,7 +38,7 @@ Auditoría acotada al mecanismo seleccionado. Observación técnica; no concede 
 - `mm110_closure_inventory.py`: blob revalidado de `acc91be…` a `b3cc0ea…` (cambio material: `platform_scope_decision` + `TEST_END`→`TEST_START`; verificado por `test_mm110_closure_inventory.py` 17 passed). La base revisada vuelve a `IMPLEMENTATION_SCOPE_VERIFIED`.
 - `runner_evidence.py` + `test_stem_runner_evidence.py` añadidos a los blobs revisados de STEM-04 (decisión: sí, porque el mecanismo 04 es verificación de runner nativo y la base anterior no cubría el instrumento). Transitive deps (`pilot.py`, `adm_evidence.py`) se rastrean por separado (STEM-02 / STEM-07).
 - Checkout revisado (`337bac4`) y recibo E1 (`run 50108340114`, artifact `17143991709`) se mantienen: no existe un nuevo recibo de contratos en el HEAD actual. La revalidación se basa en revisión de código + pruebas que pasan, no en un nuevo run. Se requiere un run de contratos en el HEAD actual para cierre completo.
-- STEM-10 y STEM-14 también referencian el blob antiguo `acc91be…` en la revisión extendida; no se tocan en este corte (fuera del alcance solicitado).
+- STEM-10 y STEM-14 también referenciaban el blob antiguo `acc91be…` en la revisión extendida; revalidados en este corte a `b3cc0ea…` (mismo cambio material, verificado por `test_mm110_closure_inventory.py` 17 passed). La celda permanece PARCIAL.
 
 ### Estado
 Implementación: PARCIAL (base revisada revalidada a `b3cc0ea…` + `runner_evidence.py`). Vigencia: NO_VERIFICADO (sin recibo E1 en el HEAD actual; celda proyectada sigue `NO_VERIFICADO`). Aceptación: no adjudicada. No se concede PASS ni REUSE.
