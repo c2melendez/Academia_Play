@@ -795,6 +795,7 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
             "family":row["family"],"objective_id":oid,"module_id":row["module_id"],
             "prerequisite_ids":list(obj.get("prerequisite_ids",[])),
             "module_dependencies":list((module.get("depends_on") or [])),
+            "module_objective_ids":list(module.get("objective_ids") or []),
             "acceptance_test_ids":list(module.get("acceptance_test_ids") or []),
             "activity_id":tr["activity_id"],"activity_variants":(activity.get("variants") or []),
             "route_id":row["route_id"],"route_path":row["route_path"],
@@ -849,12 +850,24 @@ def compare_dependency_fingerprints(baseline,candidate):
     if len(bm)!=67 or len(cm)!=67 or None in bm or None in cm or set(bm)!=set(cm):
         return {"complete":False,"status":"UNKNOWN","family_impacts":[],"reason":"baseline/candidate family identity mismatch"}
     direct={oid for oid in bm if bm[oid].get("fingerprint_sha256")!=cm[oid].get("fingerprint_sha256")}
+    module_objectives={}
+    for row in cm.values():
+        module_id=row.get("module_id")
+        if module_id:
+            module_objectives.setdefault(module_id,set()).update(
+                row.get("module_objective_ids") or [row.get("objective_id")])
     affected=set(direct)
     changed=True
     while changed:
         changed=False
         for oid,row in cm.items():
-            if oid not in affected and set(row.get("prerequisite_ids",[]))&affected:
+            dependencies=set(row.get("prerequisite_ids") or [])
+            for module_id in row.get("module_dependencies") or []:
+                if module_id not in module_objectives:
+                    return {"complete":False,"status":"UNKNOWN","family_impacts":[],
+                            "reason":"module dependency target missing from fingerprint graph"}
+                dependencies.update(module_objectives[module_id])
+            if oid not in affected and dependencies&affected:
                 affected.add(oid);changed=True
     impacts=[]
     for oid in sorted(cm):
