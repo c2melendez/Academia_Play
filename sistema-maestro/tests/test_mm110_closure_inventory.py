@@ -489,6 +489,8 @@ class DependencyFingerprintTests(unittest.TestCase):
         self.assertRegex(deps["baseline"]["last_verified_checkpoint_sha"],r"^[0-9a-f]{40}$")
         self.assertRegex(deps["candidate"]["checkout_sha"],r"^[0-9a-f]{40}$")
         self.assertRegex(deps["shared_fingerprint_sha256"],r"^[0-9a-f]{64}$")
+        self.assertIn("python_version",deps["environment"])
+        self.assertIn("runner_os",deps["environment"])
         self.assertTrue(all(re.fullmatch(r"[0-9a-f]{64}",f["fingerprint_sha256"])
                             for f in deps["families"]))
         self.assertIsInstance(deps["graph_complete"],bool)
