@@ -1,4 +1,5 @@
 """Provider-binding negatives for UNI receipt observation; synthetic, no PASS."""
+import copy
 import hashlib
 import io
 import json
@@ -135,7 +136,8 @@ class DependencyReceiptComparisonTests(unittest.TestCase):
                          "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]})
         changed=copy.deepcopy(rows);changed[0]["fingerprint_sha256"]="d"*64
         baseline={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,"baseline":{"last_verified_checkpoint_sha":"a"*40},"families":rows}}
-        candidate={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,"families":changed}}
+        candidate={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
+                   "baseline":{"last_verified_checkpoint_sha":"a"*40},"families":changed}}
         result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
         impacts={x["objective_id"]:x["impact"] for x in result["comparison"]["family_impacts"]}
         self.assertEqual("INVALIDATED",impacts["F01"])
