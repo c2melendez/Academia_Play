@@ -1103,7 +1103,7 @@ UNI_EXTENDED_REVIEW={
     "cells":{
         "STEM-09":{"scope":"UNI_RECIBO_EQUIVALENTE_CONSUMO_UNICO_Y_CONTEXTO","module_tests":12,"blobs":{
             "sistema-maestro/stem/uni_receipts.py":"eefdcf2bf6de9faeeb0f1bd8e58c09d5f73e4f4f",
-            "sistema-maestro/scripts/mm110_acceptance_receipts.py":"98a9eb7f20baaf0f15e953b9348a1fe977640199",
+            "sistema-maestro/scripts/mm110_acceptance_receipts.py":"4380f0bdaa53ca948bc1a408d054c0ebd65a477f",
             "sistema-maestro/tests/test_stem_uni_receipts.py":"4bbdd8ff7cb277da186f8625d66d427236114cdf",
             "sistema-maestro/tests/test_mm110_acceptance_receipts.py":"c3e66758f2b15127bd2098b85add3461940b56a2"}},
         "STEM-10":{"scope":"UNI_REGRESION_POR_IMPACTO_FUENTES_PREREQUISITOS","module_tests":16,"blobs":{
@@ -1111,7 +1111,7 @@ UNI_EXTENDED_REVIEW={
             "sistema-maestro/tests/test_mm110_closure_inventory.py":"69fbcbeadb8814a854f4a83244a4531bf8facd65",
             "sistema-maestro/docs/mm110/MM110_MANIFEST.json":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b"}},
         "STEM-11":{"scope":"UNI_LOTES_POR_MODULO_DECISION_INDIVIDUAL_SIN_PUBLICAR_INCOMPLETOS","module_tests":9,"blobs":{
-            "sistema-maestro/scripts/mm110_acceptance_receipts.py":"98a9eb7f20baaf0f15e953b9348a1fe977640199",
+            "sistema-maestro/scripts/mm110_acceptance_receipts.py":"4380f0bdaa53ca948bc1a408d054c0ebd65a477f",
             "sistema-maestro/tests/test_mm110_acceptance_receipts.py":"c3e66758f2b15127bd2098b85add3461940b56a2",
             "sistema-maestro/docs/mm110/MM110_MANIFEST.json":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b"}},
         "STEM-12":{"scope":"UNI_PARALELISMO_SEGURO_SESIONES_PISTAS_DESBLOQUEOS","module_tests":13,"blobs":{
@@ -1120,7 +1120,7 @@ UNI_EXTENDED_REVIEW={
             "sistema-maestro/tests/test_mm110_f01_store.py":"fa8e93a025682486136c6987bc66661e45efe67e"}},
         "STEM-13":{"scope":"UNI_LINAJE_EXACTO_RAMA_DISENO_APROBACION","module_tests":16,"blobs":{
             "sistema-maestro/scripts/branch_continuity.py":"2b77c4f2e89ab20f6da558eca518f4a0f406ec55",
-            "sistema-maestro/tests/test_stem_branch_continuity.py":"11f95791a927c9fad8005ebec798fec51fae7469",
+            "sistema-maestro/tests/test_stem_branch_continuity.py":"6c6bcfe937e3d817578467850b3bf72fdcf44421",
             "sistema-maestro/tests/test_mm110_design_trace.py":"28dd897883c9adf185b5b4955f706396493d77bb"}},
         "STEM-14":{"scope":"UNI_INTEGRIDAD_SUSTANTIVA_PREREQUISITOS_APROBACIONES_GATES_SEPARADOS","module_tests":16,"blobs":{
             "sistema-maestro/scripts/mm110_closure_inventory.py":"b3cc0eaa8eee8533737c269cc126bf9de26655fa",
@@ -1132,7 +1132,7 @@ UNI_EXTENDED_REVIEW={
             "sistema-maestro/scripts/branch_continuity.py":"2b77c4f2e89ab20f6da558eca518f4a0f406ec55",
             "sistema-maestro/tests/test_stem_pace.py":"28dce5770c87c59288b723547f31f54221f10b00",
             "sistema-maestro/tests/test_stem_sac.py":"133cac3d6323570931a156d3877609c6f7a7eabd",
-            "sistema-maestro/tests/test_stem_branch_continuity.py":"11f95791a927c9fad8005ebec798fec51fae7469"}},
+            "sistema-maestro/tests/test_stem_branch_continuity.py":"6c6bcfe937e3d817578467850b3bf72fdcf44421"}},
     },
 }
 
