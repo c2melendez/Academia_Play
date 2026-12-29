@@ -533,3 +533,26 @@ class DependencyFingerprintTests(unittest.TestCase):
         self.assertEqual("UNKNOWN",result["status"])
         self.assertEqual([],result["family_impacts"])
 
+
+
+class ModuleDependencyPropagationTests(unittest.TestCase):
+    def test_module_dependency_propagates_invalidation(self):
+        baseline={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
+                  "families":[
+                    {"objective_id":"F01","family":"A","fingerprint_sha256":"a"*64,
+                     "complete":True,"module_id":"M1","module_objective_ids":["F01"],
+                     "module_dependencies":[],"prerequisite_ids":[]},
+                    {"objective_id":"F02","family":"B","fingerprint_sha256":"b"*64,
+                     "complete":True,"module_id":"M2","module_objective_ids":["F02"],
+                     "module_dependencies":["M1"],"prerequisite_ids":[]},
+                    {"objective_id":"F03","family":"C","fingerprint_sha256":"c"*64,
+                     "complete":True,"module_id":"M3","module_objective_ids":["F03"],
+                     "module_dependencies":[],"prerequisite_ids":[]}]}
+        candidate=deepcopy(baseline)
+        candidate["families"][0]["fingerprint_sha256"]="d"*64
+        result=compare_dependency_fingerprints(baseline,candidate)
+        impacts={x["objective_id"]:x["impact"] for x in result["family_impacts"]}
+        self.assertEqual("INVALIDATED",impacts["F01"])
+        self.assertEqual("INVALIDATED",impacts["F02"])
+        self.assertEqual("UNCHANGED",impacts["F03"])
+
