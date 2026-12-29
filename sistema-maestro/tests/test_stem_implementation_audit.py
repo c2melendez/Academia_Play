@@ -2821,3 +2821,57 @@ class AdmReceiptReviewTests(unittest.TestCase):
         self.assertEqual(adm_input_identity(t), adm_input_identity(t | {"qa/stem/STEM-05.md": A}))
         for path in ("qa/certification/criterion-impact.mjs", "qa/stem/arithmetic-pilot.json", PROMPT):
             self.assertNotEqual(adm_input_identity(t), adm_input_identity(t | {path: B}))
+
+
+class UniMatrixConsumerIdentityTests(unittest.TestCase):
+    def test_uni_matrix_cell_uses_curriculum_head_not_coordinator_main(self):
+        from implementation_audit import matrix_cell_head
+        heads = {"AP": "a" * 40, "UNI": "b" * 40, "PLAY": "c" * 40}
+        branches = {"AP": "main", "UNI": "curriculum/mm110", "PLAY": "main"}
+        self.assertEqual(matrix_cell_head("AP", heads, branches), "b" * 40)
+        self.assertEqual(matrix_cell_head("PLAY", heads, branches), "c" * 40)
+
+    def test_missing_uni_head_never_falls_back_to_coordinator(self):
+        from implementation_audit import matrix_cell_head
+        heads = {"AP": "a" * 40}
+        branches = {"AP": "main", "UNI": "curriculum/mm110"}
+        self.assertIsNone(matrix_cell_head("AP", heads, branches))
+
+    def test_wrong_uni_branch_is_rejected(self):
+        from implementation_audit import matrix_cell_head
+        heads = {"AP": "a" * 40, "UNI": "b" * 40}
+        branches = {"AP": "main", "UNI": "main"}
+        with self.assertRaises(ValueError):
+            matrix_cell_head("AP", heads, branches)
+
+    def test_matrix_validation_rejects_main_head_in_uni_row(self):
+        from implementation_audit import validate_consumer_matrix_identity
+        import implementation_audit as audit
+        cells = []
+        for member in audit.REPOS:
+            for number in range(1, 16):
+                head = "a" * 40 if member == "AP" else "c" * 40
+                branch = "curriculum/mm110" if member == "AP" else "main"
+                cell = {"repository": audit.REPOS[member], "stem": f"STEM-{number:02d}",
+                        "head": head, "branch": branch}
+                cells.append(cell)
+        heads = {"AP": "a" * 40, "UNI": "b" * 40}
+        branches = {"AP": "main", "UNI": "curriculum/mm110"}
+        with self.assertRaises(ValueError):
+            validate_consumer_matrix_identity(cells, heads, branches)
+
+    def test_matrix_validation_accepts_exact_curricular_head_and_branch(self):
+        from implementation_audit import validate_consumer_matrix_identity
+        import implementation_audit as audit
+        cells = []
+        for member in audit.REPOS:
+            for number in range(1, 16):
+                head = "b" * 40 if member == "AP" else "c" * 40
+                branch = "curriculum/mm110" if member == "AP" else "main"
+                cells.append({"repository": audit.REPOS[member], "stem": f"STEM-{number:02d}",
+                              "head": head, "branch": branch})
+        heads = {"AP": "a" * 40, "UNI": "b" * 40}
+        branches = {"AP": "main", "UNI": "curriculum/mm110"}
+        result = validate_consumer_matrix_identity(cells, heads, branches)
+        self.assertEqual(result, {"repository": audit.REPOS["AP"], "branch": "curriculum/mm110",
+                                  "head": "b" * 40, "cells": 15})
