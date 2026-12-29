@@ -989,7 +989,8 @@ def reviewed_uni_receipt_closure(receipt):
              "receipt schema v1/unknown: criterion-level dependency fingerprints are unavailable")
         dependency=receipt.get("dependency_fingerprints") or {}
         families=dependency.get("families") if isinstance(dependency,dict) else None
-        need(dependency.get("schema")=="stem-05-dependency-fingerprint/v1"
+        need(isinstance(dependency,dict)
+             and dependency.get("schema")=="stem-05-dependency-fingerprint/v1"
              and dependency.get("graph_complete") is True
              and isinstance(families,list) and len(families)==67
              and all(isinstance(row,dict) and row.get("complete") is True
