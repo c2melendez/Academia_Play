@@ -9,7 +9,7 @@ import zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "stem"))
-from uni_receipts import observe_receipt, checkpoint_sha, select_push_runs, REPO, BRANCH, SPECS
+from uni_receipts import observe_receipt, checkpoint_sha, select_push_runs, select_suite_run, REPO, BRANCH, SPECS
 
 class UniReceiptTests(unittest.TestCase):
     def fixture(self):
@@ -93,6 +93,50 @@ class UniReceiptTests(unittest.TestCase):
         with self.assertRaises(ValueError):select_push_runs(sha,get)
         with self.assertRaises(ValueError):
             select_push_runs(sha,lambda r,p:{"total_count":2,"workflow_runs":rows})
+
+
+
+    def test_current_contract_job_artifact_can_be_observed_while_workflow_is_in_progress(self):
+        sha="a"*40
+        path,name,test,upload,artifact=SPECS["contracts"]
+        receipt={"checkout":sha,"suite":"contracts","tests_run":1}
+        out=io.BytesIO()
+        with zipfile.ZipFile(out,"w") as z:z.writestr(artifact+".json",json.dumps(receipt))
+        raw=out.getvalue()
+        digest="sha256:"+hashlib.sha256(raw).hexdigest()
+        run={"id":10,"head_sha":sha,"head_branch":BRANCH,"event":"push","path":path,
+             "repository":{"full_name":REPO},"head_repository":{"full_name":REPO},
+             "status":"in_progress","conclusion":None,"run_attempt":2}
+        job={"id":20,"name":name,"status":"completed","conclusion":"success",
+             "steps":[{"name":step,"conclusion":"success"} for step in (test,upload)]}
+        artifact_row={"id":30,"name":artifact,"expired":False,"digest":digest,
+                      "workflow_run":{"id":10,"head_sha":sha,"head_branch":BRANCH}}
+        data={"actions/runs/10":run,
+              "actions/runs/10/attempts/2/jobs?per_page=100":{"total_count":1,"jobs":[job]},
+              "actions/runs/10/artifacts?per_page=100":{"total_count":1,"artifacts":[artifact_row]}}
+        log=f"Artifact {artifact}.zip successfully finalized. Artifact ID 30\nSHA256 digest of uploaded artifact zip is {digest[7:]}".encode()
+        binary={"actions/jobs/20/logs":log,"actions/artifacts/30/zip":raw}
+        with self.assertRaises(ValueError):
+            observe_receipt("contracts",sha,10,lambda r,p:data[p],lambda r,p:binary[p])
+        result,meta=observe_receipt("contracts",sha,10,lambda r,p:data[p],lambda r,p:binary[p],
+                                    allow_in_progress=True)
+        self.assertEqual(sha,result["checkout"])
+        self.assertEqual(30,meta["artifact_id"])
+
+    def test_suite_selector_ignores_in_progress_candidate(self):
+        sha="a"*40
+        path,name,test,upload,artifact=SPECS["browser"]
+        rows=[
+            {"id":10,"head_sha":sha,"head_branch":BRANCH,"event":"push","path":path,
+             "repository":{"full_name":REPO},"head_repository":{"full_name":REPO},
+             "status":"completed","conclusion":"success","run_number":4},
+            {"id":11,"head_sha":sha,"head_branch":BRANCH,"event":"push","path":path,
+             "repository":{"full_name":REPO},"head_repository":{"full_name":REPO},
+             "status":"in_progress","conclusion":None,"run_number":5}]
+        def get(repo,path):
+            self.assertEqual(REPO,repo)
+            return {"total_count":len(rows),"workflow_runs":rows}
+        self.assertEqual(10,select_suite_run("browser",sha,get))
 
 
 class DependencyReceiptComparisonTests(unittest.TestCase):
