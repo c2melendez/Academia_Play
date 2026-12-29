@@ -100,7 +100,8 @@ class DependencyReceiptComparisonTests(unittest.TestCase):
         rows=[{"objective_id":f"mm110-f{i:02d}","family":f"F{i:02d}",
                "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]}
               for i in range(1,68)]
-        m={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,"families":rows}
+        m={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
+           "baseline":{"last_verified_checkpoint_sha":"a"*40},"families":rows}
         baseline={"raw_dependency_fingerprints":m,"raw_receipt_schema":"mm110-suite-receipt/v2"}
         candidate={"raw_dependency_fingerprints":copy.deepcopy(m),"raw_receipt_schema":"mm110-suite-receipt/v2"}
         result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
@@ -116,7 +117,8 @@ class DependencyReceiptComparisonTests(unittest.TestCase):
                "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]}
               for i in range(1,68)]
         candidate={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1",
-                   "graph_complete":True,"families":rows},"raw_receipt_schema":"mm110-suite-receipt/v2"}
+                   "graph_complete":True,"baseline":{"last_verified_checkpoint_sha":"a"*40},
+                   "families":rows},"raw_receipt_schema":"mm110-suite-receipt/v2"}
         baseline={"raw_dependency_fingerprints":None,"raw_receipt_schema":"mm110-suite-receipt/v1"}
         result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
         self.assertFalse(result["graph_complete"])
@@ -132,7 +134,7 @@ class DependencyReceiptComparisonTests(unittest.TestCase):
             rows.append({"objective_id":f"F{i:02d}","family":f"F{i:02d}",
                          "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]})
         changed=copy.deepcopy(rows);changed[0]["fingerprint_sha256"]="d"*64
-        baseline={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,"families":rows}}
+        baseline={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,"baseline":{"last_verified_checkpoint_sha":"a"*40},"families":rows}}
         candidate={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,"families":changed}}
         result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
         impacts={x["objective_id"]:x["impact"] for x in result["comparison"]["family_impacts"]}
@@ -140,3 +142,17 @@ class DependencyReceiptComparisonTests(unittest.TestCase):
         self.assertEqual("INVALIDATED",impacts["F02"])
         self.assertEqual("UNCHANGED",impacts["F03"])
 
+
+    def test_candidate_map_bound_to_different_baseline_fails_closed(self):
+        from uni_receipts import compose_dependency_comparison
+        rows=[{"objective_id":f"mm110-f{i:02d}","family":f"F{i:02d}",
+               "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]}
+              for i in range(1,68)]
+        baseline={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1",
+                   "graph_complete":True,"families":rows}}
+        candidate={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1",
+                   "graph_complete":True,"baseline":{"last_verified_checkpoint_sha":"c"*40},
+                   "families":rows}}
+        result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
+        self.assertFalse(result["graph_complete"])
+        self.assertEqual("UNKNOWN",result["comparison"]["status"])
