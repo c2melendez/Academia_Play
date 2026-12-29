@@ -985,6 +985,19 @@ def reviewed_uni_receipt_closure(receipt):
           "certification_transfer":False,"reuse_authorized":False,
           "current_live_verified_by_ci":False,"closure_authorized":False}
     try:
+        need(receipt.get("schema_version")=="stem-uni-receipts/v2",
+             "receipt schema v1/unknown: criterion-level dependency fingerprints are unavailable")
+        dependency=receipt.get("dependency_fingerprints") or {}
+        families=dependency.get("families") if isinstance(dependency,dict) else None
+        need(dependency.get("schema")=="stem-05-dependency-fingerprint/v1"
+             and dependency.get("graph_complete") is True
+             and isinstance(families,list) and len(families)==67
+             and all(isinstance(row,dict) and row.get("complete") is True
+                     and row.get("fingerprint_sha256") for row in families)
+             and isinstance(dependency.get("baseline"),dict)
+             and isinstance(dependency.get("head"),dict)
+             and isinstance(dependency.get("candidate"),dict),
+             "criterion-level dependency fingerprints missing or incomplete")
         need(isinstance(receipt,dict) and receipt.get("status")=="OBSERVED"
              and receipt.get("authority")=="DIAGNOSTIC_ONLY_NO_PASS"
              and receipt.get("selection")=="PINNED_PRIOR_VERIFIED_CHECKPOINT",
@@ -1685,7 +1698,7 @@ def native_observations(member, branch, doc):
 
 def reconcile_profiles(get, heads, branches, trees, cells):
     """Use pinned reads only. No workflow search, dispatch or re-adjudication."""
-    summarize_matrix(cells)
+    summarize_matrix(cells,heads,branches)
     for cell in cells:
         cell.pop("native_observation", None)
     profiles = {}
@@ -1754,6 +1767,15 @@ def reconcile_profiles(get, heads, branches, trees, cells):
             "coordinator": heads.get("AP"), "profiles": profiles, "members": members}
 
 
+def matrix_cell_head(member, heads, branches):
+    """Bind Academia_Play matrix cells to curriculum/mm110, not coordinator main."""
+    if member == "AP":
+        need(branches.get("AP") == "main", "wrong UNI coordinator branch")
+        need(branches.get("UNI") == "curriculum/mm110", "wrong UNI consumer branch")
+        return heads.get("UNI")
+    return heads.get(member)
+
+
 def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
     need(isinstance(index,int) and 1<=index<=15,"unsupported STEM mechanism index")
     scope,required,gap=(SCOPE[member][index-1] if index<=8
@@ -1796,7 +1818,7 @@ def summarize_cells(cells):
     counts=Counter(x["state"] for x in cells)
     return {k:counts[k] for k in STATES}
 
-def summarize_matrix(cells):
+def summarize_matrix(cells, heads=None, branches=None):
     """Validate the 75-cell view while keeping the historical 40 series separate."""
     expected={(repo,f"STEM-{i:02d}") for repo in REPOS.values() for i in range(1,16)}
     keys={(x.get("repository"),x.get("stem")) for x in cells if isinstance(x,dict)}
@@ -1805,11 +1827,27 @@ def summarize_matrix(cells):
     base=[x for x in cells if int(x["stem"].split("-")[1])<=8]
     extended=[x for x in cells if int(x["stem"].split("-")[1])>8]
     need(len(base)==40 and len(extended)==35,"matrix series partition mismatch")
+    uni_consumer=None
+    if heads is not None or branches is not None:
+        need(isinstance(heads,dict) and isinstance(branches,dict),"incomplete branch identity inputs")
+        need(branches.get("AP")=="main" and branches.get("UNI")=="curriculum/mm110",
+             "UNI coordinator/consumer branch identity mismatch")
+        uni_rows=[x for x in cells if x.get("repository")==REPOS["AP"]]
+        need(len(uni_rows)==15,"UNI matrix row must contain exactly 15 cells")
+        uni_head=heads.get("UNI")
+        need(isinstance(uni_head,str) and re.fullmatch(r"[0-9a-f]{40}",uni_head),
+             "missing exact UNI consumer HEAD")
+        need(all(x.get("head")==uni_head and x.get("branch")=="curriculum/mm110" for x in uni_rows),
+             "UNI matrix row is not bound to curriculum/mm110")
+        uni_consumer={"repository":REPOS["AP"],"branch":"curriculum/mm110","head":uni_head,"cells":15}
     def counts(rows):
         c=Counter(x["state"] for x in rows)
         return {k:c[k] for k in STATES}
-    return {"base_total":40,"extended_total":35,"total":75,
+    result={"base_total":40,"extended_total":35,"total":75,
             "counts":counts(cells),"counts_base":counts(base),"counts_extended":counts(extended)}
+    if uni_consumer is not None:
+        result["uni_consumer"]=uni_consumer
+    return result
 
 def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     get=AuditReads(get)
@@ -1948,7 +1986,9 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     for member in REPOS:
         obs=observation(member,heads.get(member),adm,sci,uni,s19,heads.get("UNI")) if heads.get(member) else None
         for index in range(1,16):
-            cell=derive_cell(member,index,(),trees,policies.get(member),obs,s19,heads.get(member))
+            cell_head=matrix_cell_head(member,heads,branches)
+            cell=derive_cell(member,index,(),trees,policies.get(member),obs,s19,cell_head)
+            cell["branch"]=branches["UNI"] if member=="AP" else branches.get(member)
             if index==1:
                 review=contracts.get(member,{})
                 cell["evidence"]=review
@@ -1993,7 +2033,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
             if member=="AP" and index>8:
                 apply_uni_extended_closure(cell,index,trees)
             (extended_cells if index>8 else cells).append(cell)
-    matrix=summarize_matrix(cells+extended_cells)
+    matrix=summarize_matrix(cells+extended_cells,heads,branches)
     report = {"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE","observed_at":datetime.now(timezone.utc).isoformat(),
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
             "provider_reads":get.metrics(),
