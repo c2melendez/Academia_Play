@@ -2,8 +2,13 @@
 Preserve historical depth labels; neither a declared CI label nor a successful
 contract suite proves academic, empirical, manual or source acceptance.
 """
+import hashlib
 import json
+import os
+import platform
 import re
+import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -634,14 +639,238 @@ def expansion_runtime_inventory(adopted_design,revision,route_bank,active_bank,r
             "official_denominator":None,"families":rows,
             "limitations":"Separate P19 cohort; one enrichment overlaps the core scope. No additive competency denominator, acceptance, gate promotion or automatic new evidence."}
 
+def _git_head(repo_root):
+    result=subprocess.run(["git","rev-parse","HEAD"],cwd=repo_root,text=True,
+                          stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False)
+    require(result.returncode==0 and re.fullmatch(r"[0-9a-f]{40}",result.stdout.strip()),
+            "cannot resolve exact dependency-fingerprint checkout")
+    return result.stdout.strip()
+
+
+def _file_blob_ref(path,repo_root):
+    path=Path(path)
+    if not path.is_file():
+        return None
+    raw=path.read_bytes()
+    git_blob=hashlib.sha1(b"blob "+str(len(raw)).encode("ascii")+b"\0"+raw).hexdigest()
+    return {"path":path.relative_to(repo_root).as_posix(),"git_blob_sha":git_blob,
+            "sha256":hashlib.sha256(raw).hexdigest(),"size_bytes":len(raw)}
+
+
+def _dependency_file_index(repo_root):
+    roots=(ROOT/"scripts",ROOT/"pilot",ROOT/"tests",ROOT/"docs/mm110",ROOT/"schemas")
+    suffixes={".py",".json",".js",".html",".css",".md",".yml",".yaml",".toml",".txt"}
+    result=[]
+    for root in roots:
+        if not root.exists():
+            continue
+        for path in sorted(root.rglob("*")):
+            if not path.is_file() or path.suffix.lower() not in suffixes:
+                continue
+            if any(part in {".git","__pycache__","node_modules",".venv"} for part in path.parts):
+                continue
+            ref=_file_blob_ref(path,repo_root)
+            if ref is None:
+                continue
+            try:
+                text=path.read_text(encoding="utf8",errors="ignore")
+            except OSError:
+                text=""
+            result.append((path,text,ref))
+    return result
+
+
+def _matched_refs(index,tokens,allowed_roots):
+    tokens=tuple(sorted({str(t) for t in tokens if isinstance(t,str) and t}))
+    found=[]
+    for path,text,ref in index:
+        if not any(path.is_relative_to(root) for root in allowed_roots):
+            continue
+        if any(token in path.name or token in text for token in tokens):
+            found.append(ref)
+    return found
+
+
+def _canonical_fingerprint(value):
+    raw=json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode("utf8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,support,guides,
+                                  checkout,baseline_sha,candidate_sha=None,repo_root=None):
+    """Fingerprint each UNI family across contract, oracle, fixture, component and environment.
+
+    This is diagnostic dependency evidence, not an acceptance ledger. Missing
+    source-to-consumer edges make the graph incomplete and block selective reuse.
+    """
+    repo_root=Path(repo_root or ROOT.parent).resolve()
+    require(re.fullmatch(r"[0-9a-f]{40}",str(checkout or "")) is not None,
+            "invalid dependency-fingerprint HEAD")
+    require(re.fullmatch(r"[0-9a-f]{40}",str(baseline_sha or "")) is not None,
+            "invalid dependency-fingerprint baseline")
+    candidate_sha=candidate_sha or os.environ.get("GITHUB_SHA") or checkout
+    require(re.fullmatch(r"[0-9a-f]{40}",str(candidate_sha or "")) is not None,
+            "invalid dependency-fingerprint candidate")
+    objectives=indexed(manifest["objectives"],"objective_id")
+    modules=indexed(manifest["modules"],"module_id")
+    traces=indexed(trace["families"],"objective_id")
+    activities=indexed(manifest["activities"],"activity_id")
+    routes=indexed(manifest["routes"],"route_id")
+    oracles=indexed(manifest["oracles"],"oracle_id")
+    shared_paths=[*(ROOT/"docs/mm110").glob("*.json")]
+    for rel in (
+        "scripts/mm110_closure_inventory.py","scripts/mm110_acceptance_receipts.py",
+        "scripts/mm110_transfer_inventory.py","scripts/mm110_f01_session.py",
+        "scripts/mm110_f01_oracle.py","scripts/mm110_f01_oracle_worker.py",
+        "scripts/mm110_expansion_foundations.py","scripts/mm110_expansion_route.py",
+        "scripts/mm110_expansion_exam.py","scripts/mm110_expansion_oracle.py",
+        "stem/uni_receipts.py","requirements-dev.txt",
+    ):
+        shared_paths.append(ROOT/rel)
+    shared_paths.extend((repo_root/"infra/requirements-f01.txt",
+                         repo_root/".github/workflows/academia-play-contracts.yml",
+                         repo_root/".github/workflows/f01-browser.yml"))
+    shared=[]
+    missing_shared=[]
+    for path in sorted({Path(p) for p in shared_paths},key=lambda p:str(p)):
+        ref=_file_blob_ref(path,repo_root)
+        if ref is None:
+            missing_shared.append(str(path))
+        else:
+            shared.append(ref)
+    shared_fingerprint=_canonical_fingerprint(shared)
+    index=_dependency_file_index(repo_root)
+    script_roots=(ROOT/"scripts",ROOT/"pilot")
+    fixture_roots=(ROOT/"tests",ROOT/"pilot")
+    component_roots=(ROOT/"pilot",ROOT/"scripts")
+    route_roots=(ROOT/"pilot",ROOT/"scripts",ROOT/"docs/mm110")
+    design_roots=(ROOT/"docs/mm110",ROOT/"docs")
+    rows=[]
+    for row in packet.get("families",[]):
+        oid=row["objective_id"]
+        obj=objectives[oid]
+        module=modules[row["module_id"]]
+        tr=traces[oid]
+        activity=activities[tr["activity_id"]]
+        route=routes[row["route_id"]]
+        oracle=oracles[row["oracle_id"]]
+        diagnostic_oracle=oracles.get(row["diagnostic_oracle_id"],{})
+        component_ids=[c["component_id"] for c in row["diagnostic_components"]]
+        fixture_ids=list(oracle.get("fixture_ids",[]))
+        scenario_ids=list(row["scenario_ids"])
+        item_ids=[item for values in row["registered_items_by_role"].values() for item in values]
+        module_tokens=[row["module_id"],oid,row["family"]]
+        oracle_tokens=[row["oracle_id"],row["diagnostic_oracle_id"]]
+        fixture_tokens=fixture_ids+scenario_ids+item_ids
+        module_files=_matched_refs(index,module_tokens,(ROOT/"scripts",ROOT/"pilot",ROOT/"tests"))
+        oracle_files=_matched_refs(index,oracle_tokens,script_roots)
+        # The core oracle engines are shared when an oracle ID is data-driven
+        # and therefore is not repeated as a literal in its implementation.
+        if not oracle_files:
+            oracle_files=[ref for path,_,ref in index
+                          if path.parent==ROOT/"scripts" and "oracle" in path.name.lower()]
+        fixture_files=_matched_refs(index,fixture_tokens,fixture_roots)
+        component_files=_matched_refs(index,component_ids,component_roots)
+        route_files=_matched_refs(index,[row["route_id"],row["route_path"]],route_roots)
+        design_path=row["design_reference"].get("design_path","")
+        design_files=_matched_refs(index,[design_path],design_roots) if design_path else []
+        missing=[]
+        if not module_files:missing.append("module_implementation")
+        if not oracle_files:missing.append("oracle_implementation")
+        if not fixture_files:missing.append("fixtures_or_scenarios")
+        if not component_files:missing.append("diagnostic_components")
+        if not route_files:missing.append("route_consumer")
+        if not design_files:missing.append("approved_design_source")
+        if not row.get("source_refs"):missing.append("source_fingerprints")
+        if not row.get("prerequisite_ids",obj.get("prerequisite_ids",[])) and obj.get("prerequisite_ids"):
+            missing.append("prerequisite_edges")
+        family_payload={
+            "family":row["family"],"objective_id":oid,"module_id":row["module_id"],
+            "prerequisite_ids":list(obj.get("prerequisite_ids",[])),
+            "module_dependencies":list(module.get("depends_on",[])),
+            "activity_id":tr["activity_id"],"activity_variants":activity.get("variants",[]),
+            "route_id":row["route_id"],"route_path":row["route_path"],
+            "oracle_id":row["oracle_id"],"oracle_contract":oracle,
+            "diagnostic_oracle_id":row["diagnostic_oracle_id"],
+            "diagnostic_oracle_contract":diagnostic_oracle,
+            "fixture_ids":fixture_ids,"scenario_ids":scenario_ids,
+            "component_ids":component_ids,"registered_items_by_role":row["registered_items_by_role"],
+            "source_refs":row["source_refs"],"design_reference":row["design_reference"],
+            "depth_record":row["depth_record"],"scope_questions":row["scope_questions"],
+            "support_links":row["support_links"],
+            "files":{"module":module_files,"oracle":oracle_files,"fixtures":fixture_files,
+                     "components":component_files,"route":route_files,"design":design_files},
+            "shared_fingerprint_sha256":shared_fingerprint,
+        }
+        family_sha=_canonical_fingerprint(family_payload)
+        rows.append({**family_payload,"fingerprint_sha256":family_sha,
+                     "complete":not missing and not missing_shared,"missing":missing+(
+                         ["shared_contract_or_environment"] if missing_shared else [])})
+    require(len(rows)==67 and len({r["objective_id"] for r in rows})==67,
+            "dependency fingerprint family inventory mismatch")
+    branch=os.environ.get("GITHUB_HEAD_REF") or os.environ.get("GITHUB_REF_NAME")
+    return {"schema":"stem-05-dependency-fingerprint/v1",
+            "authority":"DEPENDENCY_FINGERPRINT_DIAGNOSTIC_ONLY_NO_PASS",
+            "graph_complete":not missing_shared and all(r["complete"] for r in rows),
+            "baseline":{"last_verified_checkpoint_sha":baseline_sha,"source":"continuity.qa_ci_verified_sha"},
+            "head":{"checkout_sha":checkout,"branch":branch,"source":"git rev-parse HEAD"},
+            "candidate":{"checkout_sha":candidate_sha,"branch":branch,"source":"GITHUB_SHA_or_HEAD"},
+            "shared_dependencies":shared,"shared_fingerprint_sha256":shared_fingerprint,
+            "shared_missing":missing_shared,"families":rows,
+            "limitations":"A missing edge, unresolved oracle/fixture/component/route/design source or shared dependency makes the graph incomplete; no selective reuse is authorized."}
+
+
+def compare_dependency_fingerprints(baseline,candidate):
+    """Compare two complete 67-family maps and propagate changed prerequisites."""
+    if not isinstance(baseline,dict) or not isinstance(candidate,dict):
+        return {"complete":False,"status":"UNKNOWN","family_impacts":[],"reason":"missing baseline or candidate map"}
+    b=baseline.get("families");c=candidate.get("families")
+    if (baseline.get("schema")!="stem-05-dependency-fingerprint/v1"
+        or candidate.get("schema")!="stem-05-dependency-fingerprint/v1"
+        or baseline.get("graph_complete") is not True or candidate.get("graph_complete") is not True
+        or not isinstance(b,list) or not isinstance(c,list) or len(b)!=67 or len(c)!=67):
+        return {"complete":False,"status":"UNKNOWN","family_impacts":[],"reason":"dependency graph incomplete"}
+    bm={x.get("objective_id"):x for x in b if isinstance(x,dict)}
+    cm={x.get("objective_id"):x for x in c if isinstance(x,dict)}
+    if len(bm)!=67 or len(cm)!=67 or set(bm)!=set(cm):
+        return {"complete":False,"status":"UNKNOWN","family_impacts":[],"reason":"baseline/candidate family identity mismatch"}
+    direct={oid for oid in bm if bm[oid].get("fingerprint_sha256")!=cm[oid].get("fingerprint_sha256")}
+    affected=set(direct)
+    changed=True
+    while changed:
+        changed=False
+        for oid,row in cm.items():
+            if oid not in affected and set(row.get("prerequisite_ids",[]))&affected:
+                affected.add(oid);changed=True
+    impacts=[]
+    for oid in sorted(cm):
+        impacts.append({"objective_id":oid,"family":cm[oid].get("family"),
+                        "baseline_fingerprint_sha256":bm[oid].get("fingerprint_sha256"),
+                        "candidate_fingerprint_sha256":cm[oid].get("fingerprint_sha256"),
+                        "direct_change":oid in direct,
+                        "impact":"INVALIDATED" if oid in affected else "UNCHANGED"})
+    return {"complete":True,"status":"COMPLETE","family_impacts":impacts,
+            "directly_changed_objectives":sorted(direct),
+            "invalidated_objectives":sorted(affected),
+            "unchanged_objectives":sorted(set(cm)-affected)}
+
+
 def native_active_review_packet():
     from mm110_transfer_inventory import banks,RESERVED
     from mm110_f01_session import ALL_TRANSFER
     from mm110_expansion_foundations import design,REVISION,CASES
     from mm110_expansion_route import BANK,ACTIVE_BANK,RETIRED
     from mm110_expansion_exam import BANK as EXAMS
-    packet=active_review_packet(*review_inputs(),list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
+    inputs=review_inputs()
+    packet=active_review_packet(*inputs,list(banks()),set(ALL_TRANSFER),{i["id"] for i in RESERVED})
     packet["expansion_runtime"]=expansion_runtime_inventory(design(),REVISION,BANK,ACTIVE_BANK,RETIRED,EXAMS,CASES)
+    repo_root=ROOT.parent
+    checkout=_git_head(repo_root)
+    continuity=json.loads((repo_root/"continuity.json").read_text(encoding="utf8"))
+    baseline=continuity.get("qa_ci_verified_sha")
+    packet["checkout"]=checkout
+    packet["dependency_fingerprints"]=dependency_fingerprint_packet(
+        packet,*inputs,checkout,baseline,os.environ.get("GITHUB_SHA") or checkout,repo_root)
     return packet
 
 def attach_review_evidence(packet, manifest, scope, lab, depths, receipts, checkout, contract_log, browser_log):
