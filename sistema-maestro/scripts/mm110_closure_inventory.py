@@ -755,10 +755,10 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
         route=routes[row["route_id"]]
         oracle=oracles[row["oracle_id"]]
         diagnostic_oracle=oracles.get(row["diagnostic_oracle_id"],{})
-        component_ids=[c["component_id"] for c in row["diagnostic_components"]]
+        component_ids=[c["component_id"] for c in (row.get("diagnostic_components") or [])]
         fixture_ids=list(oracle.get("fixture_ids",[]))
         scenario_ids=list(row["scenario_ids"])
-        item_ids=[item for values in row["registered_items_by_role"].values() for item in values]
+        item_ids=[item for values in (row.get("registered_items_by_role") or {}).values() for item in values]
         module_tokens=[row["module_id"],oid,row["family"]]
         oracle_tokens=[row["oracle_id"],row["diagnostic_oracle_id"]]
         fixture_tokens=fixture_ids+scenario_ids+item_ids
@@ -787,8 +787,8 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
         family_payload={
             "family":row["family"],"objective_id":oid,"module_id":row["module_id"],
             "prerequisite_ids":list(obj.get("prerequisite_ids",[])),
-            "module_dependencies":list(module.get("depends_on",[])),
-            "activity_id":tr["activity_id"],"activity_variants":activity.get("variants",[]),
+            "module_dependencies":list((module.get("depends_on") or [])),
+            "activity_id":tr["activity_id"],"activity_variants":(activity.get("variants") or []),
             "route_id":row["route_id"],"route_path":row["route_path"],
             "oracle_id":row["oracle_id"],"oracle_contract":oracle,
             "diagnostic_oracle_id":row["diagnostic_oracle_id"],
@@ -830,9 +830,15 @@ def compare_dependency_fingerprints(baseline,candidate):
         or baseline.get("graph_complete") is not True or candidate.get("graph_complete") is not True
         or not isinstance(b,list) or not isinstance(c,list) or len(b)!=67 or len(c)!=67):
         return {"complete":False,"status":"UNKNOWN","family_impacts":[],"reason":"dependency graph incomplete"}
+    valid=lambda rows: all(isinstance(x,dict) and x.get("complete") is True
+                          and isinstance(x.get("fingerprint_sha256"),str)
+                          and re.fullmatch(r"[0-9a-f]{64}",x["fingerprint_sha256"])
+                          for x in rows)
+    if not valid(b) or not valid(c):
+        return {"complete":False,"status":"UNKNOWN","family_impacts":[],"reason":"one or more family fingerprints are incomplete"}
     bm={x.get("objective_id"):x for x in b if isinstance(x,dict)}
     cm={x.get("objective_id"):x for x in c if isinstance(x,dict)}
-    if len(bm)!=67 or len(cm)!=67 or set(bm)!=set(cm):
+    if len(bm)!=67 or len(cm)!=67 or None in bm or None in cm or set(bm)!=set(cm):
         return {"complete":False,"status":"UNKNOWN","family_impacts":[],"reason":"baseline/candidate family identity mismatch"}
     direct={oid for oid in bm if bm[oid].get("fingerprint_sha256")!=cm[oid].get("fingerprint_sha256")}
     affected=set(direct)
