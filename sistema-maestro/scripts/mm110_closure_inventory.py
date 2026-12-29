@@ -719,7 +719,7 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
     activities=indexed(manifest["activities"],"activity_id")
     routes=indexed(manifest["routes"],"route_id")
     oracles=indexed(manifest["oracles"],"oracle_id")
-    shared_paths=[*(ROOT/"docs/mm110").glob("*.json")]
+    shared_paths=[*(ROOT/"schemas").glob("*.json")]
     for rel in (
         "scripts/mm110_closure_inventory.py","scripts/mm110_acceptance_receipts.py",
         "scripts/mm110_transfer_inventory.py","scripts/mm110_f01_session.py",
@@ -750,7 +750,7 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
     script_roots=(ROOT/"scripts",ROOT/"pilot")
     fixture_roots=(ROOT/"tests",ROOT/"pilot")
     component_roots=(ROOT/"pilot",ROOT/"scripts")
-    route_roots=(ROOT/"pilot",ROOT/"scripts",ROOT/"docs/mm110")
+    route_roots=(ROOT/"pilot",ROOT/"scripts")
     design_roots=(ROOT/"docs/mm110",ROOT/"docs")
     rows=[]
     for row in packet.get("families",[]):
@@ -780,13 +780,31 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
         component_files=_matched_refs(index,component_ids,component_roots)
         route_files=_matched_refs(index,[row["route_id"],row["route_path"]],route_roots)
         design_path=row["design_reference"].get("design_path","")
-        design_files=_matched_refs(index,[design_path],design_roots) if design_path else []
+        design_files=[]
+        if design_path:
+            design_candidate=Path(design_path)
+            candidates=[design_candidate] if design_candidate.is_absolute() else [
+                repo_root/design_candidate,ROOT/design_candidate,ROOT/"docs"/design_candidate,
+                ROOT/"pilot"/design_candidate]
+            for candidate_path in candidates:
+                ref=_file_blob_ref(candidate_path,repo_root)
+                if ref is not None:
+                    design_files=[ref];break
+        if not design_files:
+            design_blob=row["design_reference"].get("design_blob")
+            approved_sha=row["design_reference"].get("approved_sha256")
+            if isinstance(design_blob,str) and re.fullmatch(r"[0-9a-f]{40}",design_blob) and isinstance(approved_sha,str):
+                blob=subprocess.run(["git","cat-file","blob",design_blob],cwd=repo_root,
+                                    stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False)
+                if blob.returncode==0 and hashlib.sha256(blob.stdout).hexdigest()==approved_sha:
+                    design_files=[{"path":design_path,"git_blob_sha":design_blob,
+                                   "sha256":approved_sha,"size_bytes":len(blob.stdout)}]
         missing=[]
         if not module_files:missing.append("module_implementation")
         if not oracle_files:missing.append("oracle_implementation")
         if not fixture_files:missing.append("fixtures_or_scenarios")
         if not component_files:missing.append("diagnostic_components")
-        if not route_files:missing.append("route_consumer")
+        if not row.get("route_id") or not route:missing.append("route_consumer")
         if not design_files:missing.append("approved_design_source")
         if not row.get("source_refs"):missing.append("source_fingerprints")
         if not row.get("prerequisite_ids",obj.get("prerequisite_ids",[])) and obj.get("prerequisite_ids"):
@@ -797,6 +815,9 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
             "module_dependencies":list((module.get("depends_on") or [])),
             "module_objective_ids":list(module.get("objective_ids") or []),
             "acceptance_test_ids":list(module.get("acceptance_test_ids") or []),
+            "objective_contract":obj,"module_contract":module,
+            "trace_contract":tr,"activity_contract":activity,"route_contract":route,
+            "lab_contract":lab,
             "activity_id":tr["activity_id"],"activity_variants":(activity.get("variants") or []),
             "route_id":row["route_id"],"route_path":row["route_path"],
             "oracle_id":row["oracle_id"],"oracle_contract":oracle,
