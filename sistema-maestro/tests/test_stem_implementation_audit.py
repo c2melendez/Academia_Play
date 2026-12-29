@@ -70,7 +70,9 @@ class ImplementationAuditTests(unittest.TestCase):
                 rows.append(cell)
         matrix=summarize_matrix(rows,heads,branches)
         self.assertEqual(matrix["uni_consumer"],
-                         {"repository":REPOS["AP"],"branch":"curriculum/mm110","head":B,"cells":15})
+                         {"repository":REPOS["AP"],"branch":"curriculum/mm110",
+                          "expected_branch":"curriculum/mm110","coordinator_branch":"main",
+                          "identity":"MATCHED","head":B,"cells":15})
         self.assertTrue(all(x["head"]==B and x["branch"]=="curriculum/mm110"
                             for x in rows if x["repository"]==REPOS["AP"]))
 
@@ -88,8 +90,15 @@ class ImplementationAuditTests(unittest.TestCase):
                 rows.append(cell)
         with self.assertRaises(ValueError):
             summarize_matrix(rows,heads,branches)
-        with self.assertRaises(ValueError):
-            matrix_cell_head("AP",heads,{**branches,"UNI":"main"})
+        self.assertEqual(matrix_cell_head("AP",heads,{**branches,"UNI":"main"}),B)
+        wrong_branch_rows=[]
+        for member in REPOS:
+            for number in range(1,16):
+                cell=derive_cell(member,number,(),{member:{}},None,None,{},matrix_cell_head(member,heads,branches))
+                cell["branch"]="main" if member=="AP" else branches[member]
+                wrong_branch_rows.append(cell)
+        self.assertEqual(summarize_matrix(wrong_branch_rows,heads,{**branches,"UNI":"main"})["uni_consumer"]["identity"],
+                         "REVIEW_REQUIRED")
         self.assertIsNone(matrix_cell_head("AP",{"AP":A},branches))
 
     def test_uni_sac_drives_advisory_work_only_for_the_observed_head(self):
@@ -179,10 +188,13 @@ class ImplementationAuditTests(unittest.TestCase):
             },
             "UNI": {PROMPT: m.UNI_V6_ENTRY},
         }
-        cells = [
-            m.derive_cell(repo, i, (), {repo: {}}, None, None, {}, A)
-            for repo in m.REPOS for i in range(1, 16)
-        ]
+        cells = []
+        for repo in m.REPOS:
+            for i in range(1, 16):
+                cell_head=m.matrix_cell_head(repo,heads,branches)
+                cell=m.derive_cell(repo,i,(),{repo:{}},None,None,{},cell_head)
+                cell["branch"]="curriculum/mm110" if repo=="AP" else branches.get(repo)
+                cells.append(cell)
         self.assertEqual(len(cells), 75)
         result = m.reconcile_profiles(lambda *args: {}, heads, branches, trees, cells)
         uni = result["members"]["UNI"]
@@ -1401,16 +1413,25 @@ class ReconciliationTests(unittest.TestCase):
     def test_identity_is_scoped_and_does_not_promote(self):
         import implementation_audit as audit
         import json
-        rows = [derive_cell(m, n, (), {}, None, None, {}, A)
-                for m in REPOS for n in range(1, 16)]
         trees = {"AP": {audit.ROOT+"v2.2/PROMPT_"+k+".md": v
                         for k, v in audit.PROFILE_BLOBS.items()}}
         for m, entry in audit.PROFILE_ENTRIES.items():
             trees[m] = {SCI_PROMPT if m in ("LITE", "PLUS") else PROMPT: entry}
         heads = dict.fromkeys(trees, A)
+        heads["UNI"] = B
         branches = dict.fromkeys(trees, "main")
         branches["UNI"] = "curriculum/mm110"
         branches["LITE"] = branches["PLUS"] = "qa/syntax-audit-in625-a1"
+        def build_rows():
+            result=[]
+            for member in REPOS:
+                for number in range(1,16):
+                    cell_head=audit.matrix_cell_head(member,heads,branches)
+                    cell=derive_cell(member,number,(),{},None,None,{},cell_head)
+                    cell["branch"]="curriculum/mm110" if member=="AP" else branches.get(member)
+                    result.append(cell)
+            return result
+        rows=build_rows()
         native = {"repository": REPOS["PLAY"], "schema": 1,
                   "authority": "STEM_V22_COORDINATION_OBSERVATION_ONLY_NO_PASS",
                   "cells": [{"mechanism": f"STEM-{i:02d}", "estado_legacy": "IMPLEMENTADO",
@@ -1422,6 +1443,7 @@ class ReconciliationTests(unittest.TestCase):
             reads.append((repo, path))
             return source
         def check():
+            rows[:] = build_rows()
             return audit.reconcile_profiles(get, heads, branches, trees, rows)["members"]
         result = check()
         self.assertEqual(reads, [(REPOS["PLAY"], "contents/"+audit.NATIVE_ADM+"?ref="+A)])
