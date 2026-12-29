@@ -30,7 +30,7 @@ def complete_page(payload, key):
     need(isinstance(rows, list) and payload["total_count"] == len(rows), "incomplete provider page")
     return rows
 
-def observe_receipt(suite, sha, run_id, get=get_json, fetch=get_bytes, logs=None):
+def observe_receipt(suite, sha, run_id, get=get_json, fetch=get_bytes, logs=None, allow_in_progress=False):
     path, job_name, test_step, upload_step, artifact_name = SPECS[suite]
     need(type(run_id) is int and run_id > 0, "invalid run id")
     run = get(REPO, f"actions/runs/{run_id}")
@@ -39,7 +39,8 @@ def observe_receipt(suite, sha, run_id, get=get_json, fetch=get_bytes, logs=None
          and run.get("path", "").split("@", 1)[0] == path
          and (run.get("repository") or {}).get("full_name") == REPO
          and (run.get("head_repository") or {}).get("full_name") == REPO
-         and run.get("status") == "completed" and run.get("conclusion") == "success",
+         and ((run.get("status") == "completed" and run.get("conclusion") == "success")
+              or (allow_in_progress and run.get("status") == "in_progress")),
          "run identity or conclusion mismatch")
     attempt = run.get("run_attempt")
     need(type(attempt) is int and attempt > 0, "invalid run attempt")
@@ -72,12 +73,13 @@ def observe_receipt(suite, sha, run_id, get=get_json, fetch=get_bytes, logs=None
     return receipt, {"run_id": run_id, "attempt": attempt, "job_id": jid, "artifact_id": aid,
                      "digest": digest, "tests_run": receipt.get("tests_run")}
 
-def observe(sha, contracts, browser, get=get_json, fetch=get_bytes):
+def observe(sha, contracts, browser, get=get_json, fetch=get_bytes, allow_in_progress_contract=False):
     need(isinstance(sha, str) and SHA.fullmatch(sha), "invalid checkout")
     manifest, blob = read_pinned_json(lambda path: get(REPO, path), sha, MANIFEST)
     receipts, provenance, logs = [], {}, {}
     for suite, run_id in (("contracts", contracts), ("browser", browser)):
-        receipt, meta = observe_receipt(suite, sha, run_id, get, fetch, logs)
+        receipt, meta = observe_receipt(suite, sha, run_id, get, fetch, logs,
+                                        allow_in_progress=allow_in_progress_contract and suite=="contracts")
         receipts.append(receipt)
         provenance[suite] = meta
     result = project(manifest, receipts, sha)
@@ -144,6 +146,23 @@ def select_push_runs(sha,get=get_json):
     need(len(set(ids.values()))==len(SPECS),"duplicate run identity")
     return ids
 
+def select_suite_run(suite,sha,get=get_json):
+    need(suite in SPECS and isinstance(sha,str) and SHA.fullmatch(sha),"invalid suite checkout")
+    path,job_name,test_step,upload_step,artifact_name=SPECS[suite]
+    query=urlencode({"head_sha":sha,"event":"push","branch":BRANCH,"per_page":100})
+    runs=complete_page(get(REPO,"actions/runs?"+query),"workflow_runs")
+    matches=[r for r in runs if r.get("head_sha")==sha and r.get("head_branch")==BRANCH
+             and r.get("event")=="push" and r.get("path","").split("@",1)[0]==path
+             and (r.get("repository") or {}).get("full_name")==REPO
+             and (r.get("head_repository") or {}).get("full_name")==REPO
+             and r.get("status")=="completed" and r.get("conclusion")=="success"]
+    need(matches,"no completed successful push for "+suite)
+    run=max(matches,key=lambda r:(r.get("run_number",0),r.get("run_attempt",0)))
+    run_id=run.get("id")
+    need(type(run_id) is int and run_id>0,"invalid run id for "+suite)
+    return run_id
+
+
 def compose_dependency_comparison(baseline_result,candidate_result,baseline_sha,head_sha):
     baseline_map=baseline_result.get("raw_dependency_fingerprints")
     candidate_map=candidate_result.get("raw_dependency_fingerprints")
@@ -172,8 +191,17 @@ def observe_checkpoint(checkpoint,get=get_json,fetch=get_bytes):
     if head_sha==baseline_sha:
         candidate_result=baseline_result
     else:
-        head_runs=select_push_runs(head_sha,get)
-        candidate_result=observe(head_sha,head_runs["contracts"],head_runs["browser"],get,fetch)
+        current_sha=os.environ.get("GITHUB_SHA")
+        current_run=os.environ.get("GITHUB_RUN_ID")
+        if current_sha==head_sha and current_run and current_run.isdigit():
+            contract_run=int(current_run)
+            browser_run=select_suite_run("browser",head_sha,get)
+            candidate_result=observe(head_sha,contract_run,browser_run,get,fetch,
+                                     allow_in_progress_contract=True)
+        else:
+            contract_run=select_suite_run("contracts",head_sha,get)
+            browser_run=select_suite_run("browser",head_sha,get)
+            candidate_result=observe(head_sha,contract_run,browser_run,get,fetch)
     dependency=compose_dependency_comparison(baseline_result,candidate_result,baseline_sha,head_sha)
     result=dict(candidate_result)
     result["schema_version"]="stem-uni-receipts/v2" if dependency["graph_complete"] else "stem-uni-receipts/v1"
