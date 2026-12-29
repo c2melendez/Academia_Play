@@ -34,5 +34,11 @@ Auditoría acotada al mecanismo seleccionado. Observación técnica; no concede 
 - H-04-UNI-03 · la selección del perfil revisado (`reviewed_successor`) depende de coincidencia exacta de blobs congelados (`PLAY_PILOT_FILES`/`PLAY_M0_V3_FILES`); cualquier cambio en `qa_m0.py` o `verify_m0_report.py` invalida la selección del perfil.
 - H-04-UNI-04 · no existe recibo E1 exacto de UNI para STEM-04 en el corte actual; la celda proyectada lee `NO_VERIFICADO`.
 
+### Revalidación de la base revisada (29 dic 2026)
+- `mm110_closure_inventory.py`: blob revalidado de `acc91be…` a `b3cc0ea…` (cambio material: `platform_scope_decision` + `TEST_END`→`TEST_START`; verificado por `test_mm110_closure_inventory.py` 17 passed). La base revisada vuelve a `IMPLEMENTATION_SCOPE_VERIFIED`.
+- `runner_evidence.py` + `test_stem_runner_evidence.py` añadidos a los blobs revisados de STEM-04 (decisión: sí, porque el mecanismo 04 es verificación de runner nativo y la base anterior no cubría el instrumento). Transitive deps (`pilot.py`, `adm_evidence.py`) se rastrean por separado (STEM-02 / STEM-07).
+- Checkout revisado (`337bac4`) y recibo E1 (`run 50108340114`, artifact `17143991709`) se mantienen: no existe un nuevo recibo de contratos en el HEAD actual. La revalidación se basa en revisión de código + pruebas que pasan, no en un nuevo run. Se requiere un run de contratos en el HEAD actual para cierre completo.
+- STEM-10 y STEM-14 también referencian el blob antiguo `acc91be…` en la revisión extendida; no se tocan en este corte (fuera del alcance solicitado).
+
 ### Estado
-Implementación: PARCIAL. Vigencia: NO_VERIFICADO (base revisada desalineada; revalidación pendiente). Aceptación: no adjudicada. No se concede PASS ni REUSE.
+Implementación: PARCIAL (base revisada revalidada a `b3cc0ea…` + `runner_evidence.py`). Vigencia: NO_VERIFICADO (sin recibo E1 en el HEAD actual; celda proyectada sigue `NO_VERIFICADO`). Aceptación: no adjudicada. No se concede PASS ni REUSE.

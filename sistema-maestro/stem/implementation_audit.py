@@ -1215,9 +1215,11 @@ UNI_BASE_REVIEW={
             "sistema-maestro/stem/workflow-observations.json":"86468875668245be21bc4b8b2379fde1cc5e321a",
             "sistema-maestro/tests/test_stem_workflow_overlap.py":"113bb307b0910af85aae23b418d89c10653d1738"}},
         "STEM-04":{"scope":"UNI_EJECUCION_PROPORCIONAL_FALLBACK_AMPLIO","module_tests":17,"blobs":{
-            "sistema-maestro/scripts/mm110_closure_inventory.py":"acc91be5a1ba08dd7a8a1a8cc820ee484c8b2c73",
+            "sistema-maestro/scripts/mm110_closure_inventory.py":"b3cc0eaa8eee8533737c269cc126bf9de26655fa",
             "sistema-maestro/docs/mm110/MM110_MANIFEST.json":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b",
-            "sistema-maestro/tests/test_mm110_closure_inventory.py":"69fbcbeadb8814a854f4a83244a4531bf8facd65"}},
+            "sistema-maestro/tests/test_mm110_closure_inventory.py":"69fbcbeadb8814a854f4a83244a4531bf8facd65",
+            "sistema-maestro/stem/runner_evidence.py":"64e37a0bec04fe661f0ac73cda55607ee977e641",
+            "sistema-maestro/tests/test_stem_runner_evidence.py":"b65395b8877b51062a654411b147336fe0fd7336"}},
         "STEM-06":{"scope":"UNI_CONTINUIDAD_RAMA_CHECKPOINT_SIN_PROMOCION","module_tests":22,"blobs":{
             "sistema-maestro/scripts/branch_continuity.py":"2b77c4f2e89ab20f6da558eca518f4a0f406ec55",
             "sistema-maestro/scripts/provider_evidence.py":"6293f4d4c6033ccb495d097eaa517f4189a55675",
