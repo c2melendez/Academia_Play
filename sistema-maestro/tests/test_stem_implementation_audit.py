@@ -1428,7 +1428,7 @@ class ReconciliationTests(unittest.TestCase):
                 for number in range(1,16):
                     cell_head=audit.matrix_cell_head(member,heads,branches)
                     cell=derive_cell(member,number,(),{},None,None,{},cell_head)
-                    cell["branch"]="curriculum/mm110" if member=="AP" else branches.get(member)
+                    cell["branch"]=branches.get("UNI") if member=="AP" else branches.get(member)
                     result.append(cell)
             return result
         rows=build_rows()
