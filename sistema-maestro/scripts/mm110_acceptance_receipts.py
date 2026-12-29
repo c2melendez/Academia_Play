@@ -296,6 +296,15 @@ def project_amsmath(scope, receipts, checkout):
     return {"authority": "DIAGNOSTIC_ONLY_NO_PASS", "checkout": checkout, "rows": rows}
 
 
+def attach_dependency_fingerprints(payload,packet):
+    dependency=packet.get("dependency_fingerprints") if isinstance(packet,dict) else None
+    if not isinstance(dependency,dict):
+        raise ValueError("native dependency fingerprint packet unavailable")
+    payload["schema_version"]="mm110-suite-receipt/v2"
+    payload["dependency_fingerprints"]=dependency
+    return payload
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -340,17 +349,13 @@ def main():
     result = unittest.TextTestRunner(verbosity=2, resultclass=ReceiptResult).run(suite)
     from mm110_closure_inventory import native_active_review_packet
     dependency_packet=native_active_review_packet()
-    dependency_fingerprints=dependency_packet.get("dependency_fingerprints")
-    if not isinstance(dependency_fingerprints,dict):
-        raise RuntimeError("native dependency fingerprint packet unavailable")
-    payload = {"schema_version":"mm110-suite-receipt/v2",
-               "checkout": checkout, "suite": args.suite, "tests": result.rows,
+    payload = {"checkout": checkout, "suite": args.suite, "tests": result.rows,
                "planned_tests": planned, "tests_run": result.testsRun,
                "suite_success": result.wasSuccessful() and bool(planned)
                and len(planned) == len(set(planned)) == result.testsRun
                and set(planned) == set(result.rows),
-               "dependency_fingerprints":dependency_fingerprints,
                "authority": "RAW_TEST_OBSERVATIONS_NO_PASS"}
+    payload=attach_dependency_fingerprints(payload,dependency_packet)
     args.output.write_text(json.dumps(payload, indent=2, sort_keys=True)+"\n", encoding="utf8")
     return 0 if payload["suite_success"] else 1
 
