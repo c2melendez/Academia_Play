@@ -241,6 +241,7 @@
     "STEM-01/H-17-UNI-PR-ROLE-COLLISION: PR #23 draft incluye la copia local curriculum/mm110 de sistema-maestro/stem/implementation_audit.py bajo la misma ruta del auditor coordinador main. DETECTADA; no fusionar en bloque; preservar responsabilidades por rama y reconciliar archivo por archivo."
   ],
   "last_verified_commands": [
+    "STEM-01 UNI 2026-12-30 corte recurrente: main ff7c2774662a4fff34a9c5995767b0803715e4ce, curriculum/mm110 dfe1d78bcc68cdfd9e31cd331fef3bffb47eef03. QA 52656953686 job 162955605920 artifact 18201419363 sha256:f49cf724209c5319960277f3673581d80d7c67e4bf27604b3c587ca4793a38ae. H-14: comparaci\u00f3n de registros candidata probada; H-16 REVIEW sin 7.11. Ver STEM-01.md \u00a724. SAC MEASURE_AND_CONTINUE, sin PASS/REUSE/publicaci\u00f3n. Proyecci\u00f3n externa pendiente.",
     "STEM-01 UNI 2026-12-30: PR 387 integrado en main f8d06d717232990fe04f136d10cf8775019cfdc7; QA push 52650501932 job 162934343031 artifact 18198188517 sha256:6e919e3b9b1ffb2c9a748dcf3864570c9e44124f52dc38c508772ee7fed75e9e. Consumidor observado 4c3a471c6f70f3bda7f5fe40903f365603219127; alcance autoridad verificado, sin PASS/REUSE/publicaci\u00f3n. Ver STEM-01.md \u00a723. Recuperar E1 del nuevo registro y revalidar identidad; proyecci\u00f3n externa pendiente.",
     "RECONCILIAR: GitHub Actions 45378393829 SUCCESS y Render dep-dc2mnc49v7es73baaev0 LIVE observados mediante conectores",
     "RECONCILIAR connector-observed CI run 45511001993 deployment dep-dc31tk8473hc73bkjicg",
