@@ -85,6 +85,11 @@ class ImplementationAuditTests(unittest.TestCase):
             self.assertEqual(boundary["impact"], "NO_INDEPENDENCE_PROOF")
             self.assertEqual(boundary["untracked_pertinent"]["sistema-maestro/stem/implementation_audit.py"]["coordinator"], "c" * 40)
             self.assertEqual(boundary["untracked_pertinent"]["sistema-maestro/stem/policy_sentinel.py"]["coordinator"], "d" * 40)
+            drifted_tree = {**tree, "sistema-maestro/stem/implementation_audit.py": "f" * 40}
+            drifted = review(drifted_tree, coordinator_tree=coordinator_tree)["dependency_boundary"]
+            self.assertIn("sistema-maestro/stem/implementation_audit.py", drifted["unreviewed_changes"])
+            self.assertEqual(drifted["impact"], "UNKNOWN")
+            self.assertFalse(drifted["boundary_complete"])
             self.assertEqual("REVIEW_REQUIRED", review({**tree, MASTER: A, PACE: A})["status"])
             self.assertEqual("REVIEW_REQUIRED", review(upstream={**canonical, PACE: A})["status"])
             self.assertEqual("REVIEW_REQUIRED", review({**tree, "sistema-maestro/RUNBOOK.md": A})["status"])
@@ -2295,6 +2300,136 @@ class AdmDominantCampaignContinuityTests(unittest.TestCase):
         self.assertIsNone(prioritize_transversal(rows,campaign|{"head":"b"*40})["dominant_campaign"])
 
 
+class ExtendedPrioritySelectionTests(unittest.TestCase):
+    @staticmethod
+    def rows():
+        return [derive_cell(m,n,(),{m:{}},None,None,{},A)
+                for m in REPOS for n in range(1,16)]
+
+    @staticmethod
+    def current():
+        return {"status":"IMPLEMENTADO — VIGENTE","current_scope_verified":True,
+                "common_contract":{"uniform_contract_verified":True},
+                "impact":{"status":"EQUIVALENT","changed":[]}}
+
+    def current_base(self, rows, except_for=None):
+        for row in rows:
+            if int(row["stem"][-2:])<=8:
+                if (row["repository"],row["stem"])==except_for:
+                    row["vigence"]={"status":"PARCIAL","current_scope_verified":False,
+                                    "common_contract":{"uniform_contract_verified":False},
+                                    "impact":{"status":"UNKNOWN"}}
+                else:
+                    row["vigence"]=self.current()
+
+    def test_priority_selector_consumes_all_75_cells_without_dispatch(self):
+        import implementation_audit as audit
+        rows=self.rows()
+        result=audit.prioritize_transversal(rows)
+        selected=(result["primary"]+result["independent"]+
+                  result["preserve_active"]+result["recover_unobserved"])
+        expected={(audit.REPOS[m],f"STEM-{n:02d}")
+                  for m in audit.REPOS for n in range(1,16)}
+        self.assertEqual(len(selected),75)
+        self.assertEqual({(r["repository"],r["stem"]) for r in selected},expected)
+        self.assertEqual({r["stem"] for r in selected if int(r["stem"][-2:])>8},
+                         {f"STEM-{n:02d}" for n in range(9,16)})
+        self.assertFalse(result["dispatch_authorized"])
+        self.assertFalse(result["independent_work_blocked"])
+
+    def test_40_cell_legacy_selector_remains_compatible(self):
+        rows=[derive_cell(m,n,(),{m:{}},None,None,{},A)
+              for m in REPOS for n in range(1,9)]
+        result=__import__("implementation_audit").prioritize_transversal(rows)
+        selected=(result["primary"]+result["independent"]+
+                  result["preserve_active"]+result["recover_unobserved"])
+        self.assertEqual(len(selected),40)
+
+    def test_current_base_activates_extended_work_in_same_window(self):
+        from implementation_audit import prioritize_transversal
+        rows=self.rows()
+        self.current_base(rows)
+        result=prioritize_transversal(rows)
+        self.assertEqual(result["next_primary"]["stem"],"STEM-15")
+        self.assertEqual(result["next_primary"]["measurement_action"],"MEASURE_AND_CONTINUE")
+        self.assertEqual(result["next_primary"]["measurement_status"],"UNKNOWN")
+        self.assertEqual(result["next_independent"]["stem"],"STEM-15")
+        self.assertTrue(all(not r["blocked_by"] for r in result["primary"]+result["independent"]))
+        self.assertFalse(result["dispatch_authorized"])
+
+    def test_partial_base_blocks_only_dependent_extended_operations(self):
+        from implementation_audit import prioritize_transversal
+        rows=self.rows()
+        self.current_base(rows,("c2melendez/desafio-gramatical","STEM-03"))
+        result=prioritize_transversal(rows)
+        play={r["stem"]:r for r in result["primary"]
+              if r["repository"]=="c2melendez/desafio-gramatical"}
+        self.assertEqual(play["STEM-09"]["blocked_by"],["STEM-03"])
+        self.assertEqual(play["STEM-10"]["blocked_by"],["STEM-03"])
+        self.assertEqual(play["STEM-15"]["blocked_by"],["STEM-03"])
+        self.assertEqual(play["STEM-15"]["operation_scope"],"MEASUREMENT_ONLY")
+        for stem in ("STEM-11","STEM-12","STEM-13","STEM-14"):
+            self.assertEqual(play[stem]["blocked_by"],[])
+            self.assertNotEqual(play[stem]["action"],"REVIEW_PREREQUISITES")
+        self.assertTrue(result["independent"])
+        self.assertFalse(result["independent_work_blocked"])
+
+    def test_active_campaign_waits_and_another_scope_remains_selectable(self):
+        from implementation_audit import prioritize_transversal
+        rows=self.rows()
+        self.current_base(rows)
+        active=next(r for r in rows if r["repository"]=="c2melendez/desafio-gramatical"
+                    and r["stem"]=="STEM-11")
+        active["state"]="EN_VALIDACION"
+        result=prioritize_transversal(rows)
+        self.assertTrue(any(r["repository"]==active["repository"] and
+                            r["stem"]==active["stem"] and r["action"]=="PRESERVE_ACTIVE"
+                            for r in result["preserve_active"]))
+        self.assertNotEqual((result["next_primary"]["repository"],result["next_primary"]["stem"]),
+                            (active["repository"],active["stem"]))
+        self.assertIsNotNone(result["next_independent"])
+        self.assertFalse(result["independent_work_blocked"])
+
+    def test_unrelated_change_preserves_current_prerequisite_evidence(self):
+        from implementation_audit import prioritize_transversal
+        rows=self.rows()
+        self.current_base(rows)
+        base=next(r for r in rows if r["repository"]=="c2melendez/desafio-gramatical"
+                  and r["stem"]=="STEM-03")
+        base["head"]=B
+        base["vigence"]["observed_head"]=B
+        base["vigence"]["impact"]={"status":"EQUIVALENT","changed":[]}
+        result=prioritize_transversal(rows)
+        play={r["stem"]:r for r in result["primary"]
+              if r["repository"]=="c2melendez/desafio-gramatical"}
+        for stem in ("STEM-09","STEM-10","STEM-15"):
+            self.assertEqual(play[stem]["blocked_by"],[])
+        self.assertFalse(result["dispatch_authorized"])
+
+    def test_verified_regression_reopens_only_affected_cell_and_triggers_sac(self):
+        from implementation_audit import prioritize_transversal
+        rows=self.rows()
+        self.current_base(rows)
+        affected=next(r for r in rows if r["repository"]=="c2melendez/desafio-gramatical"
+                      and r["stem"]=="STEM-03")
+        affected["vigence"]={"status":"REABIERTO POR REGRESIÓN","current_scope_verified":False,
+                             "common_contract":{"uniform_contract_verified":False},
+                             "regression":{"obligation":"native dependency changed"}}
+        affected["evidence"]={"sac_selection":{"status":"ADVISORY_SELECTED",
+            "diagnostic":{"action":"REVERT_AND_DIAGNOSE","signals":["MATERIAL_REGRESSION"]}}}
+        result=prioritize_transversal(rows)
+        self.assertEqual(result["next_primary"]["repository"],affected["repository"])
+        self.assertEqual(result["next_primary"]["stem"],"STEM-03")
+        self.assertEqual(result["next_primary"]["action"],"REVIEW_SAC_CAUSAL")
+        play={r["stem"]:r for r in result["primary"]
+              if r["repository"]=="c2melendez/desafio-gramatical"}
+        for stem in ("STEM-09","STEM-10","STEM-15"):
+            self.assertEqual(play[stem]["blocked_by"],["STEM-03"])
+        self.assertFalse(result["dispatch_authorized"])
+
+
+
+
 class ReconciliationTests(unittest.TestCase):
     def test_complete_inventory_without_cross_branch_credit(self):
         import implementation_audit as audit
@@ -2808,6 +2943,79 @@ class AdmReceiptReviewTests(unittest.TestCase):
         self.assertEqual(adm_input_identity(t), adm_input_identity(t | {"qa/stem/STEM-05.md": A}))
         for path in ("qa/certification/criterion-impact.mjs", "qa/stem/arithmetic-pilot.json", PROMPT):
             self.assertNotEqual(adm_input_identity(t), adm_input_identity(t | {path: B}))
+
+
+class UniMatrixConsumerIdentityTests(unittest.TestCase):
+    def test_uni_matrix_cell_uses_curriculum_head_not_coordinator_main(self):
+        from implementation_audit import matrix_cell_head
+        heads = {"AP": "a" * 40, "UNI": "b" * 40, "PLAY": "c" * 40}
+        branches = {"AP": "main", "UNI": "curriculum/mm110", "PLAY": "main"}
+        self.assertEqual(matrix_cell_head("AP", heads, branches), "b" * 40)
+        self.assertEqual(matrix_cell_head("PLAY", heads, branches), "c" * 40)
+
+    def test_missing_uni_head_never_falls_back_to_coordinator(self):
+        from implementation_audit import matrix_cell_head
+        heads = {"AP": "a" * 40}
+        branches = {"AP": "main", "UNI": "curriculum/mm110"}
+        self.assertIsNone(matrix_cell_head("AP", heads, branches))
+
+    def test_wrong_uni_branch_is_rejected(self):
+        from implementation_audit import matrix_cell_head
+        heads = {"AP": "a" * 40, "UNI": "b" * 40}
+        branches = {"AP": "main", "UNI": "main"}
+        with self.assertRaises(ValueError):
+            matrix_cell_head("AP", heads, branches)
+
+    def test_matrix_validation_rejects_main_head_in_uni_row(self):
+        from implementation_audit import validate_consumer_matrix_identity
+        import implementation_audit as audit
+        cells = []
+        for member in audit.REPOS:
+            for number in range(1, 16):
+                head = "a" * 40 if member == "AP" else "c" * 40
+                branch = "curriculum/mm110" if member == "AP" else "main"
+                cell = {"repository": audit.REPOS[member], "stem": f"STEM-{number:02d}",
+                        "head": head, "branch": branch}
+                cells.append(cell)
+        heads = {"AP": "a" * 40, "UNI": "b" * 40}
+        branches = {"AP": "main", "UNI": "curriculum/mm110"}
+        with self.assertRaises(ValueError):
+            validate_consumer_matrix_identity(cells, heads, branches)
+
+
+    def test_priority_selection_preserves_uni_branch_and_head(self):
+        import implementation_audit as audit
+        rows = []
+        for member in audit.REPOS:
+            for number in range(1, 16):
+                head = "b" * 40 if member == "AP" else "c" * 40
+                branch = "curriculum/mm110" if member == "AP" else "main"
+                cell = audit.derive_cell(member, number, (), {member: {}}, None, None, {}, head)
+                cell["branch"] = branch
+                rows.append(cell)
+        selection = audit.prioritize_transversal(rows)
+        selected = (selection["primary"] + selection["independent"] +
+                    selection["preserve_active"] + selection["recover_unobserved"])
+        uni = next(row for row in selected
+                   if row["repository"] == audit.REPOS["AP"] and row["stem"] == "STEM-01")
+        self.assertEqual(uni["branch"], "curriculum/mm110")
+        self.assertEqual(uni["head"], "b" * 40)
+
+    def test_matrix_validation_accepts_exact_curricular_head_and_branch(self):
+        from implementation_audit import validate_consumer_matrix_identity
+        import implementation_audit as audit
+        cells = []
+        for member in audit.REPOS:
+            for number in range(1, 16):
+                head = "b" * 40 if member == "AP" else "c" * 40
+                branch = "curriculum/mm110" if member == "AP" else "main"
+                cells.append({"repository": audit.REPOS[member], "stem": f"STEM-{number:02d}",
+                              "head": head, "branch": branch})
+        heads = {"AP": "a" * 40, "UNI": "b" * 40}
+        branches = {"AP": "main", "UNI": "curriculum/mm110"}
+        result = validate_consumer_matrix_identity(cells, heads, branches)
+        self.assertEqual(result, {"repository": audit.REPOS["AP"], "branch": "curriculum/mm110",
+                                  "head": "b" * 40, "cells": 15})
 
 
 class AdmDecemberReceiptTests(unittest.TestCase):
@@ -3414,3 +3622,145 @@ class Adm09PublicationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 result()
             obj[key] = prior
+
+
+class UniReceiptSchemaGuardTests(unittest.TestCase):
+    def test_unversioned_receipt_fails_closed_before_pin_lookup(self):
+        import implementation_audit as audit
+        receipt={"status":"OBSERVED","authority":"DIAGNOSTIC_ONLY_NO_PASS",
+                 "selection":"PINNED_PRIOR_VERIFIED_CHECKPOINT"}
+        result=audit.reviewed_uni_receipt_closure(receipt)
+        self.assertEqual(result["status"],"REVIEW_REQUIRED")
+        self.assertFalse(result["closure_authorized"])
+        self.assertIn("schema v1/unknown",result["reason"])
+
+    def test_incomplete_v2_dependency_graph_fails_closed(self):
+        import implementation_audit as audit
+        receipt={"schema_version":"stem-uni-receipts/v2",
+                 "dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1",
+                                            "graph_complete":False,"families":[]}}
+        result=audit.reviewed_uni_receipt_closure(receipt)
+        self.assertEqual(result["status"],"REVIEW_REQUIRED")
+        self.assertFalse(result["closure_authorized"])
+
+    def test_complete_v2_receipt_without_reviewed_coordinator_pin_does_not_crash_or_close(self):
+        import implementation_audit as audit
+        receipt={"schema_version":"stem-uni-receipts/v2","status":"OBSERVED",
+                 "authority":"DIAGNOSTIC_ONLY_NO_PASS",
+                 "selection":"PINNED_PRIOR_VERIFIED_CHECKPOINT",
+                 "dependency_fingerprints":{
+                    "schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
+                    "baseline":{"last_verified_checkpoint_sha":A},
+                    "head":{"checkout_sha":B},"candidate":{"checkout_sha":B},
+                    "families":[{"family":f"F{i:02d}","complete":True,
+                                 "fingerprint_sha256":"a"*64} for i in range(1,68)]}}
+        result=audit.reviewed_uni_receipt_closure(receipt)
+        self.assertEqual(result["status"],"REVIEW_REQUIRED")
+        self.assertFalse(result["closure_authorized"])
+        self.assertIn("UNI_RECEIPT_REVIEW",result["reason"])
+
+
+
+class UniAuthorityBoundaryObservationTests(unittest.TestCase):
+    def test_pinned_authority_and_unrelated_change(self):
+        import implementation_audit as audit
+        pins = dict(audit.UNI_V6_TRANSITIVE_BLOBS)
+        pins.update({p: blob for p, (_, blob) in audit.UNI_BOUNDARY_OBSERVED.items()})
+        tracked = set(audit.UNI_V6_TRANSITIVE_BLOBS)
+        head = "a" * 40
+        first = audit.uni_dependency_boundary(pins, {}, head, tracked)
+        second = audit.uni_dependency_boundary(
+            {**pins, "unrelated.md": "b" * 40}, {}, head, tracked)
+        self.assertEqual(first["authority_dependency_review"], second["authority_dependency_review"])
+        self.assertFalse(first["authority_dependency_review"]["requires_review"])
+        self.assertFalse(first["boundary_complete"])
+        self.assertFalse(first["reuse_authorized"])
+
+    def test_changed_missing_and_unpinned_authority_require_review(self):
+        import implementation_audit as audit
+        pins = dict(audit.UNI_V6_TRANSITIVE_BLOBS)
+        changed = "sistema-maestro/RUNBOOK.md"
+        missing = "sistema-maestro/GATES.md"
+        pins[changed] = "b" * 40
+        del pins[missing]
+        pins["unreviewed.md"] = "c" * 40
+        result = audit.uni_dependency_boundary(
+            pins, {}, "a" * 40, {changed, missing, "unreviewed.md"})
+        review = result["authority_dependency_review"]
+        self.assertTrue(review["requires_review"])
+        self.assertEqual(review["dependencies"][changed]["status"], "CHANGED_UNREVIEWED")
+        self.assertEqual(review["dependencies"][missing]["status"], "MISSING")
+        self.assertEqual(review["dependencies"]["unreviewed.md"]["status"], "UNPINNED")
+        self.assertFalse(result["dispatch_authorized"])
+        self.assertFalse(result["product_pass"])
+
+
+class UniAuthorityCurrentClosureTests(unittest.TestCase):
+    def fixture(self):
+        import implementation_audit as a
+        spec = a.UNI_BASE_REVIEW["cells"]["STEM-01"]
+        head = spec["current_scope"]["checkout"]
+        tree = {**spec["blobs"], **a.UNI_V6_LOCAL, **a.UNI_V6_TRANSITIVE_BLOBS}
+        contract = {
+            "status": "INTEROPERABILITY_VERIFIED",
+            "reviewed_entry_blob": a.UNI_V6_ENTRY,
+            "local_authority_blobs": dict(a.UNI_V6_LOCAL),
+            "transitive_dependencies": {"complete": True, "closure": list(a.UNI_V6_TRANSITIVE_BLOBS)},
+            "uni_v2_2_links": {p: {"revision": r, "blob": b} for p, (r, b) in a.UNI_V6_URL_PINS.items()},
+            "dependency_boundary": {"consumer_head": head, "boundary_complete": False,
+                                    "authority_dependency_review": {"requires_review": False}}}
+        return a, head, tree, contract
+
+    def test_exact_scoped_receipt_without_global_reuse(self):
+        a, head, tree, contract = self.fixture()
+        cell = {"state": "PARCIAL", "head": head, "closure_authorized": False}
+        review = a.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract, {"integrated": True, "head": "c" * 40})
+        self.assertTrue(cell["closure_authorized"])
+        self.assertFalse(review["reuse_authorized"])
+        self.assertFalse(review["publication_authorized"])
+
+    def test_missing_or_changed_scope_never_closes(self):
+        from copy import deepcopy
+        a, head, tree, contract = self.fixture()
+        cases = [(None, tree, head), (contract, tree, "b" * 40),
+                 (contract, {**tree, "sistema-maestro/RUNBOOK.md": "b" * 40}, head)]
+        incomplete = deepcopy(contract)
+        incomplete["transitive_dependencies"]["complete"] = False
+        cases.append((incomplete, tree, head))
+        wrong = deepcopy(contract)
+        wrong["dependency_boundary"]["consumer_head"] = "b" * 40
+        cases.append((wrong, tree, head))
+        for review, current_tree, checkout in cases:
+            cell = {"state": "IMPLEMENTADO", "head": checkout, "closure_authorized": True}
+            a.apply_uni_base_closure(cell, 1, {"UNI": current_tree}, review)
+            self.assertEqual(cell["state"], "PARCIAL")
+            self.assertFalse(cell["closure_authorized"])
+
+    def test_changed_receipt_or_authority_is_not_reused(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        a, head, tree, contract = self.fixture()
+        wrong = deepcopy(contract)
+        wrong["dependency_boundary"]["authority_dependency_review"]["requires_review"] = True
+        self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, wrong)["closure_authorized"])
+        wrong = deepcopy(contract)
+        wrong["uni_v2_2_links"][next(iter(wrong["uni_v2_2_links"]))]["blob"] = "b" * 40
+        self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, wrong)["closure_authorized"])
+        spec = deepcopy(a.UNI_BASE_REVIEW)
+        spec["cells"]["STEM-01"]["current_scope"]["contracts"]["artifact_id"] = 1
+        with patch.object(a, "UNI_BASE_REVIEW", spec):
+            self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, contract)["closure_authorized"])
+        spec = deepcopy(a.UNI_BASE_REVIEW)
+        spec["cells"]["STEM-01"]["current_scope"]["tests"] = ("unrelated",) * 5
+        with patch.object(a, "UNI_BASE_REVIEW", spec):
+            self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, contract)["closure_authorized"])
+
+    def test_candidate_coordinator_cannot_close(self):
+        a, head, tree, contract = self.fixture()
+        cell = {"state": "IMPLEMENTADO", "head": head, "closure_authorized": True}
+        review = a.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract,
+                                          {"integrated": False, "head": "c" * 40})
+        self.assertFalse(cell["closure_authorized"])
+        self.assertEqual(cell["state"], "PARCIAL")
+        self.assertTrue(review["candidate_scope_review"]["closure_authorized"])
+        self.assertFalse(a.uni_coordinator_integration({"AP": {}}, "c" * 40)["integrated"])

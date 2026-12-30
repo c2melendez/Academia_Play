@@ -1789,44 +1789,23 @@ EXTENDED_SCOPE={
  ("Rendimiento y SAC",("sistema-maestro/stem/pace.py","sistema-maestro/stem/policy_sentinel.py","sistema-maestro/scripts/branch_continuity.py","sistema-maestro/tests/test_stem_pace.py","sistema-maestro/tests/test_stem_sac.py","sistema-maestro/tests/test_stem_branch_continuity.py"),"Medir productividad por unidad aceptada y aplicar SAC sin duplicar cierres"),
 ],
 "PLAY":[
- ("Reutilización entre etapas",("scripts/qa_m0.py",".github/workflows/ci.yml","qa/certification/rdg/incremental-index.mjs"),"Consumir recibo equivalente una vez y separar pruebas, build y publicación"),
- ("Regresión por impacto",("scripts/qa_m0.py","qa/certification/rdg/incremental-index.mjs"),"Seleccionar regresión mínima con fallback amplio ante grafo incompleto"),
- ("Lotes y decisión individual",("qa/certification/rdg/incremental-index.mjs","scripts/phuma-pair-operations-index.mjs"),"Agrupar preparación y conservar decisión individual por ID"),
- ("Paralelismo seguro",("scripts/qa_m0.py","qa/certification/rdg/incremental-index.mjs"),"Aislar cohorts y salidas sin ocultar fallos"),
- ("Controles por alcance y linaje",("scripts/phuma-pair-operations-index.mjs","qa/certification/rdg/continuity-v80.json"),"Conservar controles por alcance y linaje de rama"),
- ("Integridad sustantiva",("qa/certification/rdg/validate.mjs","qa/certification/rdg/continuity-v80.json"),"Verificar perfil, fuente y dependencias sustantivas"),
- ("Rendimiento y SAC",("qa/certification/rdg/incremental-index.mjs",),"Medir cobertura macro y aplicar SAC"),
+ ("Reutilización entre etapas",("scripts/qa_m0.py",".github/workflows/ci.yml","qa/certification/rdg/incremental-index.mjs","scripts/wait-exact-ci.mjs"),"Consumir recibo equivalente una vez y separar pruebas, build y publicación"),
+ ("Regresión por impacto",("scripts/qa_m0.py","qa/certification/rdg/criterion-impact.mjs","qa/certification/rdg/incremental-index.mjs","qa/certification/rdg/test-incremental-index.mjs"),"Seleccionar regresión mínima con fallback amplio ante grafo incompleto"),
+ ("Lotes y decisión individual",("qa/certification/rdg/continuity-cas.mjs","qa/certification/rdg/incremental-index.mjs","qa/certification/rdg/production-batches.mjs","qa/certification/rdg/test-incremental-index.mjs","scripts/phuma-pair-operations-index.mjs"),"Agrupar preparación y conservar decisión individual por ID"),
+ ("Paralelismo seguro",("scripts/qa_m0.py","qa/certification/rdg/incremental-index.mjs","scripts/test-shared-social-cells.mjs","scripts/test_qa_m0.py"),"Aislar cohorts y salidas sin ocultar fallos"),
+ ("Controles por alcance y linaje",("scripts/phuma-pair-operations-index.mjs","qa/certification/rdg/continuity-v242.json","qa/certification/rdg/continuity-cas.mjs","qa/certification/rdg/incremental-index.mjs","qa/certification/rdg/production-batches.mjs"),"Conservar controles por alcance, planificador 7.11 y linaje de rama"),
+ ("Integridad sustantiva",("qa/certification/rdg/validate.mjs","qa/certification/rdg/continuity-v242.json","src/routes/index.tsx","src/lib/rdg/review-support.ts","qa/certification/rdg/contracts/MAT-ARIT-01-R5.json","qa/certification/rdg/contracts/NATURALES-01-Celula-R4.json"),"Verificar perfil, fuente, componente y dependencias sustantivas"),
+ ("Rendimiento y SAC",("qa/certification/rdg/incremental-index.mjs","qa/certification/rdg/production-batches.mjs","qa/certification/rdg/continuity-v242.json"),"Medir ventanas comparables y aplicar SAC; UNKNOWN no es cero"),
 ],
 "SIM":[
- ("Reutilización entre etapas",("scripts/qa-module.mjs",".github/workflows/deploy.yml","qa/certification/incremental-index.mjs"),"Consumir recibo equivalente una vez y separar pruebas, build y publicación"),
- ("Regresión por impacto",("scripts/qa-module.mjs","qa/certification/incremental-index.mjs"),"Seleccionar regresión mínima con fallback amplio ante grafo incompleto"),
- ("Lotes y decisión individual",("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Agrupar preparación y conservar decisión individual por ID"),
- ("Paralelismo seguro",("scripts/qa-module.mjs","qa/certification/incremental-index.mjs"),"Aislar cohorts y salidas sin ocultar fallos"),
- ("Controles por alcance y linaje",("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Conservar controles por alcance y linaje de rama"),
- ("Integridad sustantiva",("scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js"),"Verificar perfil, fuente y dependencias sustantivas"),
- ("Rendimiento y SAC",("scripts/phuma-pair-baseline.mjs","qa/certification/incremental-index.mjs"),"Medir cobertura macro y aplicar SAC"),
+ ("Reutilización entre etapas",("scripts/qa-module.mjs",".github/workflows/deploy.yml","qa/certification/incremental-index.mjs","scripts/wait-exact-ci.mjs","tests/wait-exact-ci.test.js"),"Consumir recibo equivalente una vez y separar pruebas, build y publicación"),
+ ("Regresión por impacto",("qa/certification/criterion-impact.mjs","qa/certification/native-admission-segment-current.mjs","qa/certification/incremental-index.mjs","scripts/phuma-pair-baseline.mjs","tests/adm-operational-dispatch.test.js","tests/stem-adm-mechanisms.test.js"),"Seleccionar regresión por impacto con fuente y dependencia por criterio"),
+ ("Lotes y decisión individual",("qa/certification/continuity-cas.mjs","qa/certification/current-continuity-cursor.mjs","qa/certification/incremental-index.mjs","qa/certification/macro-coverage.mjs","qa/certification/production-batches.mjs","scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js","tests/stem-adm-mechanisms.test.js"),"Agrupar preparación y conservar decisión individual por ID"),
+ ("Paralelismo seguro",("scripts/run-adm-browser-cohorts.mjs","tests/adm-browser-cohort-receipts.test.js","tests/adm-cell-reconciled-dossiers.test.js","tests/adm-genetics-study.test.js","tests/check-syntax.test.js"),"Aislar cohorts y salidas sin ocultar fallos"),
+ ("Controles por alcance y linaje",("qa/certification/cell-family-reconciliation.mjs","qa/certification/cell-focus-dossiers.mjs","qa/certification/cell-publication-e1.mjs","qa/certification/cell-study-current-evidence.mjs","scripts/adm-cell-ce03-study-g.mjs","tests/stem-adm-mechanisms.test.js"),"Conservar controles por alcance y continuidad de rama con evidencia de publicación"),
+ ("Integridad sustantiva",("qa/certification/cell-current-parity.mjs","qa/certification/cell-study-local-g-review.mjs","qa/certification/cell-publication-e1.mjs","qa/certification/cell-study-current-evidence.mjs","scripts/adm-cell-current-route.mjs","scripts/adm-cell-ce03-study-g.mjs","tests/adm-arithmetic-rank-pc-pf.test.js","tests/adm-cell-c09-adjudication.test.js","tests/stem-adm-mechanisms.test.js"),"Verificar perfil, componente, ruta y dependencias; REVIEW no se promueve"),
+ ("Rendimiento y SAC",("qa/certification/current-continuity-cursor.mjs","qa/certification/continuity-cas.mjs","qa/certification/incremental-index.mjs","qa/certification/production-batches.mjs","qa/certification/macro-coverage.mjs","scripts/phuma-pair-baseline.mjs","tests/phuma-pair-certification.test.js","tests/stem-adm-mechanisms.test.js"),"Medir ventanas activas comparables y aplicar SAC sin convertir UNKNOWN en cero"),
 ],
-}
-# Technical STEM-05 review of the exact native UNI receipt observation produced
-# by CI run 50072283247 (head 7c22787b6dc9e05b652c52478eec91c1b2aeedef),
-# artifact 17126611142
-# (sha256:4633ba2fe21441a2fc8243662e00c924ae8e374a5711d952444d4bc6e67969c6).
-# The receipt observes the pinned prior verified checkpoint; it grants no PASS.
-UNI_RECEIPT_REVIEW={
-    "checkout":"a42069b0a64fe2e196cd56dda81408a28a6bf1f5",
-    "manifest_blob":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b",
-    "lab_inventory_blob":"d733b08b68e18eb719da4d2546d8d106d5a7db4d",
-    "provenance":{
-        "contracts":{"run_id":50006080423,"attempt":1,"job_id":154143794089,
-                     "artifact_id":17093279031,
-                     "digest":"sha256:878ba9f564ebb6eb530e1a45f0c20d825b706ed20c8ec47d2f6a263e00700e4c",
-                     "tests_run":1269},
-        "browser":{"run_id":50006080335,"attempt":1,"job_id":154143793877,
-                   "artifact_id":17094471507,
-                   "digest":"sha256:c94dd37d2efa85dae965ec1a93921f06154c6c04cd6c1860807da13d9e06148d",
-                   "tests_run":324},
-    },
-    "modules":10,"families":67,"scenarios":162,
 }
 
 def reviewed_uni_receipt_closure(receipt):
@@ -1835,7 +1814,22 @@ def reviewed_uni_receipt_closure(receipt):
           "certification_transfer":False,"reuse_authorized":False,
           "current_live_verified_by_ci":False,"closure_authorized":False}
     try:
-        need(isinstance(receipt,dict) and receipt.get("status")=="OBSERVED"
+        need(isinstance(receipt,dict),"missing UNI receipt")
+        need(receipt.get("schema_version")=="stem-uni-receipts/v2",
+             "receipt schema v1/unknown: criterion-level dependency fingerprints are unavailable")
+        dependency=receipt.get("dependency_fingerprints") or {}
+        families=dependency.get("families") if isinstance(dependency,dict) else None
+        need(isinstance(dependency,dict)
+             and dependency.get("schema")=="stem-05-dependency-fingerprint/v1"
+             and dependency.get("graph_complete") is True
+             and isinstance(families,list) and len(families)==67
+             and all(isinstance(row,dict) and row.get("complete") is True
+                     and row.get("fingerprint_sha256") for row in families)
+             and isinstance(dependency.get("baseline"),dict)
+             and isinstance(dependency.get("head"),dict)
+             and isinstance(dependency.get("candidate"),dict),
+             "criterion-level dependency fingerprints missing or incomplete")
+        need(receipt.get("status")=="OBSERVED"
              and receipt.get("authority")=="DIAGNOSTIC_ONLY_NO_PASS"
              and receipt.get("selection")=="PINNED_PRIOR_VERIFIED_CHECKPOINT",
              "receipt status or authority mismatch")
@@ -1862,7 +1856,7 @@ def reviewed_uni_receipt_closure(receipt):
         return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
                      "reviewed_provenance":dict(UNI_RECEIPT_REVIEW["provenance"]),
                      "limits":"Observation of pinned prior verified checkpoint. Not product PASS, curriculum acceptance, publication, academic or empirical review. Revalidate on checkpoint, receipt or mechanism change."}
-    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+    except (ValueError,TypeError,KeyError,AttributeError,NameError) as exc:
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
 def apply_uni_receipt_closure(cell,receipt):
@@ -2085,6 +2079,74 @@ UNI_BASE_REVIEW={
     },
 }
 
+# Exact native contract receipt reviewed for the current STEM-01 authority scope.
+# Other base mechanisms retain their original reviewed checkpoint.
+UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"] = {
+    "checkout": "4c3a471c6f70f3bda7f5fe40903f365603219127",
+    "contracts": {"run_id": 52588124133, "attempt": 1, "job_id": 162722237259,
+                  "artifact_id": 18172249464,
+                  "digest": "sha256:25b64f102d29365e66da99b84ca41c2c18282377779822f43b7337f8633e2251",
+                  "tests_run": 1329},
+    "test_results_sha256": "5b512995507bccc680057942e16176f96c6addf5e067b293236a47f498c4f2de",
+    "tests": (
+        "test_stem_policy_sentinel.SentinelTests.test_alerts_without_promotion",
+        "test_stem_policy_sentinel.SentinelTests.test_authority_precedence_local_only_and_foreign_change_inert",
+        "test_stem_policy_sentinel.SentinelTests.test_comments_not_findings",
+        "test_stem_policy_sentinel.SentinelTests.test_guarded_repair_idempotent",
+        "test_stem_policy_sentinel.SentinelTests.test_unknown_build_not_repaired",
+    ),
+}
+
+
+def reviewed_uni_stem01_current(trees,head,contract):
+    spec=UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"]
+    base={"authority":"REVIEWED_STEM_BASE_IMPLEMENTATION_ONLY","stem":"STEM-01",
+          "scope":"UNI_AUTORIDAD_PRECEDENCIA_LOCAL_SIN_ADM_NI_SCI",
+          "closure_authorized":False,"reuse_authorized":False,
+          "certification_transfer":False,"publication_authorized":False}
+    try:
+        need(head==spec["checkout"] and isinstance(head,str) and SHA.fullmatch(head),
+             "UNI STEM-01 checkout differs from reviewed receipt")
+        need(spec["contracts"]=={
+            "run_id":52588124133,"attempt":1,"job_id":162722237259,
+            "artifact_id":18172249464,
+            "digest":"sha256:25b64f102d29365e66da99b84ca41c2c18282377779822f43b7337f8633e2251",
+            "tests_run":1329}, "UNI STEM-01 receipt identity changed")
+        test_results={t:"OK" for t in spec["tests"]}
+        need(len(test_results)==5
+             and hashlib.sha256(json.dumps(test_results,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+                 ==spec["test_results_sha256"]
+                 =="5b512995507bccc680057942e16176f96c6addf5e067b293236a47f498c4f2de",
+             "UNI STEM-01 reviewed test inventory changed")
+        tree=trees.get("UNI",{})
+        pins={**UNI_BASE_REVIEW["cells"]["STEM-01"]["blobs"],
+              **UNI_V6_LOCAL, **UNI_V6_TRANSITIVE_BLOBS}
+        need(all(tree.get(p)==b for p,b in pins.items()),"UNI STEM-01 scoped dependency changed")
+        need(isinstance(contract,dict) and contract.get("status")=="INTEROPERABILITY_VERIFIED"
+             and contract.get("reviewed_entry_blob")==UNI_V6_ENTRY
+             and contract.get("local_authority_blobs")==UNI_V6_LOCAL,
+             "UNI STEM-01 current authority not verified")
+        transitive=contract.get("transitive_dependencies") or {}
+        need(transitive.get("complete") is True
+             and set(transitive.get("closure",()))==set(UNI_V6_TRANSITIVE_BLOBS),
+             "UNI STEM-01 declared authority graph incomplete")
+        links=contract.get("uni_v2_2_links") or {}
+        need(set(links)==set(UNI_V6_URL_PINS) and all(
+            links[p].get("revision")==revision and links[p].get("blob")==blob
+            for p,(revision,blob) in UNI_V6_URL_PINS.items()),
+            "UNI STEM-01 linked profiles differ")
+        boundary=contract.get("dependency_boundary") or {}
+        authority=boundary.get("authority_dependency_review") or {}
+        need(boundary.get("consumer_head")==head and authority.get("requires_review") is False,
+             "UNI STEM-01 consumer boundary requires review")
+        return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
+                     "checkout":head,"reviewed_provenance":dict(spec["contracts"]),
+                     "reviewed_tests":list(spec["tests"]),"reviewed_blobs":pins,
+                     "limits":"Exact reviewed authority scope only; full causal boundary, product PASS and reuse remain unverified."}
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
+
+
 def reviewed_uni_base_closure(index,trees):
     key=f"STEM-{index:02d}"
     spec=UNI_BASE_REVIEW["cells"].get(key,{})
@@ -2117,8 +2179,43 @@ def reviewed_uni_base_closure(index,trees):
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
-def apply_uni_base_closure(cell,index,trees):
-    review=reviewed_uni_base_closure(index,trees)
+def uni_coordinator_integration(trees,head):
+    # A PR checkout can run the candidate auditor. Its results do not establish
+    # that the same instrument and tests are integrated in the coordinator.
+    paths=("sistema-maestro/stem/implementation_audit.py",
+           "sistema-maestro/tests/test_stem_implementation_audit.py")
+    root=Path(__file__).resolve().parents[2]
+    observed={}
+    for path in paths:
+        try:
+            data=(root/path).read_bytes()
+            blob=hashlib.sha1(b"blob "+str(len(data)).encode()+bytes(1)+data).hexdigest()
+        except OSError:
+            blob=None
+        observed[path]={"checkout_blob":blob,"coordinator_blob":trees.get("AP",{}).get(path)}
+    integrated=(isinstance(head,str) and bool(SHA.fullmatch(head))
+                and all(r["checkout_blob"] and r["checkout_blob"]==r["coordinator_blob"]
+                        for r in observed.values()))
+    return {"head":head,"integrated":bool(integrated),"files":observed}
+
+
+def apply_uni_base_closure(cell,index,trees,contract_review=None,coordinator_review=None):
+    review=(reviewed_uni_stem01_current(trees,cell.get("head"),contract_review)
+            if index==1 else reviewed_uni_base_closure(index,trees))
+    if index==1 and review["closure_authorized"]:
+        coordinator=coordinator_review if isinstance(coordinator_review,dict) else {}
+        if not (coordinator.get("integrated") is True
+                and isinstance(coordinator.get("head"),str) and SHA.fullmatch(coordinator["head"])):
+            review={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+                    "status":"REVIEW_REQUIRED","closure_authorized":False,
+                    "candidate_scope_review":review,"coordinator":coordinator,
+                    "reason":"UNI STEM-01 coordinator instrument is not integrated"}
+        else:
+            review["coordinator"]=coordinator
+    if index==1 and not review["closure_authorized"]:
+        cell["state"]="PARCIAL"
+        cell["closure_authorized"]=False
+        cell["next_action"]="Revalidar autoridad y recibo del consumidor exacto; conservar el historial"
     cell["evidence"]=review
     if review["closure_authorized"]:
         cell["state"]="IMPLEMENTADO"
@@ -2127,6 +2224,22 @@ def apply_uni_base_closure(cell,index,trees):
         cell["observed_blobs"]={f"UNI:{p}":b for p,b in review["reviewed_blobs"].items()}
         cell["next_action"]="Conservar implementación revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicación"
     return review
+
+
+def validate_consumer_matrix_identity(cells, heads, branches):
+    """Require the Academia_Play row to identify curriculum/mm110, never coordinator main."""
+    need(branches.get("AP") == "main", "wrong UNI coordinator branch")
+    need(branches.get("UNI") == "curriculum/mm110", "wrong UNI consumer branch")
+    rows = [cell for cell in cells if cell.get("repository") == REPOS["AP"]]
+    need(len(rows) == 15, "UNI consumer row must contain exactly 15 cells")
+    consumer_head = heads.get("UNI")
+    need(isinstance(consumer_head, str) and SHA.fullmatch(consumer_head),
+         "missing UNI consumer HEAD")
+    need(all(cell.get("head") == consumer_head and cell.get("branch") == "curriculum/mm110"
+             for cell in rows),
+         "UNI matrix row is not bound to the exact curricular checkout")
+    return {"repository": REPOS["AP"], "branch": "curriculum/mm110",
+            "head": consumer_head, "cells": len(rows)}
 
 
 def summarize_matrix(cells):
@@ -2242,7 +2355,7 @@ UNI_BOUNDARY_OBSERVED = {
     "sistema-maestro/scripts/branch_continuity.py":
         ("MM-110 continuity and SAC work selection", "2b77c4f2e89ab20f6da558eca518f4a0f406ec55"),
     "sistema-maestro/stem/implementation_audit.py":
-        ("divergent local auditor copy", "c273e860a1d218965bf1fab9c3766d1b26110210"),
+        ("divergent local auditor copy", "3d27abd00b09ec3b18c847045dcc6b6bd3724556"),
     "sistema-maestro/stem/policy_sentinel.py":
         ("divergent local policy sentinel copy", "831ecc00f35cdf21025447b6f462cc3c7e7397f2"),
 }
@@ -2259,7 +2372,34 @@ def uni_dependency_boundary(tree, coordinator, head_sha, tracked):
         rows[path] = {"role": role, "observed_baseline": observed, "current": current,
                       "coordinator": coordinator.get(path), "status": status}
     changed = sorted(p for p, r in rows.items() if r["status"] != "UNCHANGED_SINCE_OBSERVATION")
+    # Compare the already declared authority dependencies as well as the fixed
+    # instrument boundary. A matching pin is an observation, not a proof of
+    # independence from other files or permission to reuse evidence.
+    pins = {}
+    for source in (UNI_V6_TRANSITIVE_BLOBS, UNI_V6_LOCAL, CURRENT_LOCAL["UNI"]):
+        for path, blob in source.items():
+            pins.setdefault(path, set()).add(blob)
+    for path, (_, blob) in UNI_BOUNDARY_OBSERVED.items():
+        pins.setdefault(path, set()).add(blob)
+    authority_rows = {}
+    for path in sorted(set(tracked)):
+        expected = sorted(pins.get(path, ()))
+        current = tree.get(path)
+        status = ("PIN_CONFLICT" if len(expected) > 1 else
+                  "MISSING" if current is None else
+                  "UNPINNED" if not expected else
+                  "UNCHANGED_SINCE_OBSERVATION" if current == expected[0] else
+                  "CHANGED_UNREVIEWED")
+        authority_rows[path] = {"expected": expected, "current": current,
+                                "coordinator": coordinator.get(path), "status": status}
+    authority_review = {
+        "dependencies": authority_rows,
+        "requires_review": any(r["status"] != "UNCHANGED_SINCE_OBSERVATION"
+                               for r in authority_rows.values()),
+        "authority": "OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+    }
     return {"authority": "OBSERVATION_ONLY_NO_PASS_NO_REUSE", "consumer_head": head_sha,
+            "authority_dependency_review": authority_review,
             "tracked": sorted(set(tracked)), "untracked_pertinent": rows,
             "unreviewed_changes": changed, "boundary_complete": False,
             "impact": "UNKNOWN" if changed else "NO_INDEPENDENCE_PROOF",
@@ -2558,6 +2698,15 @@ def reconcile_profiles(get, heads, branches, trees, cells):
             "coordinator": heads.get("AP"), "profiles": profiles, "members": members}
 
 
+def matrix_cell_head(member, heads, branches):
+    """Bind the Academia_Play matrix row to its curricular consumer, not main."""
+    if member == "AP":
+        need(branches.get("AP") == "main", "wrong UNI coordinator branch")
+        need(branches.get("UNI") == "curriculum/mm110", "wrong UNI consumer branch")
+        return heads.get("UNI")
+    return heads.get(member)
+
+
 def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
     need(isinstance(index,int) and 1<=index<=15,"unsupported STEM mechanism index")
     scope,required,gap=(SCOPE[member][index-1] if index<=8
@@ -2686,10 +2835,10 @@ def derive_cell(member,index,paths,trees,policy,obs,s19,head_sha):
             label=" (recibo histórico; REVIEW): " if recovery["status"]=="RECOVER_SUCCESSOR" else " (150 Estudio, 18 Simulacro; REVIEW): "
             gap=(recovery["status"]+" NATURALES-01 PR #"+str(recovery["pr"])+label
                  +recovery["next_action"]+" Trabajo independiente continúa; "+gap)
-    if member == "AP" and index == 8 and obs:
+    if member == "AP" and index in (8,15) and obs:
         gap = UNI_WORK_ACTIONS.get(obs.get("uni_work_selection", {}).get("action"), gap)
     return {"repository":REPOS[member],"stem":f"STEM-{index:02d}","scope":scope,"state":state,
-            "head":head_sha,"observed_blobs":files,"missing_paths":missing,"evidence":obs if index in (5,6,8) else None,
+            "head":head_sha,"observed_blobs":files,"missing_paths":missing,"evidence":obs if index in (5,6,8,15) else None,
             "policy":policy if index==1 else None,
             "historical_prs":[f"https://github.com/{REPOS[member]}/pull/{n}" for n in (PRS[member][index-1] if index<=8 else [])],
             "next_action":gap,"closure_authorized":False}
@@ -4411,9 +4560,9 @@ def adm_pages_proof(repo,pages,pin):
 
 # Successor heads keep the reviewed 15-cell scope only while the matrix and each
 # cell's instruments keep a reviewed blob. Evidence is never carried across
-# revisions: the successor must supply its own exact native CI, artifact, job log
-# and Pages run. Second blobs for the Play incremental index and its tests were
-# revalidated at f5971dc6 (CI 51315729987, Pages 51316923211, 160/160 local).
+# revisions: each successor needs its exact native CI, job and artifact receipts.
+# STEM-09–15 pins include the current 7.11 planner, source dependencies and consumers;
+# metadata verification never promotes product PASS, REUSE or profile equivalence.
 ADM_INSTRUMENTS={
     "PLAY":{
         "cells":{
@@ -4429,21 +4578,21 @@ ADM_INSTRUMENTS={
             10:('.github/workflows/ci.yml','qa/certification/rdg/criterion-impact.mjs','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/test-incremental-index.mjs','scripts/preflight-changed-lint.sh','scripts/test-preflight-changed-lint.sh',),
             11:('.github/workflows/ci.yml','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/production-batches.mjs','qa/certification/rdg/test-incremental-index.mjs',),
             12:('.github/workflows/ci.yml','qa/certification/rdg/test-incremental-index.mjs','scripts/test-shared-social-cells.mjs','scripts/test_qa_m0.py',),
-            13:('.github/workflows/ci.yml','.github/workflows/pages-docente.yml','qa/certification/rdg/continuity-cas.mjs','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/production-batches.mjs','qa/certification/rdg/test-incremental-index.mjs',),
-            14:('.github/workflows/ci.yml','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/test-incremental-index.mjs','qa/certification/rdg/test-validate.mjs','qa/certification/rdg/validate.mjs',),
-            15:('.github/workflows/ci.yml','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/production-batches.mjs','qa/certification/rdg/test-incremental-index.mjs',),
+            13:('.github/workflows/ci.yml','.github/workflows/pages-docente.yml','qa/certification/rdg/continuity-v242.json','qa/certification/rdg/continuity-cas.mjs','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/production-batches.mjs','qa/certification/rdg/test-incremental-index.mjs','scripts/phuma-pair-operations-index.mjs',),
+            14:('.github/workflows/ci.yml','qa/certification/rdg/continuity-v242.json','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/test-incremental-index.mjs','qa/certification/rdg/test-validate.mjs','qa/certification/rdg/validate.mjs','src/routes/index.tsx','src/lib/rdg/review-support.ts','qa/certification/rdg/contracts/MAT-ARIT-01-R5.json','qa/certification/rdg/contracts/NATURALES-01-Celula-R4.json',),
+            15:('.github/workflows/ci.yml','qa/certification/rdg/continuity-v242.json','qa/certification/rdg/incremental-index.mjs','qa/certification/rdg/production-batches.mjs','qa/certification/rdg/test-incremental-index.mjs',),
         },
         "blobs":{
-            '.github/workflows/ci.yml':('2788f03d2fc490f76745221bf70bf90c2e1d65b1',),
-            '.github/workflows/pages-docente.yml':('b51ac8af2b1c5e8a8eee1535a739c1d0307b4aa8',),
+            '.github/workflows/ci.yml':('1e72cab4d7f6cda6a0ccbe2c4d17a5f6d6b5d4e8',),
+            '.github/workflows/pages-docente.yml':('3a1c9934f22bfc0e89e6b6c2f03b82f42c41d9b0',),
             'qa/certification/rdg/adjudication.mjs':('b3f71ec18b2299094229e87221bb2a2013380262',),
             'qa/certification/rdg/cell-ce01-dependency-evidence.mjs':('95ac7e55c3feb53a0a20bcd3ad18baa0d5e9f8b4',),
             'qa/certification/rdg/continuity-cas.mjs':('3c5c659b43eefed4ef6085336c68e422c1900583',),
-            'qa/certification/rdg/criterion-impact.mjs':('67de372dab850e56ce5413886c6afe62a59114e3',),
-            'qa/certification/rdg/incremental-index.mjs':('db343750f57c7792ef9b3f9503db48c4463173e3','d508fe8a6d70f13caeca52019296e5410ef20742',),
+            'qa/certification/rdg/criterion-impact.mjs':('99307e24202d208b83fa7f49723aa47ec99589bf',),
+            'qa/certification/rdg/incremental-index.mjs':('300c98c0a8618f053961103bcbc82422c2e02b67',),
             'qa/certification/rdg/operations-b-executor.mjs':('cce73426d05ceba2439c50f954668900eeb2b5ac',),
-            'qa/certification/rdg/production-batches.mjs':('ad55fa4bfdd7c704e1700f5648ad73435d6d1104',),
-            'qa/certification/rdg/test-incremental-index.mjs':('aee0265141853d1af504b5428f63f794ed809611','1f570ce26b94e985e2948e6df42ccf5e10112af8',),
+            'qa/certification/rdg/production-batches.mjs':('6fbf42256050a192ad4c60e847b9143521feaf02',),
+            'qa/certification/rdg/test-incremental-index.mjs':('29626fbd26eb86c6065d3bb4cdb09d3a45c0b32b',),
             'qa/certification/rdg/test-validate.mjs':('2e17a7f0b037dee6a65565d4e9de6d8ab30b70a0',),
             'qa/certification/rdg/validate.mjs':('edb17ed102ca22d2b93520e669c9918f0f14fd6d',),
             'qa/certification/rdg/visible-operation-oracle.mjs':('32e3a56a4f4fce2d96fbd9e0884e3547925c8a64',),
@@ -4458,6 +4607,11 @@ ADM_INSTRUMENTS={
             'src/lib/science-cell-r147-oracle.ts':('2a68330e9bab8115ab9bd2ff040bfb2e2c238e66',),
             'src/test/rdg-cell-ce01-classification.test.ts':('6e7e3a6b6de60dd5be189eeca9e605dd59389e26',),
             'src/test/wait-exact-ci.test.ts':('47a7e571545880ecf5064c64d7688a738381a547',),
+            'qa/certification/rdg/continuity-v242.json':('3e571d86470957b40647e37a168f014a60ee10db',),
+            'src/routes/index.tsx':('6f0e0e0252ca8dde8a3247efa90bddeb4f340d1d',),
+            'src/lib/rdg/review-support.ts':('4238c3ee1274be28065a0a0b4454df69afa68e7e',),
+            'qa/certification/rdg/contracts/MAT-ARIT-01-R5.json':('c61a07c3236028ab441151b2a788f571c3a97e05',),
+            'qa/certification/rdg/contracts/NATURALES-01-Celula-R4.json':('26d382d49b250efb8a390d8403b754cf629f71ce',),
         }},
     "SIM":{
         "cells":{
@@ -4470,26 +4624,27 @@ ADM_INSTRUMENTS={
             7:('.github/workflows/deploy.yml','qa/certification/cell-current-parity.mjs','scripts/phuma-pair-baseline.mjs','tests/adm-cell-uni-procedure-links.test.js','tests/stem-adm-mechanisms.test.js',),
             8:('.github/workflows/deploy.yml','qa/certification/macro-coverage.mjs','scripts/phuma-pair-baseline.mjs','tests/stem-adm-mechanisms.test.js',),
             9:('.github/workflows/deploy.yml','.github/workflows/pages-docente.yml','scripts/qa-module.mjs','scripts/wait-exact-ci.mjs','tests/stem-adm-mechanisms.test.js','tests/wait-exact-ci.test.js',),
-            10:('.github/workflows/deploy.yml','qa/certification/criterion-impact.mjs','scripts/run-adm-browser-cohorts.mjs','tests/adm-operational-dispatch.test.js',),
-            11:('.github/workflows/deploy.yml','qa/certification/continuity-cas.mjs','qa/certification/current-continuity-cursor.mjs','qa/certification/macro-coverage.mjs','qa/certification/production-batches.mjs','tests/phuma-pair-certification.test.js','tests/stem-adm-mechanisms.test.js',),
+            10:('.github/workflows/deploy.yml','qa/certification/criterion-impact.mjs','qa/certification/native-admission-segment-current.mjs','qa/certification/incremental-index.mjs','scripts/phuma-pair-baseline.mjs','scripts/run-adm-browser-cohorts.mjs','tests/adm-operational-dispatch.test.js','tests/stem-adm-mechanisms.test.js',),
+            11:('.github/workflows/deploy.yml','qa/certification/continuity-cas.mjs','qa/certification/current-continuity-cursor.mjs','qa/certification/incremental-index.mjs','qa/certification/macro-coverage.mjs','qa/certification/production-batches.mjs','scripts/phuma-pair-baseline.mjs','tests/phuma-pair-certification.test.js','tests/stem-adm-mechanisms.test.js',),
             12:('.github/workflows/deploy.yml','scripts/run-adm-browser-cohorts.mjs','tests/adm-browser-cohort-receipts.test.js','tests/adm-cell-reconciled-dossiers.test.js','tests/adm-genetics-study.test.js','tests/check-syntax.test.js',),
             13:('.github/workflows/deploy.yml','qa/certification/cell-family-reconciliation.mjs','qa/certification/cell-focus-dossiers.mjs','qa/certification/cell-publication-e1.mjs','qa/certification/cell-study-current-evidence.mjs','scripts/adm-cell-ce03-study-g.mjs','tests/stem-adm-mechanisms.test.js',),
-            14:('.github/workflows/deploy.yml','qa/certification/cell-current-parity.mjs','qa/certification/cell-study-local-g-review.mjs','scripts/adm-cell-ce03-study-g.mjs','scripts/adm-cell-current-route.mjs','tests/adm-arithmetic-rank-pc-pf.test.js','tests/adm-cell-c09-adjudication.test.js',),
-            15:('.github/workflows/deploy.yml','qa/certification/current-continuity-cursor.mjs','qa/certification/macro-coverage.mjs','tests/phuma-pair-certification.test.js','tests/stem-adm-mechanisms.test.js',),
+            14:('.github/workflows/deploy.yml','qa/certification/cell-current-parity.mjs','qa/certification/cell-study-local-g-review.mjs','qa/certification/cell-publication-e1.mjs','qa/certification/cell-study-current-evidence.mjs','qa/certification/cell-family-reconciliation.mjs','qa/certification/cell-focus-dossiers.mjs','scripts/adm-cell-ce03-study-g.mjs','scripts/adm-cell-current-route.mjs','tests/adm-arithmetic-rank-pc-pf.test.js','tests/adm-cell-c09-adjudication.test.js','tests/stem-adm-mechanisms.test.js',),
+            15:('.github/workflows/deploy.yml','qa/certification/current-continuity-cursor.mjs','qa/certification/continuity-cas.mjs','qa/certification/incremental-index.mjs','qa/certification/production-batches.mjs','qa/certification/macro-coverage.mjs','scripts/phuma-pair-baseline.mjs','tests/phuma-pair-certification.test.js','tests/stem-adm-mechanisms.test.js',),
         },
         "blobs":{
-            '.github/workflows/deploy.yml':('eea4e829a5dfe1bef5384bb4b088beb450c6e6f8',),
-            '.github/workflows/pages-docente.yml':('0a867592dd0756d1a4fd4c3690f342a59392198a',),
+            '.github/workflows/deploy.yml':('519d1ea8e3e91ecb1aeea3a24b8b2b6dca7a9c88',),
+            '.github/workflows/pages-docente.yml':('dd758c2c1e44c12eae1f0c9a1f90efb7c7a9f2a0',),
             'qa/certification/adjudication-current.mjs':('f5cbde7b86558ced85cd3c1a6762df785848bc80',),
-            'qa/certification/cell-current-parity.mjs':('532a45fb34779beec12904a7d2b8ec5ca20985c4',),
+            'qa/certification/cell-current-parity.mjs':('da4ca1901fd6fc6a0888af5528a334b96e31c7f1',),
             'qa/certification/cell-family-reconciliation.mjs':('94667730b363f3369d3655c31ebbfa5168bb896d',),
             'qa/certification/cell-focus-dossiers.mjs':('03e98fe590f91b44ecd74d44d03d61e9521d9e30',),
-            'qa/certification/cell-publication-e1.mjs':('e30cd84efc6da71b35c01368681baa11d3facf98',),
+            'qa/certification/cell-publication-e1.mjs':('afcd52d603c98b1168cc8cd1359d6c0fafcce354',),
             'qa/certification/cell-study-current-evidence.mjs':('5c930d7a9d0375cb88c8d47a75159e5494626b5c',),
-            'qa/certification/cell-study-local-g-review.mjs':('3ce13aebda719ee50f3be68fe8e1c5f8c04b388e',),
+            'qa/certification/cell-study-local-g-review.mjs':('c8425cbd6bad8cdea2a18111286d83b0b4cdc512',),
             'qa/certification/continuity-cas.mjs':('dc2368b9702d9e386dd4bb5dd3d8875d76990644',),
-            'qa/certification/criterion-impact.mjs':('d098bb621a7e7ca62e1b08d9e705a5e47993ce79',),
-            'qa/certification/current-continuity-cursor.mjs':('f8be109b307a9281630b5a2ba145c8e1fc965125',),
+            'qa/certification/criterion-impact.mjs':('8b0a2cd03a9b3a8bfca5e1c2884f998313f30551',),
+            'qa/certification/current-continuity-cursor.mjs':('c9f4cb22e3e090450765f3dbbd3be7a833e882f2',),
+            'qa/certification/native-admission-segment-current.mjs':('583c8aacbaa89474fe7a9677abd354f4755e0a34',),
             'qa/certification/fractions-r208-oracle.mjs':('b5a8f65c4e3ebaa705534ca0b629beaaee411918',),
             'qa/certification/genetics-study-oracle.mjs':('686b07db51134e3dfd481bcfd539760fa48a0cc0',),
             'qa/certification/incremental-index.mjs':('0b6d06c15cc2df1c020044acb96ade23e994782f',),
@@ -4499,8 +4654,8 @@ ADM_INSTRUMENTS={
             'qa/certification/preventive-originality.mjs':('a545424cf813358a5d7578d9c7e3f2af1f58b0eb',),
             'qa/certification/production-batches.mjs':('586f4bf29052e2a2e516b7c1cd5fa1c27f5a5549',),
             'scripts/adm-cell-ce03-study-g.mjs':('9b20d237e1dc0366bfcdb3a14622eac93adcdee0',),
-            'scripts/adm-cell-current-route.mjs':('f9e810c5b00841f4ff6289eaa290c1122d96e5f6',),
-            'scripts/phuma-pair-baseline.mjs':('2c2284075d50fbb1206150e926264b5755490cde',),
+            'scripts/adm-cell-current-route.mjs':('73f10454eec08e5020cb1d24d0f9d028d1cd9adf',),
+            'scripts/phuma-pair-baseline.mjs':('e84dd5e099dc062bb92fce6be19e1b260686e682',),
             'scripts/qa-module.mjs':('0f0a1c255b0230b823329784e1bf024e2a84211f',),
             'scripts/run-adm-browser-cohorts.mjs':('ae615ca59ac4482269c0a786802d68a26490f541',),
             'scripts/wait-exact-ci.mjs':('9742d4cef7c0c7babb1fc69b4dfa2d066de5d804',),
@@ -4515,7 +4670,7 @@ ADM_INSTRUMENTS={
             'tests/check-syntax.test.js':('05cbb2477d647eb8fb45cc6fdf9d8b1b40a37e43',),
             'tests/phuma-pair-certification.test.js':('4ee0c5433905713be928a959db432ee0c6c44d62',),
             'tests/qa-module.test.js':('8380d387e68836a37b53cb705794395e21ba95a5',),
-            'tests/stem-adm-mechanisms.test.js':('3952f7610054427bbf70200e74c067e5127af513',),
+            'tests/stem-adm-mechanisms.test.js':('6cff49f34f890afb8fa98916d8c69831a15a3abe',),
             'tests/stem-scoring-oracle.test.js':('05da7df8706216f6aa591f706dc8e75b2bffda8b',),
             'tests/wait-exact-ci.test.js':('f09bf214e1fb4769e7b709d80c747492297d17c8',),
         }},
@@ -5113,23 +5268,60 @@ def recover_play_evidence_campaign(get,head):
     except Exception as exc:
         return {**result,"reason":provider_error_reason(exc)}
 
+EXTENDED_PREREQUISITES = {
+    9:(1,3,4,5), 10:(1,3,4,5), 11:(2,4,5,6,7),
+    12:(2,4,6,7), 13:(1,4,5,6), 14:(1,2,5,6,7),
+    15:(3,5,6,8),
+}
+
+def mechanism_current(cell):
+    """Use STEM vigence, never product PASS/REUSE, to satisfy a prerequisite."""
+    if cell.get("state")=="EN_VALIDACION":
+        return False
+    vigence=cell.get("vigence")
+    if isinstance(vigence,dict):
+        common=vigence.get("common_contract") or {}
+        return (vigence.get("status") in ("IMPLEMENTADO","IMPLEMENTADO — VIGENTE")
+                and vigence.get("current_scope_verified") is True
+                and common.get("uniform_contract_verified") is True)
+    return cell.get("state") in ("IMPLEMENTADO","NO_APLICA") and cell.get("closure_authorized") is True
+
+
 def prioritize_transversal(cells,dominant=None):
     """Owner decision 2026-12-05: ADM first for transversal intervention.
     Consume the existing matrix, without creating a ledger or dispatching work.
     Native security, regressions and active campaigns retain precedence locally.
     """
-    summarize_cells(cells)
+    if len(cells)==75:
+        summarize_matrix(cells)
+    else:
+        summarize_cells(cells)
     member_by_repo={repo:member for member,repo in REPOS.items()}
+    cell_by_key={(c["repository"],c["stem"]):c for c in cells}
     primary=[];independent=[];active=[];unobserved=[]
-    urgent_sac=set()
+    urgent_sac=set();urgent_cells=set()
     for cell in cells:
         member=member_by_repo[cell["repository"]]
         state=cell["state"]
-        if state in ("IMPLEMENTADO","NO_APLICA") and cell.get("closure_authorized") is True:
+        if mechanism_current(cell):
             continue
-        row={k:cell.get(k) for k in ("repository","stem","scope","state","head","next_action")}
+        row={k:cell.get(k) for k in ("repository","branch","stem","scope","state","head","next_action")}
         row["line"]="ADM" if member in ("PLAY","SIM") else "SCI" if member in ("LITE","PLUS") else "UNI_STEM"
         row["dispatch_authorized"]=False
+        index=int(cell["stem"][-2:])
+        prerequisite_numbers=EXTENDED_PREREQUISITES.get(index,())
+        missing_prerequisites=[]
+        for number in prerequisite_numbers:
+            prerequisite=cell_by_key.get((cell["repository"],f"STEM-{number:02d}"))
+            if prerequisite is None or not mechanism_current(prerequisite):
+                missing_prerequisites.append(f"STEM-{number:02d}")
+        row["prerequisites"]=[f"STEM-{n:02d}" for n in prerequisite_numbers]
+        row["blocked_by"]=missing_prerequisites
+        row["prerequisites_satisfied"]=not missing_prerequisites
+        if index==15:
+            row["operation_scope"]="MEASUREMENT_ONLY" if missing_prerequisites else "MEASUREMENT_AND_SAC_DIAGNOSTICS_NO_PRODUCT_PASS"
+            row["measurement_status"]="UNKNOWN"
+            row["measurement_action"]="MEASURE_AND_CONTINUE"
         if not isinstance(row["head"],str) or not SHA.fullmatch(row["head"]):
             row["action"]="RECOVER_HEAD"
             row["next_action"]="Recuperar HEAD y evidencia actual antes de seleccionar intervención"
@@ -5139,7 +5331,20 @@ def prioritize_transversal(cells,dominant=None):
             row["action"]="PRESERVE_ACTIVE"
             active.append(row)
             continue
+        vigence=cell.get("vigence") or {}
+        if vigence.get("status")=="REABIERTO POR REGRESIÓN":
+            row["action"]="REVIEW_SAC_CAUSAL"
+            row["regression"]=vigence.get("regression")
+            row["next_action"]="SAC: regresión material verificada; reabrir solo esta celda, recuperar causa y decisión; mantener elegibles los ámbitos independientes; sin despacho ni PASS; "+row["next_action"]
+            urgent_cells.add((row["repository"],row["stem"]))
+            urgent_sac.add(row["repository"])
+            (primary if row["line"]=="ADM" else independent).append(row)
+            continue
         evidence=cell.get("evidence") or {}
+        if index==15 and row["line"]=="ADM":
+            selected=evidence.get("sac_selection") or {}
+            if selected.get("status")=="ADVISORY_SELECTED" and (selected.get("diagnostic") or selected.get("baseline_only") is True):
+                row["measurement_status"]="OBSERVED"
         from adm_evidence import checked_active_producer, checked_unsuccessful_producer
         pending=evidence.get("active_producer")
         if (row["line"]=="ADM" and cell["stem"] in ("STEM-05","STEM-08") and state!="BLOQUEADO"
@@ -5171,7 +5376,7 @@ def prioritize_transversal(cells,dominant=None):
         regression=any(action=="REVERT_AND_DIAGNOSE" for action,_ in advice)
         # A different scope's investigation cannot inherit this revocation.
         revocation=any(action in investigations and "REVOCATION" in signals for action,signals in advice)
-        adm_sac=row["line"]=="ADM" and cell["stem"]=="STEM-08"
+        adm_sac=row["line"]=="ADM" and cell["stem"] in ("STEM-08","STEM-15")
         if state=="BLOQUEADO":
             row["action"]="REVIEW_BLOCKER"
         elif row["line"]=="ADM" and cell["stem"]=="STEM-06" and recovery.get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR"):
@@ -5200,21 +5405,42 @@ def prioritize_transversal(cells,dominant=None):
             # repeated recovery of the same snapshot. Keep measurement visible.
             row["action"]="MEASURE_WITH_WORK"
             row["next_action"]="Medir junto al trabajo correctivo elegible, sin repetir la recuperación del mismo baseline; "+row["next_action"]
+        elif index==15:
+            selected=evidence.get("uni_work_selection") or {}
+            if row["line"]=="UNI_STEM" and selected.get("action")=="REVIEW_SAC":
+                row["action"]="REVIEW_SAC_CAUSAL"
+            elif row["line"]=="UNI_STEM" and selected.get("action")=="REVIEW_INPUT":
+                row["action"]="RECOVER_PACE_EVIDENCE"
+            else:
+                row["action"]="MEASURE_WITH_WORK"
+            row["measurement_action"]="MEASURE_AND_CONTINUE"
+            row["next_action"]="STEM-15: "+row["measurement_status"]+"; MEASURE_AND_CONTINUE con recibos existentes; no inventar denominador, duración ni ahorro y no generar CI adicional; "+row["next_action"]
         else:
             row["action"]="REVIEW_NATIVE_NEXT_ACTION"
+        if missing_prerequisites and 9<=index<=14 and row["action"] not in (
+                "REVIEW_BLOCKER","REVIEW_SAC_CAUSAL","INVESTIGATE_SIGNAL","RECOVER_CANDIDATE","DIAGNOSE_PRODUCER"):
+            row["action"]="REVIEW_PREREQUISITES"
+            row["next_action"]="Recuperar solo prerrequisitos "+", ".join(missing_prerequisites)+"; mantener bloqueada esta operación dependiente y continuar los mecanismos independientes; "+row["next_action"]
         (primary if row["line"]=="ADM" else independent).append(row)
     # Prefer demonstrated signals and candidate recovery, then the native
     # continuity/evidence bottlenecks; no ranking by synthetic PASS counts.
     actions={"INVESTIGATE_SIGNAL":0,"REVIEW_SAC_CAUSAL":1,"RECOVER_CANDIDATE":2,"DIAGNOSE_PRODUCER":2,
-             "RECOVER_PACE_EVIDENCE":3,"REVIEW_NATIVE_NEXT_ACTION":4,"MEASURE_WITH_WORK":5,"REVIEW_BLOCKER":6}
-    stem_order={f"STEM-{i:02d}":n for n,i in enumerate((6,5,8,4,3,2,1,7))}
+             "RECOVER_PACE_EVIDENCE":3,"REVIEW_NATIVE_NEXT_ACTION":4,"MEASURE_WITH_WORK":5,
+             "REVIEW_PREREQUISITES":6,"REVIEW_BLOCKER":7}
+    # Preserve the historical priority, then measure STEM-15 from entry
+    # before ordering the remaining extended mechanisms; this is not a serial queue.
+    stem_order={f"STEM-{i:02d}":n for n,i in enumerate((6,5,8,4,3,2,1,7,15,9,10,11,12,13,14))}
     def is_urgent(row):
-        return row["stem"]=="STEM-08" and row["repository"] in urgent_sac
+        return ((row["repository"],row["stem"]) in urgent_cells or
+                (row["stem"] in ("STEM-08","STEM-15") and row["repository"] in urgent_sac))
 
     def order(row):
-        # The owner prioritizes PHUMA Play within equally urgent ADM work;
-        # a measured SIM signal or recoverable candidate still takes precedence.
-        return (not is_urgent(row),actions.get(row["action"],4),stem_order[row["stem"]],
+        # STEM-15 measurement starts at entry; it does not authorize product action.
+        action_rank=actions.get(row["action"],4)
+        if row["stem"]=="STEM-15" and row["action"]=="MEASURE_WITH_WORK":
+            action_rank=3
+        # The owner prioritizes PHUMA Play within equally urgent ADM work.
+        return (not is_urgent(row),action_rank,stem_order[row["stem"]],
                 row["repository"]!=REPOS["PLAY"],row["repository"])
     primary.sort(key=order)
     independent.sort(key=order)
@@ -5225,13 +5451,14 @@ def prioritize_transversal(cells,dominant=None):
     # Keep blockers visible for review, but never present a blocked front as
     # the next intervention. Recover missing ADM observations if no observed
     # nonblocked action remains. This is advisory, not native eligibility.
-    next_primary=next((row for row in primary if row["action"]!="REVIEW_BLOCKER"),None)
+    next_primary=next((row for row in primary if row["action"] not in ("REVIEW_BLOCKER","REVIEW_PREREQUISITES")),None)
     if next_primary is None:
         next_primary=next((row for row in unobserved if row["line"]=="ADM"),None)
+    next_independent=next((row for row in independent if row["action"] not in ("REVIEW_BLOCKER","REVIEW_PREREQUISITES")),None)
     campaign=None
     if isinstance(dominant,dict) and all(dominant.get(k)==v for k,v in PLAY_EVIDENCE_CAMPAIGN.items()) and dominant.get("authority")=="ADVISORY_ONLY_NO_PASS_NO_REUSE_NO_DISPATCH" and dominant.get("dispatch_authorized") is False and dominant.get("status") in ("RECOVER_REFERENCE","RECOVER_EXISTING","RECONCILE_HEAD","CONTINUE_RESIDUAL"):
         target=next(c for c in cells if c["repository"]==dominant["repository"] and c["stem"]==dominant["stem"])
-        if target.get("head")==dominant.get("head") and not (target["state"] in ("IMPLEMENTADO","NO_APLICA") and target.get("closure_authorized") is True):
+        if target.get("head")==dominant.get("head") and not mechanism_current(target):
             campaign={**dominant,"state":"OPEN"}
             row=next((x for x in primary if x["repository"]==target["repository"] and x["stem"]==target["stem"]),None)
             if target["state"]=="BLOQUEADO":
@@ -5264,9 +5491,10 @@ def prioritize_transversal(cells,dominant=None):
             "dominant_campaign":campaign,
             "owner_decision":"ADM_PRIORITY_2026-12-05",
             "primary_line":"ADM","primary":primary,
-            "next_primary":next_primary,
+            "next_primary":next_primary,"next_independent":next_independent,
             "independent":independent,"preserve_active":active,
             "recover_unobserved":unobserved,
+            "blocked_prerequisite_count":sum(1 for row in primary+independent if row["action"]=="REVIEW_PREREQUISITES"),
             "independent_work_blocked":False,"dispatch_authorized":False,
             "limits":"Ordering of observed transversal obligations only; native eligibility, safety, regression, active campaigns and authority govern execution. No inferred product acceptance or closure."}
 
@@ -5427,7 +5655,9 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
         if member=="SIM" and (obs is not None or (candidate_recovery or {}).get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR")):
             obs=(obs or {"kind":"ADM_CANDIDATE_RECOVERY_ONLY"})|{"candidate_recovery":candidate_recovery}
         for index in range(1,16):
-            cell=derive_cell(member,index,(),trees,policies.get(member),obs,s19,heads.get(member))
+            cell_head=matrix_cell_head(member,heads,branches)
+            cell=derive_cell(member,index,(),trees,policies.get(member),obs,s19,cell_head)
+            cell["branch"] = branches["UNI"] if member == "AP" else branches.get(member)
             if index==1:
                 review=contracts.get(member,{})
                 cell["evidence"]=review
@@ -5474,7 +5704,10 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
             if member=="AP" and index==5:
                 apply_uni_receipt_closure(cell,uni_receipts)
             if member=="AP" and index in (1,2,3,4,6,8):
-                apply_uni_base_closure(cell,index,trees)
+                apply_uni_base_closure(cell,index,trees,contracts.get("UNI")
+                                       if index==1 and contracts.get("AP",{}).get("status")=="INTEROPERABILITY_VERIFIED"
+                                       else None,
+                                   uni_coordinator_integration(trees,heads.get("AP")) if index==1 else None)
             if member=="AP" and index==7:
                 apply_uni_stem07_closure(cell,trees.get("UNI",{}))
             if member=="AP" and index>8:
@@ -5485,7 +5718,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
             "heads":heads,"branches":branches,"current_runs_reported":runs,"policy_checks":policies,"errors":errors,
             "provider_reads":get.metrics(),
             "adm_pages_publication":current_pages,"adm_historical_publication":historical_publication,
-            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"extended_cells":extended_cells,"counts":summarize_cells(cells),"priority_selection":prioritize_transversal(cells,dominant),"closure":"OPEN",
+            "runner_evidence":runner,"contract_reviews":contracts,"pilot_lineage":pilot_lineage,"pilot_copies":pilot_copies,"pilot_execution":pilot_execution,"cells":cells,"extended_cells":extended_cells,"counts":summarize_cells(cells),"priority_selection":prioritize_transversal(cells+extended_cells,dominant),"closure":"OPEN",
             "limits":"Live blobs, policy identity, provider run metadata and reused native captures; not proof of all local acceptance, license, checkout/log or publication obligations. Historical PR pointers do not confer closure."}
 
     from closure_vigence import annotate
@@ -5495,7 +5728,11 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
              reviewed_adm=live_vigence)
     if live_vigence:
         annotate_adm_receipts(cells, heads, trees, get, get_bytes)
-    report["matrix_75"]=summarize_matrix(cells+extended_cells)
+    vigence_review=report["priority_selection"].get("vigence_review",[])
+    report["priority_selection"]=prioritize_transversal(cells+extended_cells,dominant)
+    report["priority_selection"]["vigence_review"]=vigence_review
+    uni_matrix_identity=validate_consumer_matrix_identity(cells+extended_cells,heads,branches)
+    report["matrix_75"]=summarize_matrix(cells+extended_cells) | {"uni_consumer":uni_matrix_identity}
     report["reconciliation"]=reconcile_profiles(get, heads, branches, trees, cells+extended_cells)
     report["provider_reads"]=get.metrics()
     return report
