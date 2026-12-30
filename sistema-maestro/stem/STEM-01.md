@@ -19,3 +19,33 @@ Corte 2026-12-30. Esta ficha enlaza la [ficha curricular canónica](https://gith
 - H-14: recomendación de equivalencia documental INTEGRADA y VERIFICADA_EN_ALCANCE. La causalidad transitiva general sigue DETECTADA; no se amplió la autorización. H-15 VERIFICADA_EN_ALCANCE para la identidad curricular. H-16 ABIERTA, 7.11 UNI sin fuente localizada, REVIEW. H-17 DETECTADA, conservar ramas separadas del PR 23. H-20 VERIFICADA_EN_ALCANCE con rechazo de contratos divergentes.
 - Pruebas locales 156 y 161 subpruebas, exit 0. Incluyen sucesor documental positivo y rechazo de modificaciones de producto, historial, árbol, linaje o comparación incompleta. El registro de coordinación no cambia el instrumento ni el consumidor.
 - Autoridad STEM v2.2 y UNI v6.1. SAC MEASURE_AND_CONTINUE sin ventanas comparables. Producto sin adjudicar, sin publicación ni REUSE. Proyección del [consolidado](https://github.com/c2melendez/desafio-gramatical/blob/main/qa/stem/Auditoria-STEM-UNI-ADM-SCI.html) pendiente de verificar por el coordinador conforme a [SINCRONIZACION.md](https://github.com/c2melendez/desafio-gramatical/blob/main/qa/stem/SINCRONIZACION.md). El HTML observado no incluye los SHA de este corte.
+
+
+## Corte de continuidad UNI · 2026-12-30
+
+Autoridad STEM v2.2 y UNI v6.1. Coordinación `main@e68287901b982b106545e33490cf752688fb39a8`; consumidor `curriculum/mm110@383e900a2c9963684ea3e790d308946a4bac0891`. Auditor transversal `sistema-maestro/stem/implementation_audit.py` en main, lector `uni_receipts.py` en curriculum. [QA transversal](https://github.com/c2melendez/Academia_Play/actions/runs/52665594438), job 162984278239, artefacto 18205461765, digest `sha256:e2dd45b3d632509c6cde596302659fbea52fcf2a6a534b470510ce2c02cd49ef`. Matriz 75 pares, filtrada a UNI. Los estados siguientes son de implementación observada; la vigencia uniforme permanece pendiente donde el auditor no acredita el grafo y el producto sigue sin adjudicar.
+
+| Mecanismo | Implementación observada | Vigencia del auditor | Siguiente acción nativa |
+|---|---|---|---|
+| STEM-01 | IMPLEMENTADO | REVALIDACIÓN PENDIENTE | Conservar implementación revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicación |
+| STEM-02 | IMPLEMENTADO | REVALIDACIÓN PENDIENTE | Conservar implementación revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicación |
+| STEM-03 | IMPLEMENTADO | REVALIDACIÓN PENDIENTE | Conservar implementación revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicación |
+| STEM-04 | NO_VERIFICADO | NO_VERIFICADO | No se ha probado solapamiento equivalente en AP; observar antes de consolidar |
+| STEM-05 | PARCIAL | PARCIAL | Validar equivalencia e invalidación, completar cobertura de criterio curricular |
+| STEM-06 | PARCIAL | PARCIAL | Reconciliar checkpoint local, PR y publicación sin promover |
+| STEM-07 | IMPLEMENTADO | REVALIDACIÓN PENDIENTE | Conservar inventario revisado; revalidar licencias, interfaces y consumidores al cambiar blobs o recibo; sin redistribución ni PASS |
+| STEM-08 | IMPLEMENTADO | REVALIDACIÓN PENDIENTE | Conservar implementación revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicación |
+| STEM-09 | PARCIAL | PARCIAL | Consumir recibos equivalentes una vez y conservar validación contextual por actividad |
+| STEM-10 | PARCIAL | PARCIAL | Mantener selección por impacto ante fuentes, prerrequisitos y recursos comunes |
+| STEM-11 | PARCIAL | PARCIAL | Agrupar experiencias por módulo sin publicar módulos incompletos |
+| STEM-12 | IMPLEMENTADO | REVALIDACIÓN PENDIENTE | Conservar implementación revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicación |
+| STEM-13 | PARCIAL | PARCIAL | Vincular pruebas a diseño exacto sin heredar aprobación por nombre |
+| STEM-14 | PARCIAL | PARCIAL | Verificar integridad sustantiva y separar gates académicos, empíricos y despliegue |
+| STEM-15 | PARCIAL | PARCIAL | Medir productividad por unidad aceptada y aplicar SAC sin duplicar cierres |
+
+
+STEM-05 presenta una corrección candidata en [PR 386](https://github.com/c2melendez/Academia_Play/pull/386), SHA `09ee888277c2263dfa4c18bbd155d59b35d5c55b`. La prueba local ejecutó 41 casos y 50 subpruebas, salida 0. Se corrigió la emisión de contenido de actividad en la proyección de huellas y la expectativa de inventario completo. [Contratos](https://github.com/c2melendez/Academia_Play/actions/runs/52675587770) y [navegador](https://github.com/c2melendez/Academia_Play/actions/runs/52675587935) en curso al corte. No integrado ni adjudicado. Recuperar sus artefactos antes de integrar y revalidar las dependencias afectadas.
+
+STEM-06 conserva evidencia de reconciliación de rama y checkpoint, con [contratos](https://github.com/c2melendez/Academia_Play/actions/runs/52662472723) y alcance limitado. La comparación de los cuatro archivos revisados muestra un cambio de diagnóstico y pruebas añadidas. La exclusividad de escritor y la cola completa siguen pendientes de demostrar.
+
+H-14 continúa DETECTADA para causalidad general. H-15 VERIFICADA_EN_ALCANCE para identidad de rama. H-16 ABIERTA, planificador UNI 7.11 sin localizar, REVIEW. H-17 DETECTADA, PR 23 conserva roles distintos. H-20 VERIFICADA_EN_ALCANCE para rechazo de contrato divergente. Mantener recomendaciones y pruebas en el historial anterior. SAC MEASURE_AND_CONTINUE por falta de ventana comparable. Sin PASS, REUSE ni publicación. Proyección del [consolidado](https://github.com/c2melendez/desafio-gramatical/blob/main/qa/stem/Auditoria-STEM-UNI-ADM-SCI.html) pendiente de verificar por el coordinador.
