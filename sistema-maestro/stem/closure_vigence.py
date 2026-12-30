@@ -226,7 +226,57 @@ def native_record(cell, coordinator_head, heads):
     evidence = cell.get("evidence") or {}
     stem = cell["stem"]
     accepted = False
-    if stem == "STEM-01":
+    if stem == "STEM-01" and cell["repository"] == AP and evidence.get("status") == "IMPLEMENTATION_SCOPE_VERIFIED":
+        # The UNI adjudicator has a different native receipt from the general
+        # interoperability contract. Credit only its reviewed authority scope.
+        provenance=evidence.get("reviewed_provenance")
+        coordinator=evidence.get("coordinator")
+        pins=evidence.get("reviewed_blobs")
+        observed=cell.get("observed_blobs")
+        provenance=provenance if isinstance(provenance,dict) else {}
+        coordinator=coordinator if isinstance(coordinator,dict) else {}
+        pins=pins if isinstance(pins,dict) else {}
+        proof=evidence.get("record_equivalence")
+        reviewed=evidence.get("reviewed_checkout")
+        required={"sistema-maestro/CONSTITUCION.md","sistema-maestro/RUNBOOK.md",
+                  "sistema-maestro/GATES.md","sistema-maestro/stem/policy_sentinel.py",
+                  "sistema-maestro/tests/test_stem_policy_sentinel.py"}
+        files=coordinator.get("files") or {}
+        expected_files={"sistema-maestro/stem/implementation_audit.py",
+                        "sistema-maestro/tests/test_stem_implementation_audit.py"}
+        receipt_digest=provenance.get("digest")
+        tests=evidence.get("reviewed_tests")
+        accepted=(cell.get("branch")=="curriculum/mm110" and heads.get("AP")==coordinator_head
+                  and heads.get("UNI")==cell["head"]
+                  and evidence.get("authority")=="REVIEWED_STEM_BASE_IMPLEMENTATION_ONLY"
+                  and evidence.get("stem")==stem
+                  and cell.get("scope")=="Registro maestro"
+                  and evidence.get("scope")=="UNI_AUTORIDAD_PRECEDENCIA_LOCAL_SIN_ADM_NI_SCI"
+                  and evidence.get("closure_authorized") is True
+                  and evidence.get("reuse_authorized") is False
+                  and evidence.get("certification_transfer") is False
+                  and evidence.get("publication_authorized") is False
+                  and evidence.get("checkout")==cell["head"] and valid_sha(reviewed)
+                  and isinstance(pins,dict) and required<=set(pins)
+                  and all(valid_sha(v) for v in pins.values())
+                  and observed=={"UNI:"+k:v for k,v in pins.items()}
+                  and coordinator.get("integrated") is True and coordinator.get("head")==coordinator_head
+                  and isinstance(files,dict) and set(files)==expected_files
+                  and all(isinstance(v,dict) and valid_sha(v.get("checkout_blob"))
+                          and v.get("checkout_blob")==v.get("coordinator_blob") for v in files.values())
+                  and isinstance(provenance,dict)
+                  and all(type(provenance.get(k)) is int and provenance[k]>0
+                          for k in ("run_id","attempt","job_id","artifact_id","tests_run"))
+                  and isinstance(receipt_digest,str) and receipt_digest.startswith("sha256:")
+                  and DIGEST.fullmatch(receipt_digest[7:]) is not None
+                  and isinstance(tests,list) and len(tests)==5
+                  and all(isinstance(t,str) and t.startswith("test_stem_policy_sentinel.") for t in tests)
+                  and len(set(tests))==5
+                  and (reviewed==cell["head"] or
+                       isinstance(proof,dict) and proof.get("verified") is True
+                       and proof.get("baseline")==reviewed and proof.get("head")==cell["head"]
+                       and proof.get("authority")=="STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE"))
+    elif stem == "STEM-01":
         accepted = (evidence.get("status") == "INTEROPERABILITY_VERIFIED"
                     and evidence.get("authority") == "STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS"
                     and evidence.get("canonical_revision") == coordinator_head
@@ -304,6 +354,16 @@ def common_scope_review(cell, native, heads, trees, member, lifecycle):
                                           "peer":proof.get("peer_receipt"),"review":proof["decision_sha256"]})
             not_applicable("coverage_equivalence","No native test or obligation was removed.",proof["controls"])
             not_applicable("publication","Evidence reconciliation only. Historical releases remain separate.",proof["receipt"])
+        elif cell["stem"] == "STEM-01" and cell["repository"] == AP:
+            # Narrow authority witnesses only. The full causal graph and
+            # durable continuity remain independently unverified.
+            verified("native_execution", {"checkout": evidence["reviewed_checkout"],
+                                          "scope": evidence["scope"]})
+            verified("authentic_receipt", evidence["reviewed_provenance"])
+            verified("positive_negative", {"tests": evidence["reviewed_tests"],
+                                           "receipt": evidence["reviewed_provenance"]})
+            not_applicable("publication", "Authority precedence does not publish product.",
+                           {"scope": evidence["scope"], "authority": evidence["authority"]})
         elif cell["stem"] == "STEM-04":
             # Existing runner verifiers already authenticate the exact native
             # checkout/run/job/archive, stage outcomes and fail-closed witnesses.
