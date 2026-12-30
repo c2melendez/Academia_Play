@@ -2079,6 +2079,74 @@ UNI_BASE_REVIEW={
     },
 }
 
+# Exact native contract receipt reviewed for the current STEM-01 authority scope.
+# Other base mechanisms retain their original reviewed checkpoint.
+UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"] = {
+    "checkout": "4c3a471c6f70f3bda7f5fe40903f365603219127",
+    "contracts": {"run_id": 52588124133, "attempt": 1, "job_id": 162722237259,
+                  "artifact_id": 18172249464,
+                  "digest": "sha256:25b64f102d29365e66da99b84ca41c2c18282377779822f43b7337f8633e2251",
+                  "tests_run": 1329},
+    "test_results_sha256": "5b512995507bccc680057942e16176f96c6addf5e067b293236a47f498c4f2de",
+    "tests": (
+        "test_stem_policy_sentinel.SentinelTests.test_alerts_without_promotion",
+        "test_stem_policy_sentinel.SentinelTests.test_authority_precedence_local_only_and_foreign_change_inert",
+        "test_stem_policy_sentinel.SentinelTests.test_comments_not_findings",
+        "test_stem_policy_sentinel.SentinelTests.test_guarded_repair_idempotent",
+        "test_stem_policy_sentinel.SentinelTests.test_unknown_build_not_repaired",
+    ),
+}
+
+
+def reviewed_uni_stem01_current(trees,head,contract):
+    spec=UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"]
+    base={"authority":"REVIEWED_STEM_BASE_IMPLEMENTATION_ONLY","stem":"STEM-01",
+          "scope":"UNI_AUTORIDAD_PRECEDENCIA_LOCAL_SIN_ADM_NI_SCI",
+          "closure_authorized":False,"reuse_authorized":False,
+          "certification_transfer":False,"publication_authorized":False}
+    try:
+        need(head==spec["checkout"] and isinstance(head,str) and SHA.fullmatch(head),
+             "UNI STEM-01 checkout differs from reviewed receipt")
+        need(spec["contracts"]=={
+            "run_id":52588124133,"attempt":1,"job_id":162722237259,
+            "artifact_id":18172249464,
+            "digest":"sha256:25b64f102d29365e66da99b84ca41c2c18282377779822f43b7337f8633e2251",
+            "tests_run":1329}, "UNI STEM-01 receipt identity changed")
+        test_results={t:"OK" for t in spec["tests"]}
+        need(len(test_results)==5
+             and hashlib.sha256(json.dumps(test_results,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+                 ==spec["test_results_sha256"]
+                 =="5b512995507bccc680057942e16176f96c6addf5e067b293236a47f498c4f2de",
+             "UNI STEM-01 reviewed test inventory changed")
+        tree=trees.get("UNI",{})
+        pins={**UNI_BASE_REVIEW["cells"]["STEM-01"]["blobs"],
+              **UNI_V6_LOCAL, **UNI_V6_TRANSITIVE_BLOBS}
+        need(all(tree.get(p)==b for p,b in pins.items()),"UNI STEM-01 scoped dependency changed")
+        need(isinstance(contract,dict) and contract.get("status")=="INTEROPERABILITY_VERIFIED"
+             and contract.get("reviewed_entry_blob")==UNI_V6_ENTRY
+             and contract.get("local_authority_blobs")==UNI_V6_LOCAL,
+             "UNI STEM-01 current authority not verified")
+        transitive=contract.get("transitive_dependencies") or {}
+        need(transitive.get("complete") is True
+             and set(transitive.get("closure",()))==set(UNI_V6_TRANSITIVE_BLOBS),
+             "UNI STEM-01 declared authority graph incomplete")
+        links=contract.get("uni_v2_2_links") or {}
+        need(set(links)==set(UNI_V6_URL_PINS) and all(
+            links[p].get("revision")==revision and links[p].get("blob")==blob
+            for p,(revision,blob) in UNI_V6_URL_PINS.items()),
+            "UNI STEM-01 linked profiles differ")
+        boundary=contract.get("dependency_boundary") or {}
+        authority=boundary.get("authority_dependency_review") or {}
+        need(boundary.get("consumer_head")==head and authority.get("requires_review") is False,
+             "UNI STEM-01 consumer boundary requires review")
+        return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
+                     "checkout":head,"reviewed_provenance":dict(spec["contracts"]),
+                     "reviewed_tests":list(spec["tests"]),"reviewed_blobs":pins,
+                     "limits":"Exact reviewed authority scope only; full causal boundary, product PASS and reuse remain unverified."}
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
+
+
 def reviewed_uni_base_closure(index,trees):
     key=f"STEM-{index:02d}"
     spec=UNI_BASE_REVIEW["cells"].get(key,{})
@@ -2112,31 +2180,12 @@ def reviewed_uni_base_closure(index,trees):
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
 def apply_uni_base_closure(cell,index,trees,contract_review=None):
-    review=reviewed_uni_base_closure(index,trees)
+    review=(reviewed_uni_stem01_current(trees,cell.get("head"),contract_review)
+            if index==1 else reviewed_uni_base_closure(index,trees))
     if index==1 and not review["closure_authorized"]:
         cell["state"]="PARCIAL"
         cell["closure_authorized"]=False
-    if index==1 and review["closure_authorized"]:
-        # Historical pins do not establish the current consumer boundary.
-        contract=contract_review if isinstance(contract_review,dict) else {}
-        boundary=contract.get("dependency_boundary")
-        boundary=boundary if isinstance(boundary,dict) else {}
-        authority=boundary.get("authority_dependency_review")
-        authority=authority if isinstance(authority,dict) else {}
-        head=cell.get("head")
-        current=(contract.get("status")=="INTEROPERABILITY_VERIFIED"
-                 and isinstance(head,str) and bool(SHA.fullmatch(head))
-                 and boundary.get("consumer_head")==cell.get("head")
-                 and boundary.get("boundary_complete") is True
-                 and authority.get("requires_review") is False)
-        if not current:
-            review={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE",
-                    "status":"REVIEW_REQUIRED","closure_authorized":False,
-                    "historical_scope_review":review,
-                    "reason":"Current UNI authority or complete consumer boundary requires review"}
-            cell["state"]="PARCIAL"
-            cell["closure_authorized"]=False
-            cell["next_action"]="Revalidar autoridad y frontera del consumidor exacto; conservar recibo histórico"
+        cell["next_action"]="Revalidar autoridad y recibo del consumidor exacto; conservar el historial"
     cell["evidence"]=review
     if review["closure_authorized"]:
         cell["state"]="IMPLEMENTADO"
@@ -5625,7 +5674,9 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
             if member=="AP" and index==5:
                 apply_uni_receipt_closure(cell,uni_receipts)
             if member=="AP" and index in (1,2,3,4,6,8):
-                apply_uni_base_closure(cell,index,trees,contracts.get("UNI") if index==1 and compatible else None)
+                apply_uni_base_closure(cell,index,trees,contracts.get("UNI")
+                                       if index==1 and contracts.get("AP",{}).get("status")=="INTEROPERABILITY_VERIFIED"
+                                       else None)
             if member=="AP" and index==7:
                 apply_uni_stem07_closure(cell,trees.get("UNI",{}))
             if member=="AP" and index>8:

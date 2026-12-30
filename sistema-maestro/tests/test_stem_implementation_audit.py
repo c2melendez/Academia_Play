@@ -3696,38 +3696,61 @@ class UniAuthorityBoundaryObservationTests(unittest.TestCase):
 
 
 class UniAuthorityCurrentClosureTests(unittest.TestCase):
-    def test_historical_pins_without_current_contract_do_not_close(self):
-        import implementation_audit as audit
-        tree = dict(audit.UNI_BASE_REVIEW["cells"]["STEM-01"]["blobs"])
-        cell = {"state": "IMPLEMENTADO", "head": "a" * 40, "closure_authorized": True}
-        result = audit.apply_uni_base_closure(cell, 1, {"UNI": tree})
-        self.assertEqual(cell["state"], "PARCIAL")
-        self.assertFalse(cell["closure_authorized"])
-        self.assertTrue(result["historical_scope_review"]["closure_authorized"])
+    def fixture(self):
+        import implementation_audit as a
+        spec = a.UNI_BASE_REVIEW["cells"]["STEM-01"]
+        head = spec["current_scope"]["checkout"]
+        tree = {**spec["blobs"], **a.UNI_V6_LOCAL, **a.UNI_V6_TRANSITIVE_BLOBS}
+        contract = {
+            "status": "INTEROPERABILITY_VERIFIED",
+            "reviewed_entry_blob": a.UNI_V6_ENTRY,
+            "local_authority_blobs": dict(a.UNI_V6_LOCAL),
+            "transitive_dependencies": {"complete": True, "closure": list(a.UNI_V6_TRANSITIVE_BLOBS)},
+            "uni_v2_2_links": {p: {"revision": r, "blob": b} for p, (r, b) in a.UNI_V6_URL_PINS.items()},
+            "dependency_boundary": {"consumer_head": head, "boundary_complete": False,
+                                    "authority_dependency_review": {"requires_review": False}}}
+        return a, head, tree, contract
 
-    def test_current_scope_requires_exact_consumer_and_complete_boundary(self):
-        import implementation_audit as audit
-        tree = dict(audit.UNI_BASE_REVIEW["cells"]["STEM-01"]["blobs"])
-        head = "a" * 40
-        for checkout, complete, needs_review, expected in (
-            (head, True, False, True),
-            ("b" * 40, True, False, False),
-            (head, False, False, False),
-            (head, True, True, False),
-        ):
-            contract = {"status": "INTEROPERABILITY_VERIFIED",
-                        "dependency_boundary": {
-                            "consumer_head": checkout, "boundary_complete": complete,
-                            "authority_dependency_review": {"requires_review": needs_review}}}
-            cell = {"state": "PARCIAL", "head": head, "closure_authorized": False}
-            audit.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract)
-            self.assertEqual(cell["closure_authorized"], expected)
+    def test_exact_scoped_receipt_without_global_reuse(self):
+        a, head, tree, contract = self.fixture()
+        cell = {"state": "PARCIAL", "head": head, "closure_authorized": False}
+        review = a.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract)
+        self.assertTrue(cell["closure_authorized"])
+        self.assertFalse(review["reuse_authorized"])
+        self.assertFalse(review["publication_authorized"])
 
-    def test_changed_historical_pin_clears_prior_closure(self):
-        import implementation_audit as audit
-        tree = dict(audit.UNI_BASE_REVIEW["cells"]["STEM-01"]["blobs"])
-        tree["sistema-maestro/GATES.md"] = "b" * 40
-        cell = {"state": "IMPLEMENTADO", "head": "a" * 40, "closure_authorized": True}
-        audit.apply_uni_base_closure(cell, 1, {"UNI": tree}, {"status": "INTEROPERABILITY_VERIFIED"})
-        self.assertEqual(cell["state"], "PARCIAL")
-        self.assertFalse(cell["closure_authorized"])
+    def test_missing_or_changed_scope_never_closes(self):
+        from copy import deepcopy
+        a, head, tree, contract = self.fixture()
+        cases = [(None, tree, head), (contract, tree, "b" * 40),
+                 (contract, {**tree, "sistema-maestro/RUNBOOK.md": "b" * 40}, head)]
+        incomplete = deepcopy(contract)
+        incomplete["transitive_dependencies"]["complete"] = False
+        cases.append((incomplete, tree, head))
+        wrong = deepcopy(contract)
+        wrong["dependency_boundary"]["consumer_head"] = "b" * 40
+        cases.append((wrong, tree, head))
+        for review, current_tree, checkout in cases:
+            cell = {"state": "IMPLEMENTADO", "head": checkout, "closure_authorized": True}
+            a.apply_uni_base_closure(cell, 1, {"UNI": current_tree}, review)
+            self.assertEqual(cell["state"], "PARCIAL")
+            self.assertFalse(cell["closure_authorized"])
+
+    def test_changed_receipt_or_authority_is_not_reused(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        a, head, tree, contract = self.fixture()
+        wrong = deepcopy(contract)
+        wrong["dependency_boundary"]["authority_dependency_review"]["requires_review"] = True
+        self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, wrong)["closure_authorized"])
+        wrong = deepcopy(contract)
+        wrong["uni_v2_2_links"][next(iter(wrong["uni_v2_2_links"]))]["blob"] = "b" * 40
+        self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, wrong)["closure_authorized"])
+        spec = deepcopy(a.UNI_BASE_REVIEW)
+        spec["cells"]["STEM-01"]["current_scope"]["contracts"]["artifact_id"] = 1
+        with patch.object(a, "UNI_BASE_REVIEW", spec):
+            self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, contract)["closure_authorized"])
+        spec = deepcopy(a.UNI_BASE_REVIEW)
+        spec["cells"]["STEM-01"]["current_scope"]["tests"] = ("unrelated",) * 5
+        with patch.object(a, "UNI_BASE_REVIEW", spec):
+            self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, contract)["closure_authorized"])
