@@ -1,4 +1,5 @@
 """Provider-binding negatives for UNI receipt observation; synthetic, no PASS."""
+import copy
 import hashlib
 import io
 import json
@@ -8,7 +9,7 @@ import zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "stem"))
-from uni_receipts import observe_receipt, checkpoint_sha, select_push_runs, REPO, BRANCH, SPECS
+from uni_receipts import observe_receipt, checkpoint_sha, select_push_runs, select_suite_run, REPO, BRANCH, SPECS
 
 class UniReceiptTests(unittest.TestCase):
     def fixture(self):
@@ -92,3 +93,112 @@ class UniReceiptTests(unittest.TestCase):
         with self.assertRaises(ValueError):select_push_runs(sha,get)
         with self.assertRaises(ValueError):
             select_push_runs(sha,lambda r,p:{"total_count":2,"workflow_runs":rows})
+
+
+
+    def test_current_contract_job_artifact_can_be_observed_while_workflow_is_in_progress(self):
+        sha="a"*40
+        path,name,test,upload,artifact=SPECS["contracts"]
+        receipt={"checkout":sha,"suite":"contracts","tests_run":1}
+        out=io.BytesIO()
+        with zipfile.ZipFile(out,"w") as z:z.writestr(artifact+".json",json.dumps(receipt))
+        raw=out.getvalue()
+        digest="sha256:"+hashlib.sha256(raw).hexdigest()
+        run={"id":10,"head_sha":sha,"head_branch":BRANCH,"event":"push","path":path,
+             "repository":{"full_name":REPO},"head_repository":{"full_name":REPO},
+             "status":"in_progress","conclusion":None,"run_attempt":2}
+        job={"id":20,"name":name,"status":"completed","conclusion":"success",
+             "steps":[{"name":step,"conclusion":"success"} for step in (test,upload)]}
+        artifact_row={"id":30,"name":artifact,"expired":False,"digest":digest,
+                      "workflow_run":{"id":10,"head_sha":sha,"head_branch":BRANCH}}
+        data={"actions/runs/10":run,
+              "actions/runs/10/attempts/2/jobs?per_page=100":{"total_count":1,"jobs":[job]},
+              "actions/runs/10/artifacts?per_page=100":{"total_count":1,"artifacts":[artifact_row]}}
+        log=f"Artifact {artifact}.zip successfully finalized. Artifact ID 30\nSHA256 digest of uploaded artifact zip is {digest[7:]}".encode()
+        binary={"actions/jobs/20/logs":log,"actions/artifacts/30/zip":raw}
+        with self.assertRaises(ValueError):
+            observe_receipt("contracts",sha,10,lambda r,p:data[p],lambda r,p:binary[p])
+        result,meta=observe_receipt("contracts",sha,10,lambda r,p:data[p],lambda r,p:binary[p],
+                                    allow_in_progress=True)
+        self.assertEqual(sha,result["checkout"])
+        self.assertEqual(30,meta["artifact_id"])
+
+    def test_suite_selector_ignores_in_progress_candidate(self):
+        sha="a"*40
+        path,name,test,upload,artifact=SPECS["browser"]
+        rows=[
+            {"id":10,"head_sha":sha,"head_branch":BRANCH,"event":"push","path":path,
+             "repository":{"full_name":REPO},"head_repository":{"full_name":REPO},
+             "status":"completed","conclusion":"success","run_number":4},
+            {"id":11,"head_sha":sha,"head_branch":BRANCH,"event":"push","path":path,
+             "repository":{"full_name":REPO},"head_repository":{"full_name":REPO},
+             "status":"in_progress","conclusion":None,"run_number":5}]
+        def get(repo,path):
+            self.assertEqual(REPO,repo)
+            return {"total_count":len(rows),"workflow_runs":rows}
+        self.assertEqual(10,select_suite_run("browser",sha,get))
+
+
+class DependencyReceiptComparisonTests(unittest.TestCase):
+    def test_complete_baseline_and_head_maps_produce_v2(self):
+        from uni_receipts import compose_dependency_comparison
+        rows=[{"objective_id":f"mm110-f{i:02d}","family":f"F{i:02d}",
+               "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]}
+              for i in range(1,68)]
+        m={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
+           "baseline":{"last_verified_checkpoint_sha":"a"*40},"families":rows}
+        baseline={"raw_dependency_fingerprints":m,"raw_receipt_schema":"mm110-suite-receipt/v2"}
+        candidate={"raw_dependency_fingerprints":copy.deepcopy(m),"raw_receipt_schema":"mm110-suite-receipt/v2"}
+        result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
+        self.assertTrue(result["graph_complete"])
+        self.assertEqual("COMPLETE",result["comparison"]["status"])
+        self.assertEqual("a"*40,result["baseline"]["last_verified_checkpoint_sha"])
+        self.assertEqual("b"*40,result["head"]["checkout_sha"])
+        self.assertEqual(67,len(result["families"]))
+
+    def test_missing_baseline_map_keeps_graph_incomplete(self):
+        from uni_receipts import compose_dependency_comparison
+        rows=[{"objective_id":f"mm110-f{i:02d}","family":f"F{i:02d}",
+               "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]}
+              for i in range(1,68)]
+        candidate={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1",
+                   "graph_complete":True,"baseline":{"last_verified_checkpoint_sha":"a"*40},
+                   "families":rows},"raw_receipt_schema":"mm110-suite-receipt/v2"}
+        baseline={"raw_dependency_fingerprints":None,"raw_receipt_schema":"mm110-suite-receipt/v1"}
+        result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
+        self.assertFalse(result["graph_complete"])
+        self.assertFalse(result["comparison"]["complete"])
+        self.assertEqual("UNKNOWN",result["comparison"]["status"])
+
+    def test_material_change_propagates_only_to_transitive_dependents(self):
+        from uni_receipts import compose_dependency_comparison
+        rows=[{"objective_id":"F01","family":"A","fingerprint_sha256":"a"*64,"complete":True,"prerequisite_ids":[]},
+              {"objective_id":"F02","family":"B","fingerprint_sha256":"b"*64,"complete":True,"prerequisite_ids":["F01"]},
+              {"objective_id":"F03","family":"C","fingerprint_sha256":"c"*64,"complete":True,"prerequisite_ids":[]}]
+        for i in range(4,68):
+            rows.append({"objective_id":f"F{i:02d}","family":f"F{i:02d}",
+                         "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]})
+        changed=copy.deepcopy(rows);changed[0]["fingerprint_sha256"]="d"*64
+        baseline={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,"baseline":{"last_verified_checkpoint_sha":"a"*40},"families":rows}}
+        candidate={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
+                   "baseline":{"last_verified_checkpoint_sha":"a"*40},"families":changed}}
+        result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
+        impacts={x["objective_id"]:x["impact"] for x in result["comparison"]["family_impacts"]}
+        self.assertEqual("INVALIDATED",impacts["F01"])
+        self.assertEqual("INVALIDATED",impacts["F02"])
+        self.assertEqual("UNCHANGED",impacts["F03"])
+
+
+    def test_candidate_map_bound_to_different_baseline_fails_closed(self):
+        from uni_receipts import compose_dependency_comparison
+        rows=[{"objective_id":f"mm110-f{i:02d}","family":f"F{i:02d}",
+               "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]}
+              for i in range(1,68)]
+        baseline={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1",
+                   "graph_complete":True,"families":rows}}
+        candidate={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1",
+                   "graph_complete":True,"baseline":{"last_verified_checkpoint_sha":"c"*40},
+                   "families":rows}}
+        result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
+        self.assertFalse(result["graph_complete"])
+        self.assertEqual("UNKNOWN",result["comparison"]["status"])
