@@ -514,7 +514,9 @@ class DependencyFingerprintTests(unittest.TestCase):
         result=compare_dependency_fingerprints(baseline,candidate)
         by_id={x["objective_id"]:x["impact"] for x in result["family_impacts"]}
         self.assertTrue(result["complete"])
-        self.assertEqual({"F01":"INVALIDATED","F02":"INVALIDATED","F03":"UNCHANGED"},by_id)
+        expected={row["objective_id"]:"UNCHANGED" for row in baseline["families"]}
+        expected.update({"F01":"INVALIDATED","F02":"INVALIDATED","F03":"UNCHANGED"})
+        self.assertEqual(expected,by_id)
 
     def test_unrelated_material_change_preserves_independent_family(self):
         baseline={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
@@ -529,7 +531,9 @@ class DependencyFingerprintTests(unittest.TestCase):
         candidate["families"][2]["fingerprint_sha256"]="e"*64
         result=compare_dependency_fingerprints(baseline,candidate)
         by_id={x["objective_id"]:x["impact"] for x in result["family_impacts"]}
-        self.assertEqual({"F01":"UNCHANGED","F02":"UNCHANGED","F03":"INVALIDATED"},by_id)
+        expected={row["objective_id"]:"UNCHANGED" for row in baseline["families"]}
+        expected.update({"F01":"UNCHANGED","F02":"UNCHANGED","F03":"INVALIDATED"})
+        self.assertEqual(expected,by_id)
 
     def test_incomplete_graph_fails_closed_for_selective_reuse(self):
         baseline={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":False,"families":[]}

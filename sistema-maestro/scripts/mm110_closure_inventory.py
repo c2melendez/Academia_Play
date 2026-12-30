@@ -848,7 +848,12 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
             "shared_fingerprint_sha256":shared_fingerprint,
         }
         family_sha=_canonical_fingerprint(family_payload)
-        rows.append({**family_payload,"fingerprint_sha256":family_sha,
+        # Keep the full contract in the digest input. The portable fingerprint
+        # needs only identities and graph edges, not the underlying activities.
+        identity={k:family_payload[k] for k in (
+            "family","objective_id","module_id","prerequisite_ids",
+            "module_dependencies","module_objective_ids")}
+        rows.append({**identity,"fingerprint_sha256":family_sha,
                      "complete":not missing and not missing_shared,"missing":missing+(
                          ["shared_contract_or_environment"] if missing_shared else [])})
     require(len(rows)==67 and len({r["objective_id"] for r in rows})==67,
