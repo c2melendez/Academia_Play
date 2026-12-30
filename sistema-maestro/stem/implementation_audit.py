@@ -2085,6 +2085,74 @@ UNI_BASE_REVIEW={
     },
 }
 
+# Exact native contract receipt reviewed for the current STEM-01 authority scope.
+# Other base mechanisms retain their original reviewed checkpoint.
+UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"] = {
+    "checkout": "4c3a471c6f70f3bda7f5fe40903f365603219127",
+    "contracts": {"run_id": 52588124133, "attempt": 1, "job_id": 162722237259,
+                  "artifact_id": 18172249464,
+                  "digest": "sha256:25b64f102d29365e66da99b84ca41c2c18282377779822f43b7337f8633e2251",
+                  "tests_run": 1329},
+    "test_results_sha256": "5b512995507bccc680057942e16176f96c6addf5e067b293236a47f498c4f2de",
+    "tests": (
+        "test_stem_policy_sentinel.SentinelTests.test_alerts_without_promotion",
+        "test_stem_policy_sentinel.SentinelTests.test_authority_precedence_local_only_and_foreign_change_inert",
+        "test_stem_policy_sentinel.SentinelTests.test_comments_not_findings",
+        "test_stem_policy_sentinel.SentinelTests.test_guarded_repair_idempotent",
+        "test_stem_policy_sentinel.SentinelTests.test_unknown_build_not_repaired",
+    ),
+}
+
+
+def reviewed_uni_stem01_current(trees,head,contract):
+    spec=UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"]
+    base={"authority":"REVIEWED_STEM_BASE_IMPLEMENTATION_ONLY","stem":"STEM-01",
+          "scope":"UNI_AUTORIDAD_PRECEDENCIA_LOCAL_SIN_ADM_NI_SCI",
+          "closure_authorized":False,"reuse_authorized":False,
+          "certification_transfer":False,"publication_authorized":False}
+    try:
+        need(head==spec["checkout"] and isinstance(head,str) and SHA.fullmatch(head),
+             "UNI STEM-01 checkout differs from reviewed receipt")
+        need(spec["contracts"]=={
+            "run_id":52588124133,"attempt":1,"job_id":162722237259,
+            "artifact_id":18172249464,
+            "digest":"sha256:25b64f102d29365e66da99b84ca41c2c18282377779822f43b7337f8633e2251",
+            "tests_run":1329}, "UNI STEM-01 receipt identity changed")
+        test_results={t:"OK" for t in spec["tests"]}
+        need(len(test_results)==5
+             and hashlib.sha256(json.dumps(test_results,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+                 ==spec["test_results_sha256"]
+                 =="5b512995507bccc680057942e16176f96c6addf5e067b293236a47f498c4f2de",
+             "UNI STEM-01 reviewed test inventory changed")
+        tree=trees.get("UNI",{})
+        pins={**UNI_BASE_REVIEW["cells"]["STEM-01"]["blobs"],
+              **UNI_V6_LOCAL, **UNI_V6_TRANSITIVE_BLOBS}
+        need(all(tree.get(p)==b for p,b in pins.items()),"UNI STEM-01 scoped dependency changed")
+        need(isinstance(contract,dict) and contract.get("status")=="INTEROPERABILITY_VERIFIED"
+             and contract.get("reviewed_entry_blob")==UNI_V6_ENTRY
+             and contract.get("local_authority_blobs")==UNI_V6_LOCAL,
+             "UNI STEM-01 current authority not verified")
+        transitive=contract.get("transitive_dependencies") or {}
+        need(transitive.get("complete") is True
+             and set(transitive.get("closure",()))==set(UNI_V6_TRANSITIVE_BLOBS),
+             "UNI STEM-01 declared authority graph incomplete")
+        links=contract.get("uni_v2_2_links") or {}
+        need(set(links)==set(UNI_V6_URL_PINS) and all(
+            links[p].get("revision")==revision and links[p].get("blob")==blob
+            for p,(revision,blob) in UNI_V6_URL_PINS.items()),
+            "UNI STEM-01 linked profiles differ")
+        boundary=contract.get("dependency_boundary") or {}
+        authority=boundary.get("authority_dependency_review") or {}
+        need(boundary.get("consumer_head")==head and authority.get("requires_review") is False,
+             "UNI STEM-01 consumer boundary requires review")
+        return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
+                     "checkout":head,"reviewed_provenance":dict(spec["contracts"]),
+                     "reviewed_tests":list(spec["tests"]),"reviewed_blobs":pins,
+                     "limits":"Exact reviewed authority scope only; full causal boundary, product PASS and reuse remain unverified."}
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
+
+
 def reviewed_uni_base_closure(index,trees):
     key=f"STEM-{index:02d}"
     spec=UNI_BASE_REVIEW["cells"].get(key,{})
@@ -2117,8 +2185,23 @@ def reviewed_uni_base_closure(index,trees):
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
-def apply_uni_base_closure(cell,index,trees):
-    review=reviewed_uni_base_closure(index,trees)
+def apply_uni_base_closure(cell,index,trees,contract_review=None,coordinator_review=None):
+    review=(reviewed_uni_stem01_current(trees,cell.get("head"),contract_review)
+            if index==1 else reviewed_uni_base_closure(index,trees))
+    if index==1 and review["closure_authorized"]:
+        coordinator=coordinator_review if isinstance(coordinator_review,dict) else {}
+        if not (coordinator.get("integrated") is True
+                and isinstance(coordinator.get("head"),str) and SHA.fullmatch(coordinator["head"])):
+            review={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+                    "status":"REVIEW_REQUIRED","closure_authorized":False,
+                    "candidate_scope_review":review,"coordinator":coordinator,
+                    "reason":"UNI STEM-01 coordinator instrument is not integrated"}
+        else:
+            review["coordinator"]=coordinator
+    if index==1 and not review["closure_authorized"]:
+        cell["state"]="PARCIAL"
+        cell["closure_authorized"]=False
+        cell["next_action"]="Revalidar autoridad y recibo del consumidor exacto; conservar el historial"
     cell["evidence"]=review
     if review["closure_authorized"]:
         cell["state"]="IMPLEMENTADO"
@@ -2242,7 +2325,7 @@ UNI_BOUNDARY_OBSERVED = {
     "sistema-maestro/scripts/branch_continuity.py":
         ("MM-110 continuity and SAC work selection", "2b77c4f2e89ab20f6da558eca518f4a0f406ec55"),
     "sistema-maestro/stem/implementation_audit.py":
-        ("divergent local auditor copy", "c273e860a1d218965bf1fab9c3766d1b26110210"),
+        ("divergent local auditor copy", "3d27abd00b09ec3b18c847045dcc6b6bd3724556"),
     "sistema-maestro/stem/policy_sentinel.py":
         ("divergent local policy sentinel copy", "831ecc00f35cdf21025447b6f462cc3c7e7397f2"),
 }
@@ -2259,7 +2342,34 @@ def uni_dependency_boundary(tree, coordinator, head_sha, tracked):
         rows[path] = {"role": role, "observed_baseline": observed, "current": current,
                       "coordinator": coordinator.get(path), "status": status}
     changed = sorted(p for p, r in rows.items() if r["status"] != "UNCHANGED_SINCE_OBSERVATION")
+    # Compare the already declared authority dependencies as well as the fixed
+    # instrument boundary. A matching pin is an observation, not a proof of
+    # independence from other files or permission to reuse evidence.
+    pins = {}
+    for source in (UNI_V6_TRANSITIVE_BLOBS, UNI_V6_LOCAL, CURRENT_LOCAL["UNI"]):
+        for path, blob in source.items():
+            pins.setdefault(path, set()).add(blob)
+    for path, (_, blob) in UNI_BOUNDARY_OBSERVED.items():
+        pins.setdefault(path, set()).add(blob)
+    authority_rows = {}
+    for path in sorted(set(tracked)):
+        expected = sorted(pins.get(path, ()))
+        current = tree.get(path)
+        status = ("PIN_CONFLICT" if len(expected) > 1 else
+                  "MISSING" if current is None else
+                  "UNPINNED" if not expected else
+                  "UNCHANGED_SINCE_OBSERVATION" if current == expected[0] else
+                  "CHANGED_UNREVIEWED")
+        authority_rows[path] = {"expected": expected, "current": current,
+                                "coordinator": coordinator.get(path), "status": status}
+    authority_review = {
+        "dependencies": authority_rows,
+        "requires_review": any(r["status"] != "UNCHANGED_SINCE_OBSERVATION"
+                               for r in authority_rows.values()),
+        "authority": "OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+    }
     return {"authority": "OBSERVATION_ONLY_NO_PASS_NO_REUSE", "consumer_head": head_sha,
+            "authority_dependency_review": authority_review,
             "tracked": sorted(set(tracked)), "untracked_pertinent": rows,
             "unreviewed_changes": changed, "boundary_complete": False,
             "impact": "UNKNOWN" if changed else "NO_INDEPENDENCE_PROOF",
@@ -5271,6 +5381,49 @@ def prioritize_transversal(cells,dominant=None):
             "limits":"Ordering of observed transversal obligations only; native eligibility, safety, regression, active campaigns and authority govern execution. No inferred product acceptance or closure."}
 
 
+def uni_coordinator_integration(trees,head):
+    # A PR checkout can run the candidate auditor. Its results do not establish
+    # that the same instrument and tests are integrated in the coordinator.
+    paths=("sistema-maestro/stem/implementation_audit.py",
+           "sistema-maestro/tests/test_stem_implementation_audit.py")
+    root=Path(__file__).resolve().parents[2]
+    observed={}
+    for path in paths:
+        try:
+            data=(root/path).read_bytes()
+            blob=hashlib.sha1(b"blob "+str(len(data)).encode()+bytes(1)+data).hexdigest()
+        except OSError:
+            blob=None
+        observed[path]={"checkout_blob":blob,"coordinator_blob":trees.get("AP",{}).get(path)}
+    integrated=(isinstance(head,str) and bool(SHA.fullmatch(head))
+                and all(r["checkout_blob"] and r["checkout_blob"]==r["coordinator_blob"]
+                        for r in observed.values()))
+    return {"head":head,"integrated":bool(integrated),"files":observed}
+
+def validate_consumer_matrix_identity(cells, heads, branches):
+    """Require the Academia_Play row to identify curriculum/mm110, never coordinator main."""
+    need(branches.get("AP") == "main", "wrong UNI coordinator branch")
+    need(branches.get("UNI") == "curriculum/mm110", "wrong UNI consumer branch")
+    rows = [cell for cell in cells if cell.get("repository") == REPOS["AP"]]
+    need(len(rows) == 15, "UNI consumer row must contain exactly 15 cells")
+    consumer_head = heads.get("UNI")
+    need(isinstance(consumer_head, str) and SHA.fullmatch(consumer_head),
+         "missing UNI consumer HEAD")
+    need(all(cell.get("head") == consumer_head and cell.get("branch") == "curriculum/mm110"
+             for cell in rows),
+         "UNI matrix row is not bound to the exact curricular checkout")
+    return {"repository": REPOS["AP"], "branch": "curriculum/mm110",
+            "head": consumer_head, "cells": len(rows)}
+
+def matrix_cell_head(member, heads, branches):
+    """Bind the Academia_Play matrix row to its curricular consumer, not main."""
+    if member == "AP":
+        need(branches.get("AP") == "main", "wrong UNI coordinator branch")
+        need(branches.get("UNI") == "curriculum/mm110", "wrong UNI consumer branch")
+        return heads.get("UNI")
+    return heads.get(member)
+
+
 def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     live_vigence = get is get_json
     get=AuditReads(get)
@@ -5427,7 +5580,9 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
         if member=="SIM" and (obs is not None or (candidate_recovery or {}).get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR")):
             obs=(obs or {"kind":"ADM_CANDIDATE_RECOVERY_ONLY"})|{"candidate_recovery":candidate_recovery}
         for index in range(1,16):
-            cell=derive_cell(member,index,(),trees,policies.get(member),obs,s19,heads.get(member))
+            cell_head=matrix_cell_head(member,heads,branches)
+            cell=derive_cell(member,index,(),trees,policies.get(member),obs,s19,cell_head)
+            cell["branch"] = branches["UNI"] if member == "AP" else branches.get(member)
             if index==1:
                 review=contracts.get(member,{})
                 cell["evidence"]=review
@@ -5474,7 +5629,10 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
             if member=="AP" and index==5:
                 apply_uni_receipt_closure(cell,uni_receipts)
             if member=="AP" and index in (1,2,3,4,6,8):
-                apply_uni_base_closure(cell,index,trees)
+                apply_uni_base_closure(cell,index,trees,contracts.get("UNI")
+                                        if index==1 and contracts.get("AP",{}).get("status")=="INTEROPERABILITY_VERIFIED"
+                                        else None,
+                                       uni_coordinator_integration(trees,heads.get("AP")) if index==1 else None)
             if member=="AP" and index==7:
                 apply_uni_stem07_closure(cell,trees.get("UNI",{}))
             if member=="AP" and index>8:
@@ -5495,7 +5653,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
              reviewed_adm=live_vigence)
     if live_vigence:
         annotate_adm_receipts(cells, heads, trees, get, get_bytes)
-    report["matrix_75"]=summarize_matrix(cells+extended_cells)
+    report["matrix_75"]=summarize_matrix(cells+extended_cells) | {"uni_consumer":validate_consumer_matrix_identity(cells+extended_cells,heads,branches)}
     report["reconciliation"]=reconcile_profiles(get, heads, branches, trees, cells+extended_cells)
     report["provider_reads"]=get.metrics()
     return report

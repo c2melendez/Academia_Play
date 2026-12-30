@@ -3414,3 +3414,121 @@ class Adm09PublicationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 result()
             obj[key] = prior
+
+
+class UniAuthorityBoundaryObservationTests(unittest.TestCase):
+    def test_pinned_authority_and_unrelated_change(self):
+        import implementation_audit as audit
+        pins = dict(audit.UNI_V6_TRANSITIVE_BLOBS)
+        pins.update({p: blob for p, (_, blob) in audit.UNI_BOUNDARY_OBSERVED.items()})
+        tracked = set(audit.UNI_V6_TRANSITIVE_BLOBS)
+        head = "a" * 40
+        first = audit.uni_dependency_boundary(pins, {}, head, tracked)
+        second = audit.uni_dependency_boundary(
+            {**pins, "unrelated.md": "b" * 40}, {}, head, tracked)
+        self.assertEqual(first["authority_dependency_review"], second["authority_dependency_review"])
+        self.assertFalse(first["authority_dependency_review"]["requires_review"])
+        self.assertFalse(first["boundary_complete"])
+        self.assertFalse(first["reuse_authorized"])
+
+    def test_changed_missing_and_unpinned_authority_require_review(self):
+        import implementation_audit as audit
+        pins = dict(audit.UNI_V6_TRANSITIVE_BLOBS)
+        changed = "sistema-maestro/RUNBOOK.md"
+        missing = "sistema-maestro/GATES.md"
+        pins[changed] = "b" * 40
+        del pins[missing]
+        pins["unreviewed.md"] = "c" * 40
+        result = audit.uni_dependency_boundary(
+            pins, {}, "a" * 40, {changed, missing, "unreviewed.md"})
+        review = result["authority_dependency_review"]
+        self.assertTrue(review["requires_review"])
+        self.assertEqual(review["dependencies"][changed]["status"], "CHANGED_UNREVIEWED")
+        self.assertEqual(review["dependencies"][missing]["status"], "MISSING")
+        self.assertEqual(review["dependencies"]["unreviewed.md"]["status"], "UNPINNED")
+        self.assertFalse(result["dispatch_authorized"])
+        self.assertFalse(result["product_pass"])
+
+
+class UniAuthorityCurrentClosureTests(unittest.TestCase):
+    def fixture(self):
+        import implementation_audit as a
+        spec = a.UNI_BASE_REVIEW["cells"]["STEM-01"]
+        head = spec["current_scope"]["checkout"]
+        tree = {**spec["blobs"], **a.UNI_V6_LOCAL, **a.UNI_V6_TRANSITIVE_BLOBS}
+        contract = {
+            "status": "INTEROPERABILITY_VERIFIED",
+            "reviewed_entry_blob": a.UNI_V6_ENTRY,
+            "local_authority_blobs": dict(a.UNI_V6_LOCAL),
+            "transitive_dependencies": {"complete": True, "closure": list(a.UNI_V6_TRANSITIVE_BLOBS)},
+            "uni_v2_2_links": {p: {"revision": r, "blob": b} for p, (r, b) in a.UNI_V6_URL_PINS.items()},
+            "dependency_boundary": {"consumer_head": head, "boundary_complete": False,
+                                    "authority_dependency_review": {"requires_review": False}}}
+        return a, head, tree, contract
+
+    def test_exact_scoped_receipt_without_global_reuse(self):
+        a, head, tree, contract = self.fixture()
+        cell = {"state": "PARCIAL", "head": head, "closure_authorized": False}
+        review = a.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract, {"integrated": True, "head": "c" * 40})
+        self.assertTrue(cell["closure_authorized"])
+        self.assertFalse(review["reuse_authorized"])
+        self.assertFalse(review["publication_authorized"])
+
+    def test_missing_or_changed_scope_never_closes(self):
+        from copy import deepcopy
+        a, head, tree, contract = self.fixture()
+        cases = [(None, tree, head), (contract, tree, "b" * 40),
+                 (contract, {**tree, "sistema-maestro/RUNBOOK.md": "b" * 40}, head)]
+        incomplete = deepcopy(contract)
+        incomplete["transitive_dependencies"]["complete"] = False
+        cases.append((incomplete, tree, head))
+        wrong = deepcopy(contract)
+        wrong["dependency_boundary"]["consumer_head"] = "b" * 40
+        cases.append((wrong, tree, head))
+        for review, current_tree, checkout in cases:
+            cell = {"state": "IMPLEMENTADO", "head": checkout, "closure_authorized": True}
+            a.apply_uni_base_closure(cell, 1, {"UNI": current_tree}, review)
+            self.assertEqual(cell["state"], "PARCIAL")
+            self.assertFalse(cell["closure_authorized"])
+
+    def test_changed_receipt_or_authority_is_not_reused(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        a, head, tree, contract = self.fixture()
+        wrong = deepcopy(contract)
+        wrong["dependency_boundary"]["authority_dependency_review"]["requires_review"] = True
+        self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, wrong)["closure_authorized"])
+        wrong = deepcopy(contract)
+        wrong["uni_v2_2_links"][next(iter(wrong["uni_v2_2_links"]))]["blob"] = "b" * 40
+        self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, wrong)["closure_authorized"])
+        spec = deepcopy(a.UNI_BASE_REVIEW)
+        spec["cells"]["STEM-01"]["current_scope"]["contracts"]["artifact_id"] = 1
+        with patch.object(a, "UNI_BASE_REVIEW", spec):
+            self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, contract)["closure_authorized"])
+        spec = deepcopy(a.UNI_BASE_REVIEW)
+        spec["cells"]["STEM-01"]["current_scope"]["tests"] = ("unrelated",) * 5
+        with patch.object(a, "UNI_BASE_REVIEW", spec):
+            self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, contract)["closure_authorized"])
+
+    def test_candidate_coordinator_cannot_close(self):
+        a, head, tree, contract = self.fixture()
+        cell = {"state": "IMPLEMENTADO", "head": head, "closure_authorized": True}
+        review = a.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract,
+                                          {"integrated": False, "head": "c" * 40})
+        self.assertFalse(cell["closure_authorized"])
+        self.assertEqual(cell["state"], "PARCIAL")
+        self.assertTrue(review["candidate_scope_review"]["closure_authorized"])
+        self.assertFalse(a.uni_coordinator_integration({"AP": {}}, "c" * 40)["integrated"])
+
+class UniMatrixConsumerIdentityTests(unittest.TestCase):
+    def test_exact_consumer_and_rejection_of_coordinator_head(self):
+        import implementation_audit as a
+        heads = {"AP": "a" * 40, "UNI": "b" * 40}
+        branches = {"AP": "main", "UNI": "curriculum/mm110"}
+        rows = [{"repository": a.REPOS["AP"], "head": heads["UNI"],
+                 "branch": branches["UNI"]} for _ in range(15)]
+        self.assertEqual(a.matrix_cell_head("AP", heads, branches), heads["UNI"])
+        self.assertEqual(a.validate_consumer_matrix_identity(rows, heads, branches)["cells"], 15)
+        rows[0]["head"] = heads["AP"]
+        with self.assertRaises(ValueError):
+            a.validate_consumer_matrix_identity(rows, heads, branches)
