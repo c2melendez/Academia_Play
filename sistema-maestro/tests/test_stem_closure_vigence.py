@@ -79,6 +79,48 @@ class ClosureVigenceTests(unittest.TestCase):
         wrong=common_scope_review(c,proof,heads,{"UNI":{},"AP":pins},"AP",{})
         self.assertEqual(wrong["checks"]["integration"]["status"],"REVIEW_REQUIRED")
 
+    def test_uni_authority_exact_checkout_receipt_without_equivalence(self):
+        import implementation_audit as audit
+        spec=audit.UNI_BASE_REVIEW["cells"]["STEM-01"]
+        head=spec["current_scope"]["checkout"]
+        self.assertEqual(head,"1e82641b83908e80938a26c133aec532c1cfa399")
+        tree={**spec["blobs"],**audit.UNI_V6_LOCAL,**audit.UNI_V6_TRANSITIVE_BLOBS}
+        contract={"status":"INTEROPERABILITY_VERIFIED",
+                  "reviewed_entry_blob":audit.UNI_V6_ENTRY,
+                  "local_authority_blobs":dict(audit.UNI_V6_LOCAL),
+                  "transitive_dependencies":{"complete":True,"closure":list(audit.UNI_V6_TRANSITIVE_BLOBS)},
+                  "uni_v2_2_links":{p:{"revision":r,"blob":b}
+                      for p,(r,b) in audit.UNI_V6_URL_PINS.items()},
+                  "dependency_boundary":{"consumer_head":head,
+                      "authority_dependency_review":{"requires_review":False}}}
+        c=cell(AP,"STEM-01","Registro maestro",head)
+        c["branch"]="curriculum/mm110"
+        files={p:{"checkout_blob":B,"coordinator_blob":B} for p in (
+            "sistema-maestro/stem/implementation_audit.py",
+            "sistema-maestro/tests/test_stem_implementation_audit.py")}
+        scoped=audit.apply_uni_base_closure(
+            c,1,{"UNI":tree},contract,{"integrated":True,"head":A,"files":files})
+        self.assertEqual(scoped["checkout"],head)
+        self.assertEqual(scoped["reviewed_checkout"],head)
+        self.assertIsNone(scoped["record_equivalence"])
+        self.assertEqual(scoped["reviewed_provenance"],{
+            "run_id":52697649818,"attempt":1,"job_id":163089197728,
+            "artifact_id":18220105782,
+            "digest":"sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
+            "tests_run":1346})
+        self.assertEqual(c["state"],"IMPLEMENTADO")
+        heads={"AP":A,"UNI":head}
+        proof=native_record(c,A,heads)
+        self.assertIsNotNone(proof)
+        result=classify(c,native=proof)
+        self.assertTrue(result["current_scope_verified"])
+        self.assertFalse(result["reuse_authorized"])
+        bad=copy.deepcopy(c);bad["evidence"]["checkout"]="aa1b00487251dde3c430080271fa2f355b252e0f"
+        self.assertIsNone(native_record(bad,A,heads))
+        bad=copy.deepcopy(c);bad["evidence"]["reviewed_checkout"]="aa1b00487251dde3c430080271fa2f355b252e0f"
+        self.assertIsNone(native_record(bad,A,heads))
+        self.assertIsNone(native_record(c,A,{"AP":A,"UNI":"aa1b00487251dde3c430080271fa2f355b252e0f"}))
+
     def test_no_automatic_first_closure(self):
         c = cell()
         r = classify(c)
@@ -842,12 +884,23 @@ class AdmReconciliationTests(unittest.TestCase):
 
 class UniInventoryScopeTests(unittest.TestCase):
     def test_current_inventory_receipt_and_reject_changed_identity(self):
+        from unittest.mock import patch
         import implementation_audit as audit
         head=audit.UNI_STEM07_CURRENT["checkout"]
         tree=dict(audit.STEM07_REVIEW["blobs"])
         c=cell(AP,"STEM-07","Recursos MM110",head)
         c["branch"]="curriculum/mm110"
-        audit.apply_uni_stem07_closure(c,tree)
+        scoped=audit.apply_uni_stem07_closure(c,tree)
+        self.assertEqual(scoped["checkout"],head)
+        self.assertEqual(head,"1e82641b83908e80938a26c133aec532c1cfa399")
+        expected={"run_id":52697649818,"attempt":1,"job_id":163089197728,
+                  "artifact_id":18220105782,
+                  "digest":"sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
+                  "tests_run":1346,"module_tests":19}
+        self.assertEqual(scoped["reviewed_provenance"],expected)
+        self.assertEqual(audit.UNI_STEM07_CURRENT["contracts"],expected)
+        self.assertEqual(len(scoped["reviewed_tests"]),19)
+        self.assertEqual(c["state"],"IMPLEMENTADO")
         heads={"AP":A,"UNI":head}
         proof=native_record(c,A,heads)
         self.assertIsNotNone(proof)
@@ -858,9 +911,25 @@ class UniInventoryScopeTests(unittest.TestCase):
                             ("reviewed_provenance",{})):
             bad=copy.deepcopy(c);bad["evidence"][field]=value
             self.assertIsNone(native_record(bad,A,heads),field)
+        for field,value in (("run_id",1),("attempt",2),("job_id",1),("artifact_id",1),
+                            ("digest","sha256:"+"0"*64),("tests_run",1345),("module_tests",18)):
+            bad=copy.deepcopy(c)
+            bad["evidence"]["reviewed_provenance"][field]=value
+            self.assertIsNone(native_record(bad,A,heads),field)
         self.assertIsNone(native_record(c,A,{"AP":A,"UNI":C}))
         bad=copy.deepcopy(c);bad["observed_blobs"]={}
         self.assertIsNone(native_record(bad,A,heads))
         changed=dict(tree);changed[next(iter(changed))]=C
         self.assertFalse(audit.reviewed_uni_stem07_current(changed,head)["closure_authorized"])
         self.assertFalse(audit.reviewed_uni_stem07_current(tree,C)["closure_authorized"])
+        self.assertFalse(audit.reviewed_uni_stem07_current(
+            tree,"6a1d3861d4c29d97856fe640386e55a0f9d99f4f")["closure_authorized"])
+        for field,value in expected.items():
+            spec=copy.deepcopy(audit.UNI_STEM07_CURRENT)
+            spec["contracts"][field]=value+1 if isinstance(value,int) else "sha256:"+"0"*64
+            with self.subTest(receipt=field),patch.object(audit,"UNI_STEM07_CURRENT",spec):
+                self.assertFalse(audit.reviewed_uni_stem07_current(tree,head)["closure_authorized"])
+        spec=copy.deepcopy(audit.UNI_STEM07_CURRENT)
+        spec["tests"][0]="test_stem_mm110_inventory.MM110ReuseInventoryTests.test_unknown"
+        with patch.object(audit,"UNI_STEM07_CURRENT",spec):
+            self.assertFalse(audit.reviewed_uni_stem07_current(tree,head)["closure_authorized"])

@@ -291,7 +291,7 @@ def native_record(cell, coordinator_head, heads):
                   and evidence.get("status")=="IMPLEMENTATION_SCOPE_VERIFIED"
                   and evidence.get("authority")=="REVIEWED_STEM_07_IMPLEMENTATION_ONLY"
                   and evidence.get("scope")=="UNI_STATIC_REUSE_INVENTORY_LICENSE_INTERFACES_PRECISION_LAB_PROVENANCE"
-                  and evidence.get("checkout")==cell["head"]=="6a1d3861d4c29d97856fe640386e55a0f9d99f4f"
+                  and evidence.get("checkout")==cell["head"]=="1e82641b83908e80938a26c133aec532c1cfa399"
                   and evidence.get("closure_authorized") is True
                   and evidence.get("reuse_authorized") is False
                   and evidence.get("certification_transfer") is False
@@ -304,10 +304,10 @@ def native_record(cell, coordinator_head, heads):
                   and all(isinstance(t,str) and t.startswith("test_stem_mm110_inventory.") for t in tests)
                   and hashlib.sha256(json.dumps({t:"OK" for t in tests},sort_keys=True,
                       separators=(",",":")).encode()).hexdigest()=="921474e5613840664ccbf4282467d10609af1bfe3800532cd410f1110c9683e6"
-                  and receipt=={"run_id":52692952938,"attempt":1,"job_id":163073854490,
-                      "artifact_id":18216804172,
-                      "digest":"sha256:5dfc8d7ef049ab6fd2b352bd9945bf3e0d110e5ca55410cc415d260afb7bd9f5",
-                      "tests_run":1342,"module_tests":19})
+                  and receipt=={"run_id":52697649818,"attempt":1,"job_id":163089197728,
+                      "artifact_id":18220105782,
+                      "digest":"sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
+                      "tests_run":1346,"module_tests":19})
     elif stem == "STEM-01":
         accepted = (evidence.get("status") == "INTEROPERABILITY_VERIFIED"
                     and evidence.get("authority") == "STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS"

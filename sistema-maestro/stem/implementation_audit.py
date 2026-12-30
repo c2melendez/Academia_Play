@@ -1924,11 +1924,11 @@ def reviewed_uni_stem07_closure(tree):
 
 # Reviewed static inventory execution on the exact curricular checkout.
 UNI_STEM07_CURRENT={
-    "checkout":"6a1d3861d4c29d97856fe640386e55a0f9d99f4f",
-    "contracts":{"run_id":52692952938,"attempt":1,"job_id":163073854490,
-                 "artifact_id":18216804172,
-                 "digest":"sha256:5dfc8d7ef049ab6fd2b352bd9945bf3e0d110e5ca55410cc415d260afb7bd9f5",
-                 "tests_run":1342,"module_tests":19},
+    "checkout":"1e82641b83908e80938a26c133aec532c1cfa399",
+    "contracts":{"run_id":52697649818,"attempt":1,"job_id":163089197728,
+                 "artifact_id":18220105782,
+                 "digest":"sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
+                 "tests_run":1346,"module_tests":19},
     "tests":[   'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_all_seven_families',
     'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_duplicate_pinned_location_under_an_alias',
     'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_external_pass_transfer',
@@ -1962,9 +1962,9 @@ def reviewed_uni_stem07_current(tree,head):
                  =="921474e5613840664ccbf4282467d10609af1bfe3800532cd410f1110c9683e6",
              "UNI STEM-07 test witnesses changed")
         need(spec["contracts"]=={
-            "run_id":52692952938,"attempt":1,"job_id":163073854490,"artifact_id":18216804172,
-            "digest":"sha256:5dfc8d7ef049ab6fd2b352bd9945bf3e0d110e5ca55410cc415d260afb7bd9f5",
-            "tests_run":1342,"module_tests":19},"UNI STEM-07 receipt changed")
+            "run_id":52697649818,"attempt":1,"job_id":163089197728,"artifact_id":18220105782,
+            "digest":"sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
+            "tests_run":1346,"module_tests":19},"UNI STEM-07 receipt changed")
         return review|{"checkout":head,"reviewed_provenance":dict(spec["contracts"]),
                        "reviewed_tests":list(spec["tests"]),
                        "limits":"Exact static inventory, interface and provenance scope only; no redistribution, product PASS or reuse authorization."}
@@ -2138,11 +2138,11 @@ UNI_BASE_REVIEW={
 # Exact native contract receipt reviewed for the current STEM-01 authority scope.
 # Other base mechanisms retain their original reviewed checkpoint.
 UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"] = {
-    "checkout": "aa1b00487251dde3c430080271fa2f355b252e0f",
-    "contracts": {"run_id": 52682958447, "attempt": 1, "job_id": 163041236675,
-                  "artifact_id": 18214105058,
-                  "digest": "sha256:a14b4d99d46ba4066bf662cdf7bea0ae85819810dd92d4ca83493bcba1335460",
-                  "tests_run": 1342},
+    "checkout": "1e82641b83908e80938a26c133aec532c1cfa399",
+    "contracts": {"run_id": 52697649818, "attempt": 1, "job_id": 163089197728,
+                  "artifact_id": 18220105782,
+                  "digest": "sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
+                  "tests_run": 1346},
     "test_results_sha256": "5b512995507bccc680057942e16176f96c6addf5e067b293236a47f498c4f2de",
     "tests": (
         "test_stem_policy_sentinel.SentinelTests.test_alerts_without_promotion",
@@ -2215,10 +2215,10 @@ def reviewed_uni_stem01_current(trees,head,contract):
                  and equivalence.get("authority")=="STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE",
                  "UNI STEM-01 checkout differs without verified record-only equivalence")
         need(spec["contracts"]=={
-            "run_id":52682958447,"attempt":1,"job_id":163041236675,
-            "artifact_id":18214105058,
-            "digest":"sha256:a14b4d99d46ba4066bf662cdf7bea0ae85819810dd92d4ca83493bcba1335460",
-            "tests_run":1342}, "UNI STEM-01 receipt identity changed")
+            "run_id":52697649818,"attempt":1,"job_id":163089197728,
+            "artifact_id":18220105782,
+            "digest":"sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
+            "tests_run":1346}, "UNI STEM-01 receipt identity changed")
         test_results={t:"OK" for t in spec["tests"]}
         need(len(test_results)==5
              and hashlib.sha256(json.dumps(test_results,sort_keys=True,separators=(",",":")).encode()).hexdigest()
