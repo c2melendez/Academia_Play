@@ -83,3 +83,33 @@ H-14 continúa DETECTADA para causalidad general. H-15 VERIFICADA_EN_ALCANCE par
 - [PR 399](https://github.com/c2melendez/Academia_Play/pull/399) integrado. STEM-01 IMPLEMENTADO en alcance de autoridad, vigencia local IMPLEMENTADO con `current_scope_verified=true`. Contrato uniforme REVIEW_REQUIRED. Quedan integración del contrato común, equivalencia de cobertura, impacto transitivo y continuidad.
 - H-14: el recibo curricular ya se reconoce. Recurrencia de la recomendación de identidad: el contrato común comparaba el HEAD UNI con main. CORREGIDA_CANDIDATA en el mismo lector, con identidad de rama explícita. 31 pruebas y 11 subpruebas locales OK, control positivo con recibo real y negativos de SHA y árbol. QA integrada pendiente.
 - H-15 y H-20 VERIFICADA_EN_ALCANCE. H-16 ABIERTA sin fuente UNI 7.11; H-17 DETECTADA para roles divergentes del PR 23. Mantener revisión de causalidad general y de continuidad. SAC MEASURE_AND_CONTINUE sin ventana comparable. Sin PASS, REUSE ni publicación. Proyección del consolidado externo pendiente por su coordinador.
+
+## Verificación integrada de autoridad UNI · 2026-12-30
+
+- Coordinador `main@5429463516fdc7c2d1dbd9d61b702cce4b8625db`; consumidor observado `curriculum/mm110@95beb7360892f091ccb6226414515753d1a4b8bb`. [PR 400](https://github.com/c2melendez/Academia_Play/pull/400) integra la selección del SHA y árbol del consumidor en el contrato común. [PR 401](https://github.com/c2melendez/Academia_Play/pull/401) integra el registro curricular como sucesor documental `6a1d3861d4c29d97856fe640386e55a0f9d99f4f`; la prueba de equivalencia del sucesor se comprueba en el siguiente QA.
+- [QA de main](https://github.com/c2melendez/Academia_Play/actions/runs/52689779250), job 163063525588, artefacto 18214669032, digest `sha256:4f09deb445d99267d30744688c841d399559472cbcc0ffd0f98e4604c2343d96`. Matriz 75 pares, errores vacíos. STEM-01 IMPLEMENTADO en alcance de autoridad, vigencia IMPLEMENTADO con `current_scope_verified=true`, integración VERIFIED. Contrato común REVIEW_REQUIRED por equivalencia de cobertura, impacto transitivo y continuidad. Las pruebas positivas y negativas y el recibo se verifican en el alcance de autoridad.
+- Autoridad STEM v2.2 y UNI v6.1. Instrumentos `implementation_audit.py`, `closure_vigence.py` en main; recibos y `stem_audit.py` en curriculum/mm110. Las huellas normativas, de dependencias y los testigos se contrastan en el artefacto QA. No se atribuye aceptación curricular ni autorización de reutilización o despacho.
+- H-14 VERIFICADA_EN_ALCANCE para autoridad, causalidad general DETECTADA. H-15 VERIFICADA_EN_ALCANCE para identidad de rama y árbol. H-16 ABIERTA por fuente UNI 7.11 no localizada, REVIEW. H-17 DETECTADA por roles diferentes en PR 23; conservar ambos responsables. H-20 VERIFICADA_EN_ALCANCE para rechazo de recibo y contrato divergentes. Consultar correcciones, pruebas y recomendaciones en el historial anterior. Revalidar al cambiar fuente, consumidor, contrato, oráculo, dependencias o evidencia.
+- SAC MEASURE_AND_CONTINUE por ausencia de ventana comparable. Sin beneficio medido, PASS, REUSE, aprobación docente ni publicación. La proyección del [consolidado externo](https://github.com/c2melendez/desafio-gramatical/blob/main/qa/stem/Auditoria-STEM-UNI-ADM-SCI.html) queda pendiente de verificar mediante el coordinador y su sincronizador nativo.
+
+### Estado observado de los mecanismos UNI en este corte
+
+| Mecanismo | Implementación histórica o actual | Vigencia | Acción del recibo |
+|---|---|---|---|
+| STEM-01 | IMPLEMENTADO | IMPLEMENTADO | Conservar implementación revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicación |
+| STEM-02 | IMPLEMENTADO | REVALIDACIÓN PENDIENTE | Conservar implementación revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicación |
+| STEM-03 | IMPLEMENTADO | REVALIDACIÓN PENDIENTE | Conservar implementación revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicación |
+| STEM-04 | NO_VERIFICADO | NO_VERIFICADO | No se ha probado solapamiento equivalente en AP; observar antes de consolidar |
+| STEM-05 | PARCIAL | PARCIAL | Validar equivalencia e invalidación, completar cobertura de criterio curricular |
+| STEM-06 | PARCIAL | PARCIAL | Reconciliar checkpoint local, PR y publicación sin promover |
+| STEM-07 | IMPLEMENTADO | REVALIDACIÓN PENDIENTE | Conservar inventario revisado; revalidar licencias, interfaces y consumidores al cambiar blobs o recibo; sin redistribución ni PASS |
+| STEM-08 | IMPLEMENTADO | REVALIDACIÓN PENDIENTE | Conservar implementación revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicación |
+| STEM-09 | PARCIAL | PARCIAL | Consumir recibos equivalentes una vez y conservar validación contextual por actividad |
+| STEM-10 | PARCIAL | PARCIAL | Mantener selección por impacto ante fuentes, prerrequisitos y recursos comunes |
+| STEM-11 | PARCIAL | PARCIAL | Agrupar experiencias por módulo sin publicar módulos incompletos |
+| STEM-12 | IMPLEMENTADO | REVALIDACIÓN PENDIENTE | Conservar implementación revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicación |
+| STEM-13 | PARCIAL | PARCIAL | Vincular pruebas a diseño exacto sin heredar aprobación por nombre |
+| STEM-14 | PARCIAL | PARCIAL | Verificar integridad sustantiva y separar gates académicos, empíricos y despliegue |
+| STEM-15 | PARCIAL | PARCIAL | Medir productividad por unidad aceptada y aplicar SAC sin duplicar cierres |
+
+La implementación histórica no equivale a vigencia ni aceptación del producto. Se conserva el historial y la separación de consumidores.
