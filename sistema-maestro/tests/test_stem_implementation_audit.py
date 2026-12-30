@@ -3471,6 +3471,26 @@ class UniAuthorityCurrentClosureTests(unittest.TestCase):
         cell = {"state": "PARCIAL", "head": head, "closure_authorized": False}
         review = a.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract, {"integrated": True, "head": "c" * 40})
         self.assertTrue(cell["closure_authorized"])
+        self.assertEqual(cell["state"], "IMPLEMENTADO")
+        self.assertEqual(head, "1e82641b83908e80938a26c133aec532c1cfa399")
+        self.assertEqual(review["checkout"], head)
+        self.assertEqual(review["reviewed_checkout"], head)
+        self.assertIsNone(review["record_equivalence"])
+        self.assertEqual(review["reviewed_provenance"], {
+            "run_id": 52697649818, "attempt": 1, "job_id": 163089197728,
+            "artifact_id": 18220105782,
+            "digest": "sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
+            "tests_run": 1346})
+        self.assertEqual(
+            a.UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"]["contracts"],
+            review["reviewed_provenance"])
+        self.assertEqual(set(review["reviewed_tests"]), {
+            "test_stem_policy_sentinel.SentinelTests.test_alerts_without_promotion",
+            "test_stem_policy_sentinel.SentinelTests.test_authority_precedence_local_only_and_foreign_change_inert",
+            "test_stem_policy_sentinel.SentinelTests.test_comments_not_findings",
+            "test_stem_policy_sentinel.SentinelTests.test_guarded_repair_idempotent",
+            "test_stem_policy_sentinel.SentinelTests.test_unknown_build_not_repaired",
+        })
         self.assertFalse(review["reuse_authorized"])
         self.assertFalse(review["publication_authorized"])
 
@@ -3505,10 +3525,22 @@ class UniAuthorityCurrentClosureTests(unittest.TestCase):
         spec["cells"]["STEM-01"]["current_scope"]["contracts"]["artifact_id"] = 1
         with patch.object(a, "UNI_BASE_REVIEW", spec):
             self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, contract)["closure_authorized"])
+        for field, value in (("run_id", 1), ("attempt", 2), ("job_id", 1), ("artifact_id", 1),
+                             ("digest", "sha256:" + "0" * 64), ("tests_run", 1345)):
+            spec = deepcopy(a.UNI_BASE_REVIEW)
+            spec["cells"]["STEM-01"]["current_scope"]["contracts"][field] = value
+            with self.subTest(receipt=field), patch.object(a, "UNI_BASE_REVIEW", spec):
+                self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, contract)["closure_authorized"])
         spec = deepcopy(a.UNI_BASE_REVIEW)
         spec["cells"]["STEM-01"]["current_scope"]["tests"] = ("unrelated",) * 5
         with patch.object(a, "UNI_BASE_REVIEW", spec):
             self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, contract)["closure_authorized"])
+        spec = deepcopy(a.UNI_BASE_REVIEW)
+        spec["cells"]["STEM-01"]["current_scope"]["checkout"] = "aa1b00487251dde3c430080271fa2f355b252e0f"
+        with patch.object(a, "UNI_BASE_REVIEW", spec):
+            self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, contract)["closure_authorized"])
+        self.assertFalse(a.reviewed_uni_stem01_current(
+            {"UNI": tree}, "aa1b00487251dde3c430080271fa2f355b252e0f", contract)["closure_authorized"])
 
     def test_candidate_coordinator_cannot_close(self):
         a, head, tree, contract = self.fixture()
