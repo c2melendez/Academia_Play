@@ -2088,11 +2088,11 @@ UNI_BASE_REVIEW={
 # Exact native contract receipt reviewed for the current STEM-01 authority scope.
 # Other base mechanisms retain their original reviewed checkpoint.
 UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"] = {
-    "checkout": "22f29f3c828d1e98e9cb52dc85f2cdba77bf1c2d",
-    "contracts": {"run_id": 52677871295, "attempt": 1, "job_id": 163024519276,
-                  "artifact_id": 18212051160,
-                  "digest": "sha256:038d63d4f328dbe67d290d6c350a788b08fc7ec389f319daf4ff7f77cf8c0ba7",
-                  "tests_run": 1341},
+    "checkout": "aa1b00487251dde3c430080271fa2f355b252e0f",
+    "contracts": {"run_id": 52682958447, "attempt": 1, "job_id": 163041236675,
+                  "artifact_id": 18214105058,
+                  "digest": "sha256:a14b4d99d46ba4066bf662cdf7bea0ae85819810dd92d4ca83493bcba1335460",
+                  "tests_run": 1342},
     "test_results_sha256": "5b512995507bccc680057942e16176f96c6addf5e067b293236a47f498c4f2de",
     "tests": (
         "test_stem_policy_sentinel.SentinelTests.test_alerts_without_promotion",
@@ -2165,10 +2165,10 @@ def reviewed_uni_stem01_current(trees,head,contract):
                  and equivalence.get("authority")=="STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE",
                  "UNI STEM-01 checkout differs without verified record-only equivalence")
         need(spec["contracts"]=={
-            "run_id":52677871295,"attempt":1,"job_id":163024519276,
-            "artifact_id":18212051160,
-            "digest":"sha256:038d63d4f328dbe67d290d6c350a788b08fc7ec389f319daf4ff7f77cf8c0ba7",
-            "tests_run":1341}, "UNI STEM-01 receipt identity changed")
+            "run_id":52682958447,"attempt":1,"job_id":163041236675,
+            "artifact_id":18214105058,
+            "digest":"sha256:a14b4d99d46ba4066bf662cdf7bea0ae85819810dd92d4ca83493bcba1335460",
+            "tests_run":1342}, "UNI STEM-01 receipt identity changed")
         test_results={t:"OK" for t in spec["tests"]}
         need(len(test_results)==5
              and hashlib.sha256(json.dumps(test_results,sort_keys=True,separators=(",",":")).encode()).hexdigest()
