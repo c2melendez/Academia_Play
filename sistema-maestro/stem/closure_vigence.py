@@ -335,9 +335,13 @@ def common_scope_review(cell, native, heads, trees, member, lifecycle):
                               "record": native})
         verified("review", native)
         observed = cell.get("observed_blobs") or {}
-        if (observed and heads.get(member) == cell["head"] and isinstance(trees.get(member), dict)
+        # Academia_Play has two roles. The UNI matrix cell is carried by the
+        # curriculum branch, while AP identifies the coordinator on main.
+        consumer = ("UNI" if cell["repository"] == AP
+                    and cell.get("branch") == "curriculum/mm110" else member)
+        if (observed and heads.get(consumer) == cell["head"] and isinstance(trees.get(consumer), dict)
                 and all((trees.get("UNI", {}).get(path[4:]) if path.startswith("UNI:")
-                         else trees[member].get(path)) == blob
+                         else trees[consumer].get(path)) == blob
                         for path, blob in observed.items())
                 and not cell.get("missing_paths")):
             verified("integration", {"repository": cell["repository"], "head": cell["head"],
