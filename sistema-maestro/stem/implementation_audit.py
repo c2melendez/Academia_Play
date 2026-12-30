@@ -2088,11 +2088,11 @@ UNI_BASE_REVIEW={
 # Exact native contract receipt reviewed for the current STEM-01 authority scope.
 # Other base mechanisms retain their original reviewed checkpoint.
 UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"] = {
-    "checkout": "dfe1d78bcc68cdfd9e31cd331fef3bffb47eef03",
-    "contracts": {"run_id": 52653297055, "attempt": 1, "job_id": 162943546808,
-                  "artifact_id": 18199783440,
-                  "digest": "sha256:3e7a4ae1f0f85a242aa2fee0896229fe40e1a1a8ea089afa98a076f15c98fec2",
-                  "tests_run": 1329},
+    "checkout": "22f29f3c828d1e98e9cb52dc85f2cdba77bf1c2d",
+    "contracts": {"run_id": 52677871295, "attempt": 1, "job_id": 163024519276,
+                  "artifact_id": 18212051160,
+                  "digest": "sha256:038d63d4f328dbe67d290d6c350a788b08fc7ec389f319daf4ff7f77cf8c0ba7",
+                  "tests_run": 1341},
     "test_results_sha256": "5b512995507bccc680057942e16176f96c6addf5e067b293236a47f498c4f2de",
     "tests": (
         "test_stem_policy_sentinel.SentinelTests.test_alerts_without_promotion",
@@ -2119,7 +2119,7 @@ def uni_stem01_record_equivalence(get, baseline, head, tree):
              and diff.get("total_commits")==len(commits) and commits
              and commits[-1].get("sha")==head,"UNI record successor ancestry unverified")
         files=diff.get("files")
-        allowed={"continuity.json","sistema-maestro/stem/STEM-01.md"}
+        allowed={"continuity.json"}|{f"sistema-maestro/stem/STEM-{n:02d}.md" for n in range(1,16)}
         need(isinstance(files,list) and 0<len(files)<300
              and all(f.get("status")=="modified" and f.get("filename") in allowed
                      and not f.get("previous_filename") for f in files)
@@ -2142,7 +2142,7 @@ def uni_stem01_record_equivalence(get, baseline, head, tree):
                              for x in current[:extra]),"UNI continuity changed beyond STEM-01 notes")
             else:
                 need(new.startswith(old) and new[len(old):].lstrip().startswith("## "),
-                     "UNI STEM-01 history was modified")
+                     "UNI STEM history was modified")
             proofs[path]={"baseline_blob":old_blob,"head_blob":new_blob}
         return result|{"verified":True,"files":proofs}
     except Exception as exc:
@@ -2165,10 +2165,10 @@ def reviewed_uni_stem01_current(trees,head,contract):
                  and equivalence.get("authority")=="STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE",
                  "UNI STEM-01 checkout differs without verified record-only equivalence")
         need(spec["contracts"]=={
-            "run_id":52653297055,"attempt":1,"job_id":162943546808,
-            "artifact_id":18199783440,
-            "digest":"sha256:3e7a4ae1f0f85a242aa2fee0896229fe40e1a1a8ea089afa98a076f15c98fec2",
-            "tests_run":1329}, "UNI STEM-01 receipt identity changed")
+            "run_id":52677871295,"attempt":1,"job_id":163024519276,
+            "artifact_id":18212051160,
+            "digest":"sha256:038d63d4f328dbe67d290d6c350a788b08fc7ec389f319daf4ff7f77cf8c0ba7",
+            "tests_run":1341}, "UNI STEM-01 receipt identity changed")
         test_results={t:"OK" for t in spec["tests"]}
         need(len(test_results)==5
              and hashlib.sha256(json.dumps(test_results,sort_keys=True,separators=(",",":")).encode()).hexdigest()
@@ -2371,9 +2371,9 @@ def integrated_revision(get, repo, revision, head_sha):
 # keeps the selective boundary incomplete. It never grants or revokes status.
 UNI_BOUNDARY_OBSERVED = {
     "sistema-maestro/stem/uni_receipts.py":
-        ("UNI native receipt reader", "eefdcf2bf6de9faeeb0f1bd8e58c09d5f73e4f4f"),
+        ("UNI native receipt reader", "5913c210f11594544efe9611882173557c86905c"),
     "sistema-maestro/scripts/mm110_acceptance_receipts.py":
-        ("U09/U10 project_amsmath projection", "4380f0bdaa53ca948bc1a408d054c0ebd65a477f"),
+        ("U09/U10 project_amsmath projection", "47f9512c910a18a2a6e2576759ad5bdab14b6f30"),
     "sistema-maestro/scripts/branch_continuity.py":
         ("MM-110 continuity and SAC work selection", "2b77c4f2e89ab20f6da558eca518f4a0f406ec55"),
     "sistema-maestro/stem/implementation_audit.py":

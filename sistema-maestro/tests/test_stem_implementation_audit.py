@@ -3559,6 +3559,24 @@ class UniStem01RecordEquivalenceTests(unittest.TestCase):
         self.assertTrue(proof["verified"])
         self.assertEqual(set(proof["files"]),set(tree))
 
+    def test_other_stem_record_append_preserves_history(self):
+        from unittest.mock import patch
+        a,b,h,tree,diff,new,read=self.fixture()
+        old_path="sistema-maestro/stem/STEM-01.md"
+        new_path="sistema-maestro/stem/STEM-05.md"
+        new[new_path]=new[old_path]
+        tree[new_path]=tree.pop(old_path)
+        diff["files"][1]["filename"]=new_path
+        def renamed(get,repo,sha,path):
+            if path==new_path and sha==h:
+                return new[new_path],tree[new_path]
+            return read(get,repo,sha,old_path if path==new_path else path)
+        with patch.object(a,"read_text",side_effect=renamed):
+            self.assertTrue(a.uni_stem01_record_equivalence(lambda *_:diff,b,h,tree)["verified"])
+        new[new_path]="# STEM-05 rewritten"
+        with patch.object(a,"read_text",side_effect=renamed):
+            self.assertFalse(a.uni_stem01_record_equivalence(lambda *_:diff,b,h,tree)["verified"])
+
     def test_nonrecord_or_modified_history_rejected(self):
         import json
         from copy import deepcopy
