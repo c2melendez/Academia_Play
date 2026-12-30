@@ -847,7 +847,14 @@ class UniInventoryScopeTests(unittest.TestCase):
         tree=dict(audit.STEM07_REVIEW["blobs"])
         c=cell(AP,"STEM-07","Recursos MM110",head)
         c["branch"]="curriculum/mm110"
-        audit.apply_uni_stem07_closure(c,tree)
+        scoped=audit.apply_uni_stem07_closure(c,tree)
+        self.assertEqual(scoped["checkout"],head)
+        self.assertEqual(scoped["reviewed_provenance"],{
+            "run_id":52697649818,"attempt":1,"job_id":163089197728,
+            "artifact_id":18220105782,
+            "digest":"sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
+            "tests_run":1346,"module_tests":19})
+        self.assertEqual(len(scoped["reviewed_tests"]),19)
         heads={"AP":A,"UNI":head}
         proof=native_record(c,A,heads)
         self.assertIsNotNone(proof)
