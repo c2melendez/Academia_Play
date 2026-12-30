@@ -35,6 +35,45 @@ def graph(dep=A, complete=True, extra=False):
 
 
 class ClosureVigenceTests(unittest.TestCase):
+    def test_uni_authority_receipt_is_scoped_and_rejects_mismatches(self):
+        pins={p:B for p in ("sistema-maestro/CONSTITUCION.md","sistema-maestro/RUNBOOK.md",
+              "sistema-maestro/GATES.md","sistema-maestro/stem/policy_sentinel.py",
+              "sistema-maestro/tests/test_stem_policy_sentinel.py")}
+        files={p:{"checkout_blob":C,"coordinator_blob":C} for p in (
+            "sistema-maestro/stem/implementation_audit.py",
+            "sistema-maestro/tests/test_stem_implementation_audit.py")}
+        c=cell(AP,"STEM-01","Registro maestro",B)
+        c.update(state=IMPLEMENTED,closure_authorized=True,branch="curriculum/mm110",
+                 observed_blobs={"UNI:"+p:v for p,v in pins.items()})
+        c["evidence"]={"status":"IMPLEMENTATION_SCOPE_VERIFIED","authority":"REVIEWED_STEM_BASE_IMPLEMENTATION_ONLY",
+            "stem":"STEM-01","scope":"UNI_AUTORIDAD_PRECEDENCIA_LOCAL_SIN_ADM_NI_SCI","closure_authorized":True,"reuse_authorized":False,
+            "certification_transfer":False,"publication_authorized":False,"checkout":B,"reviewed_checkout":A,
+            "record_equivalence":{"verified":True,"baseline":A,"head":B,
+                                  "authority":"STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE"},
+            "reviewed_blobs":pins,"reviewed_tests":["test_stem_policy_sentinel.Test."+str(i) for i in range(5)],
+            "reviewed_provenance":{"run_id":1,"attempt":1,"job_id":2,"artifact_id":3,"tests_run":5,"digest":"sha256:"+D},
+            "coordinator":{"head":A,"integrated":True,"files":files}}
+        heads={"AP":A,"UNI":B}
+        proof=native_record(c,A,heads)
+        self.assertIsNotNone(proof)
+        result=classify(c,native=proof)
+        self.assertTrue(result["current_scope_verified"])
+        self.assertFalse(result["reuse_authorized"])
+        self.assertFalse(result["product_pass"])
+        self.assertFalse(result["dispatch_authorized"])
+        from copy import deepcopy
+        for field,value in (("reviewed_provenance",[]),("reviewed_tests",[{}]*5),
+                            ("record_equivalence",None),("reviewed_blobs",{}),
+                            ("reuse_authorized",True),("coordinator",{"head":A,"integrated":False})):
+            bad=deepcopy(c);bad["evidence"][field]=value
+            self.assertIsNone(native_record(bad,A,heads),field)
+        self.assertIsNone(native_record(c,A,{"AP":A,"UNI":C}))
+        bad=deepcopy(c);bad["observed_blobs"]["UNI:sistema-maestro/GATES.md"]=C
+        self.assertIsNone(native_record(bad,A,heads))
+        common=common_scope_review(c,proof,heads,{"UNI":pins},"UNI",{})
+        self.assertEqual(common["checks"]["authentic_receipt"]["status"],"VERIFIED")
+        self.assertFalse(common["uniform_contract_verified"])
+
     def test_no_automatic_first_closure(self):
         c = cell()
         r = classify(c)
