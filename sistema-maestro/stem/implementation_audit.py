@@ -1950,12 +1950,18 @@ UNI_STEM07_CURRENT={
     'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_unpinned_source'],
 }
 
-def reviewed_uni_stem07_current(tree,head):
+def reviewed_uni_stem07_current(tree,head,contract=None):
     review=reviewed_uni_stem07_closure(tree)
     try:
         need(review.get("closure_authorized") is True,"historical inventory scope changed")
         spec=UNI_STEM07_CURRENT
-        need(head==spec["checkout"],"UNI STEM-07 checkout requires review")
+        equivalence=None
+        if head!=spec["checkout"]:
+            equivalence=(contract or {}).get("stem07_record_equivalence") or {}
+            need(equivalence.get("verified") is True
+                 and equivalence.get("baseline")==spec["checkout"] and equivalence.get("head")==head
+                 and equivalence.get("authority")=="STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE",
+                 "UNI STEM-07 checkout differs without verified record-only equivalence")
         tests={t:"OK" for t in spec["tests"]}
         need(len(tests)==19
              and hashlib.sha256(json.dumps(tests,sort_keys=True,separators=(",",":")).encode()).hexdigest()
@@ -1965,15 +1971,17 @@ def reviewed_uni_stem07_current(tree,head):
             "run_id":52697649818,"attempt":1,"job_id":163089197728,"artifact_id":18220105782,
             "digest":"sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
             "tests_run":1346,"module_tests":19},"UNI STEM-07 receipt changed")
-        return review|{"checkout":head,"reviewed_provenance":dict(spec["contracts"]),
+        return review|{"checkout":head,"reviewed_checkout":spec["checkout"],
+                       "record_equivalence":equivalence,
+                       "reviewed_provenance":dict(spec["contracts"]),
                        "reviewed_tests":list(spec["tests"]),
                        "limits":"Exact static inventory, interface and provenance scope only; no redistribution, product PASS or reuse authorization."}
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         return review|{"status":"REVIEW_REQUIRED","closure_authorized":False,"reason":str(exc)}
 
 
-def apply_uni_stem07_closure(cell,tree):
-    review=reviewed_uni_stem07_current(tree,cell.get("head"))
+def apply_uni_stem07_closure(cell,tree,contract=None):
+    review=reviewed_uni_stem07_current(tree,cell.get("head"),contract)
     cell["evidence"]=review
     if review["closure_authorized"]:
         cell["state"]="IMPLEMENTADO"
@@ -2185,11 +2193,26 @@ def uni_stem01_record_equivalence(get, baseline, head, tree):
                 before,after=json.loads(old),json.loads(new)
                 prev=before.pop("last_verified_commands")
                 current=after.pop("last_verified_commands")
+                for field in ("repo_head_sha","qa_ci_verified_sha"):
+                    if field in before or field in after:
+                        need(isinstance(after.get(field),str)
+                             and SHA.fullmatch(after[field]) is not None,
+                             "UNI continuity pointer is not a commit identity")
+                    before.pop(field,None); after.pop(field,None)
+                for field in ("last_observed_at","next_action"):
+                    if field in before or field in after:
+                        need(isinstance(after.get(field),str),
+                             "UNI continuity note field changed type")
+                    before.pop(field,None); after.pop(field,None)
                 extra=len(current)-len(prev)
                 need(before==after and isinstance(prev,list) and isinstance(current,list)
-                     and extra>0 and current[extra:]==prev
-                     and all(isinstance(x,str) and x.startswith("STEM-01 UNI")
-                             for x in current[:extra]),"UNI continuity changed beyond STEM-01 notes")
+                     and extra>0 and all(isinstance(x,str) for x in current),
+                     "UNI continuity changed beyond STEM-01 notes")
+                inserted=(current[:extra] if current[extra:]==prev else
+                          current[len(prev):] if current[:len(prev)]==prev else None)
+                need(inserted is not None
+                     and all(x.startswith("STEM-01 UNI") for x in inserted),
+                     "UNI continuity changed beyond STEM-01 notes")
             else:
                 need(new.startswith(old) and new[len(old):].lstrip().startswith("## "),
                      "UNI STEM history was modified")
@@ -5678,10 +5701,12 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     cells=[]
     extended_cells=[]
     if "UNI" in heads and "UNI" in contracts:
-        baseline=UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"]["checkout"]
-        if heads["UNI"]!=baseline:
-            contracts["UNI"]["stem01_record_equivalence"]=uni_stem01_record_equivalence(
-                get,baseline,heads["UNI"],trees["UNI"])
+        for key,baseline in (
+                ("stem01_record_equivalence",UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"]["checkout"]),
+                ("stem07_record_equivalence",UNI_STEM07_CURRENT["checkout"])):
+            if heads["UNI"]!=baseline:
+                contracts["UNI"][key]=uni_stem01_record_equivalence(
+                    get,baseline,heads["UNI"],trees["UNI"])
     for member in REPOS:
         obs=observation(member,heads[member],adm,sci,uni,s19,uni_head=heads.get("UNI")) if member in heads else None
         if member=="SIM" and (obs is not None or (candidate_recovery or {}).get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR")):
@@ -5741,7 +5766,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
                                         else None,
                                        uni_coordinator_integration(trees,heads.get("AP")) if index==1 else None)
             if member=="AP" and index==7:
-                apply_uni_stem07_closure(cell,trees.get("UNI",{}))
+                apply_uni_stem07_closure(cell,trees.get("UNI",{}),contracts.get("UNI"))
             if member=="AP" and index>8:
                 apply_uni_extended_closure(cell,index,trees)
             (extended_cells if index>8 else cells).append(cell)

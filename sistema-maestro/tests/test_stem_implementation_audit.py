@@ -3638,3 +3638,81 @@ class UniStem01RecordEquivalenceTests(unittest.TestCase):
         self.assertFalse(result["reuse_authorized"])
         contract["dependency_boundary"]["authority_dependency_review"]["requires_review"]=True
         self.assertFalse(a.reviewed_uni_stem01_current({"UNI":tree},head,contract)["closure_authorized"])
+
+    def test_appended_notes_and_pointer_updates_preserve_record_scope(self):
+        import json
+        from unittest.mock import patch
+        a,b,h,tree,diff,new,read=self.fixture()
+        old=json.loads(new["continuity.json"])
+        old["last_verified_commands"]=["old"]
+        old.update({"repo_head_sha":"1"*40,"qa_ci_verified_sha":"2"*40,
+                    "last_observed_at":"2026-12-29T00:00:00Z","next_action":"old"})
+        base=json.dumps(old)
+        updated=dict(old)
+        updated.update({"repo_head_sha":"3"*40,"qa_ci_verified_sha":"4"*40,
+                        "last_observed_at":"2026-12-30T00:00:00Z","next_action":"new",
+                        "last_verified_commands":["old","STEM-01 UNI corte"]})
+        new["continuity.json"]=json.dumps(updated)
+        def read2(get,repo,sha,path):
+            if sha==b and path=="continuity.json": return base,"e"*40
+            return read(get,repo,sha,path)
+        with patch.object(a,"read_text",side_effect=read2):
+            self.assertTrue(a.uni_stem01_record_equivalence(lambda *_:diff,b,h,tree)["verified"])
+        for field,value in (("active_module_id","M10"),("last_observed_at",5),
+                            ("repo_head_sha","not-a-sha"),("next_action",None)):
+            bad=dict(updated); bad[field]=value
+            new["continuity.json"]=json.dumps(bad)
+            with self.subTest(field=field),patch.object(a,"read_text",side_effect=read2):
+                self.assertFalse(a.uni_stem01_record_equivalence(lambda *_:diff,b,h,tree)["verified"])
+        for commands in (["old","otra nota"],["STEM-01 UNI corte"],
+                         ["STEM-01 UNI corte","old","extra"]):
+            bad=dict(updated); bad["last_verified_commands"]=commands
+            new["continuity.json"]=json.dumps(bad)
+            with self.subTest(commands=commands),patch.object(a,"read_text",side_effect=read2):
+                self.assertFalse(a.uni_stem01_record_equivalence(lambda *_:diff,b,h,tree)["verified"])
+
+
+class UniStem07RecordEquivalenceTests(unittest.TestCase):
+    def fixture(self):
+        import implementation_audit as audit
+        baseline=audit.UNI_STEM07_CURRENT["checkout"]; head="b"*40
+        tree=dict(audit.STEM07_REVIEW["blobs"])
+        c={"repository":audit.REPOS["AP"],"stem":"STEM-07","scope":"Recursos MM110",
+           "head":head,"state":"PARCIAL","closure_authorized":False,
+           "missing_paths":[],"evidence":None,"branch":"curriculum/mm110"}
+        contract={"stem07_record_equivalence":{"verified":True,"baseline":baseline,"head":head,
+            "authority":"STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE"}}
+        return audit,baseline,head,tree,c,contract
+
+    def test_record_successor_restores_scope_without_reuse(self):
+        from closure_vigence import native_record
+        audit,baseline,head,tree,c,contract=self.fixture()
+        scoped=audit.apply_uni_stem07_closure(c,tree,contract)
+        self.assertTrue(scoped["closure_authorized"])
+        self.assertFalse(scoped["reuse_authorized"])
+        self.assertEqual(scoped["checkout"],head)
+        self.assertEqual(scoped["reviewed_checkout"],baseline)
+        self.assertEqual(c["state"],"IMPLEMENTADO")
+        heads={"AP":"a"*40,"UNI":head}
+        self.assertIsNotNone(native_record(c,heads["AP"],heads))
+
+    def test_missing_or_mismatched_proof_fails_closed(self):
+        from copy import deepcopy
+        from closure_vigence import native_record
+        audit,baseline,head,tree,c,contract=self.fixture()
+        self.assertFalse(audit.reviewed_uni_stem07_current(tree,head)["closure_authorized"])
+        for change in ({"verified":False},{"head":"c"*40},{"baseline":"c"*40},
+                       {"authority":"OTHER"}):
+            proof=dict(contract["stem07_record_equivalence"]); proof.update(change)
+            with self.subTest(change=change):
+                self.assertFalse(audit.reviewed_uni_stem07_current(
+                    tree,head,{"stem07_record_equivalence":proof})["closure_authorized"])
+        audit.apply_uni_stem07_closure(c,tree,contract)
+        heads={"AP":"a"*40,"UNI":head}
+        bad=deepcopy(c); bad["evidence"]["record_equivalence"]["head"]="c"*40
+        self.assertIsNone(native_record(bad,heads["AP"],heads))
+        bad=deepcopy(c); bad["evidence"]["reviewed_checkout"]="c"*40
+        self.assertIsNone(native_record(bad,heads["AP"],heads))
+        corrupt=dict(tree); corrupt[next(iter(corrupt))]="c"*40
+        self.assertFalse(audit.reviewed_uni_stem07_current(
+            corrupt,head,contract)["closure_authorized"])
