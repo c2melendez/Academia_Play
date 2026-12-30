@@ -2088,10 +2088,10 @@ UNI_BASE_REVIEW={
 # Exact native contract receipt reviewed for the current STEM-01 authority scope.
 # Other base mechanisms retain their original reviewed checkpoint.
 UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"] = {
-    "checkout": "4c3a471c6f70f3bda7f5fe40903f365603219127",
-    "contracts": {"run_id": 52588124133, "attempt": 1, "job_id": 162722237259,
-                  "artifact_id": 18172249464,
-                  "digest": "sha256:25b64f102d29365e66da99b84ca41c2c18282377779822f43b7337f8633e2251",
+    "checkout": "dfe1d78bcc68cdfd9e31cd331fef3bffb47eef03",
+    "contracts": {"run_id": 52653297055, "attempt": 1, "job_id": 162943546808,
+                  "artifact_id": 18199783440,
+                  "digest": "sha256:3e7a4ae1f0f85a242aa2fee0896229fe40e1a1a8ea089afa98a076f15c98fec2",
                   "tests_run": 1329},
     "test_results_sha256": "5b512995507bccc680057942e16176f96c6addf5e067b293236a47f498c4f2de",
     "tests": (
@@ -2114,9 +2114,9 @@ def reviewed_uni_stem01_current(trees,head,contract):
         need(head==spec["checkout"] and isinstance(head,str) and SHA.fullmatch(head),
              "UNI STEM-01 checkout differs from reviewed receipt")
         need(spec["contracts"]=={
-            "run_id":52588124133,"attempt":1,"job_id":162722237259,
-            "artifact_id":18172249464,
-            "digest":"sha256:25b64f102d29365e66da99b84ca41c2c18282377779822f43b7337f8633e2251",
+            "run_id":52653297055,"attempt":1,"job_id":162943546808,
+            "artifact_id":18199783440,
+            "digest":"sha256:3e7a4ae1f0f85a242aa2fee0896229fe40e1a1a8ea089afa98a076f15c98fec2",
             "tests_run":1329}, "UNI STEM-01 receipt identity changed")
         test_results={t:"OK" for t in spec["tests"]}
         need(len(test_results)==5
