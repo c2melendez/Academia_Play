@@ -513,6 +513,10 @@ class DependencyFingerprintTests(unittest.TestCase):
         self.assertTrue(all(re.fullmatch(r"[0-9a-f]{64}",f["fingerprint_sha256"])
                             for f in deps["families"]))
         self.assertIsInstance(deps["graph_complete"],bool)
+        if deps["graph_complete"]:
+            comparison=compare_dependency_fingerprints(deps,deps)
+            self.assertTrue(comparison["complete"],comparison.get("reason"))
+            self.assertEqual([],comparison["invalidated_objectives"])
         self.assertIn("missing",deps["families"][0])
         print("STEM05_DEPENDENCY_PACKET "+json.dumps({
             "graph_complete":deps["graph_complete"],
@@ -588,3 +592,56 @@ class ModuleDependencyPropagationTests(unittest.TestCase):
         self.assertEqual("INVALIDATED",impacts["F02"])
         self.assertEqual("UNCHANGED",impacts["F03"])
 
+
+
+class DependencyBoundaryTests(unittest.TestCase):
+    def test_unknown_prerequisite_in_either_map_is_not_complete(self):
+        from copy import deepcopy
+        rows=[{"objective_id":f"F{i:02d}","family":f"F{i:02d}",
+               "fingerprint_sha256":f"{i:064x}","prerequisite_ids":[],"complete":True}
+              for i in range(1,68)]
+        baseline={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,"families":rows}
+        for side in ("baseline","candidate"):
+            with self.subTest(side=side):
+                b,c=deepcopy(baseline),deepcopy(baseline)
+                (b if side=="baseline" else c)["families"][0]["prerequisite_ids"]=["missing"]
+                result=compare_dependency_fingerprints(b,c)
+                self.assertFalse(result["complete"])
+                self.assertEqual("UNKNOWN",result["status"])
+                self.assertEqual([],result["family_impacts"])
+
+    def test_changed_edges_invalidate_even_if_fingerprint_unchanged(self):
+        from copy import deepcopy
+        rows=[{"objective_id":f"F{i:02d}","family":f"F{i:02d}",
+               "fingerprint_sha256":f"{i:064x}","prerequisite_ids":[],"complete":True}
+              for i in range(1,68)]
+        b={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,"families":rows}
+        c=deepcopy(b)
+        c["families"][1]["prerequisite_ids"]=["F01"]
+        c["families"][2]["prerequisite_ids"]=["F02"]
+        result=compare_dependency_fingerprints(b,c)
+        self.assertTrue(result["complete"])
+        self.assertEqual(["F02","F03"],result["invalidated_objectives"])
+
+    def test_shared_environment_change_invalidates_all(self):
+        from copy import deepcopy
+        rows=[{"objective_id":f"F{i:02d}","family":f"F{i:02d}",
+               "fingerprint_sha256":f"{i:064x}","prerequisite_ids":[],"complete":True}
+              for i in range(1,68)]
+        b={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
+           "environment":{"python_version":"a"},"families":rows}
+        c=deepcopy(b)
+        c["environment"]["python_version"]="b"
+        result=compare_dependency_fingerprints(b,c)
+        self.assertTrue(result["complete"])
+        self.assertEqual(67,len(result["invalidated_objectives"]))
+
+    def test_missing_module_target_in_baseline_is_unknown(self):
+        from copy import deepcopy
+        rows=[{"objective_id":f"F{i:02d}","family":f"F{i:02d}",
+               "fingerprint_sha256":f"{i:064x}","prerequisite_ids":[],"complete":True}
+              for i in range(1,68)]
+        b={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,"families":rows}
+        c=deepcopy(b)
+        b["families"][0]["module_dependencies"]=["missing"]
+        self.assertEqual("UNKNOWN",compare_dependency_fingerprints(b,c)["status"])
