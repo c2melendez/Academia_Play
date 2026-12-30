@@ -3,8 +3,10 @@ import copy
 import hashlib
 import io
 import json
+import os
 import sys
 import unittest
+from unittest import mock
 import zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
@@ -202,3 +204,56 @@ class DependencyReceiptComparisonTests(unittest.TestCase):
         result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
         self.assertFalse(result["graph_complete"])
         self.assertEqual("UNKNOWN",result["comparison"]["status"])
+
+
+class CheckpointHeadObservationTests(unittest.TestCase):
+    """H-23: head != checkpoint must use GITHUB_SHA/GITHUB_RUN_ID without NameError."""
+    def checkpoint(self):
+        return {"repository_full_name":REPO,"active_branch":BRANCH,
+                "active_course_id":"unah-mm110","qa_ci_verified_sha":"a"*40,
+                "repo_head_sha":"b"*40}
+
+    def observed(self, sha, contracts, browser, get, fetch, allow_in_progress_contract=False):
+        return {"raw_dependency_fingerprints":None,"raw_receipt_schema":"mm110-suite-receipt/v1",
+                "modules":[],"provenance":{}}
+
+    def test_current_push_env_uses_current_contract_run_without_name_error(self):
+        import uni_receipts
+        calls=[]
+        def observe(sha, contracts, browser, get, fetch, allow_in_progress_contract=False):
+            calls.append((sha,contracts,browser,allow_in_progress_contract))
+            return self.observed(sha,contracts,browser,get,fetch,allow_in_progress_contract)
+        def browser_run(suite, sha, get=None):
+            calls.append(("select_suite_run",suite,sha))
+            return 777
+        env={"GITHUB_SHA":"b"*40,"GITHUB_RUN_ID":"555"}
+        with mock.patch.dict(os.environ,env,clear=True), \
+             mock.patch.object(uni_receipts,"select_push_runs",lambda sha,get=None:{"contracts":100,"browser":101}), \
+             mock.patch.object(uni_receipts,"observe",observe), \
+             mock.patch.object(uni_receipts,"select_suite_run",browser_run):
+            result=uni_receipts.observe_checkpoint(self.checkpoint())
+        self.assertEqual("OBSERVED",result["status"])
+        self.assertEqual([("a"*40,100,101,False),("select_suite_run","browser","b"*40),
+                          ("b"*40,555,777,True)],calls)
+
+    def test_missing_or_invalid_env_falls_back_to_provider_selection(self):
+        import uni_receipts
+        calls=[]
+        def observe(sha, contracts, browser, get, fetch, allow_in_progress_contract=False):
+            calls.append((sha,contracts,browser,allow_in_progress_contract))
+            return self.observed(sha,contracts,browser,get,fetch,allow_in_progress_contract)
+        def select_run(suite, sha, get=None):
+            calls.append(("select_suite_run",suite))
+            return 888 if suite=="contracts" else 999
+        for env in ({"GITHUB_SHA":"c"*40,"GITHUB_RUN_ID":"555"},
+                    {"GITHUB_SHA":"b"*40,"GITHUB_RUN_ID":"abc"},
+                    {"GITHUB_SHA":"b"*40}):
+            calls.clear()
+            with mock.patch.dict(os.environ,env,clear=True), \
+                 mock.patch.object(uni_receipts,"select_push_runs",lambda sha,get=None:{"contracts":100,"browser":101}), \
+                 mock.patch.object(uni_receipts,"observe",observe), \
+                 mock.patch.object(uni_receipts,"select_suite_run",select_run):
+                result=uni_receipts.observe_checkpoint(self.checkpoint())
+            self.assertEqual("OBSERVED",result["status"])
+            self.assertEqual([("a"*40,100,101,False),("select_suite_run","contracts"),
+                              ("select_suite_run","browser"),("b"*40,888,999,False)],calls)
