@@ -276,6 +276,38 @@ def native_record(cell, coordinator_head, heads):
                        isinstance(proof,dict) and proof.get("verified") is True
                        and proof.get("baseline")==reviewed and proof.get("head")==cell["head"]
                        and proof.get("authority")=="STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE"))
+    elif stem == "STEM-07" and cell["repository"] == AP:
+        pins=evidence.get("reviewed_blobs") or {}
+        tests=evidence.get("reviewed_tests") or []
+        receipt=evidence.get("reviewed_provenance") or {}
+        required={"sistema-maestro/stem/mm110-reuse-inventory.json",
+                  "sistema-maestro/stem/mm110_inventory.py",
+                  "sistema-maestro/tests/test_stem_mm110_inventory.py",
+                  "sistema-maestro/pilot/stem_area_grid.js",
+                  "sistema-maestro/pilot/mm110_m1.html"}
+        accepted=(cell.get("branch")=="curriculum/mm110"
+                  and heads.get("AP")==coordinator_head and heads.get("UNI")==cell["head"]
+                  and cell.get("scope")=="Recursos MM110"
+                  and evidence.get("status")=="IMPLEMENTATION_SCOPE_VERIFIED"
+                  and evidence.get("authority")=="REVIEWED_STEM_07_IMPLEMENTATION_ONLY"
+                  and evidence.get("scope")=="UNI_STATIC_REUSE_INVENTORY_LICENSE_INTERFACES_PRECISION_LAB_PROVENANCE"
+                  and evidence.get("checkout")==cell["head"]=="6a1d3861d4c29d97856fe640386e55a0f9d99f4f"
+                  and evidence.get("closure_authorized") is True
+                  and evidence.get("reuse_authorized") is False
+                  and evidence.get("certification_transfer") is False
+                  and evidence.get("redistribution_authorized") is False
+                  and isinstance(pins,dict) and set(pins)==required
+                  and all(valid_sha(v) for v in pins.values())
+                  and hashlib.sha256(json.dumps(pins,sort_keys=True,separators=(",",":")).encode()).hexdigest()=="b26ddeea2497542eb4979ba51fe1de5e645c04ef5af9ac70f64603a1526cfd52"
+                  and cell.get("observed_blobs")=={"UNI:"+k:v for k,v in pins.items()}
+                  and isinstance(tests,list) and len(tests)==19 and len(set(tests))==19
+                  and all(isinstance(t,str) and t.startswith("test_stem_mm110_inventory.") for t in tests)
+                  and hashlib.sha256(json.dumps({t:"OK" for t in tests},sort_keys=True,
+                      separators=(",",":")).encode()).hexdigest()=="921474e5613840664ccbf4282467d10609af1bfe3800532cd410f1110c9683e6"
+                  and receipt=={"run_id":52692952938,"attempt":1,"job_id":163073854490,
+                      "artifact_id":18216804172,
+                      "digest":"sha256:5dfc8d7ef049ab6fd2b352bd9945bf3e0d110e5ca55410cc415d260afb7bd9f5",
+                      "tests_run":1342,"module_tests":19})
     elif stem == "STEM-01":
         accepted = (evidence.get("status") == "INTEROPERABILITY_VERIFIED"
                     and evidence.get("authority") == "STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS"
@@ -367,6 +399,13 @@ def common_scope_review(cell, native, heads, trees, member, lifecycle):
             verified("positive_negative", {"tests": evidence["reviewed_tests"],
                                            "receipt": evidence["reviewed_provenance"]})
             not_applicable("publication", "Authority precedence does not publish product.",
+                           {"scope": evidence["scope"], "authority": evidence["authority"]})
+        elif cell["stem"] == "STEM-07" and cell["repository"] == AP:
+            verified("native_execution", {"checkout": evidence["checkout"], "scope": evidence["scope"]})
+            verified("authentic_receipt", evidence["reviewed_provenance"])
+            verified("positive_negative", {"tests": evidence["reviewed_tests"],
+                                           "receipt": evidence["reviewed_provenance"]})
+            not_applicable("publication", "Static inventory review does not publish or redistribute assets.",
                            {"scope": evidence["scope"], "authority": evidence["authority"]})
         elif cell["stem"] == "STEM-04":
             # Existing runner verifiers already authenticate the exact native

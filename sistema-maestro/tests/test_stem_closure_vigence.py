@@ -838,3 +838,29 @@ class AdmReconciliationTests(unittest.TestCase):
         self.assertEqual(adm_check("SIM",5,{},q)["indexed"],1)
         r["criterion_evidence"]["B"]["source_sha256"]=D
         with self.assertRaises(ValueError):adm_check("SIM",5,{},q)
+
+
+class UniInventoryScopeTests(unittest.TestCase):
+    def test_current_inventory_receipt_and_reject_changed_identity(self):
+        import implementation_audit as audit
+        head=audit.UNI_STEM07_CURRENT["checkout"]
+        tree=dict(audit.STEM07_REVIEW["blobs"])
+        c=cell(AP,"STEM-07","Recursos MM110",head)
+        c["branch"]="curriculum/mm110"
+        audit.apply_uni_stem07_closure(c,tree)
+        heads={"AP":A,"UNI":head}
+        proof=native_record(c,A,heads)
+        self.assertIsNotNone(proof)
+        review=common_scope_review(c,proof,heads,{"UNI":tree},"AP",{})
+        self.assertEqual("VERIFIED",review["checks"]["positive_negative"]["status"])
+        self.assertFalse(review["uniform_contract_verified"])
+        for field,value in (("checkout",C),("reviewed_tests",[]),("reuse_authorized",True),
+                            ("reviewed_provenance",{})):
+            bad=copy.deepcopy(c);bad["evidence"][field]=value
+            self.assertIsNone(native_record(bad,A,heads),field)
+        self.assertIsNone(native_record(c,A,{"AP":A,"UNI":C}))
+        bad=copy.deepcopy(c);bad["observed_blobs"]={}
+        self.assertIsNone(native_record(bad,A,heads))
+        changed=dict(tree);changed[next(iter(changed))]=C
+        self.assertFalse(audit.reviewed_uni_stem07_current(changed,head)["closure_authorized"])
+        self.assertFalse(audit.reviewed_uni_stem07_current(tree,C)["closure_authorized"])
