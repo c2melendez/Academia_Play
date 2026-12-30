@@ -3532,3 +3532,59 @@ class UniMatrixConsumerIdentityTests(unittest.TestCase):
         rows[0]["head"] = heads["AP"]
         with self.assertRaises(ValueError):
             a.validate_consumer_matrix_identity(rows, heads, branches)
+
+class UniStem01RecordEquivalenceTests(unittest.TestCase):
+    def fixture(self):
+        import json
+        import implementation_audit as a
+        baseline, head = "a"*40, "b"*40
+        paths = ("continuity.json", "sistema-maestro/stem/STEM-01.md")
+        old = {paths[0]: json.dumps({"active_module_id":"M9","last_verified_commands":["old"]}),
+               paths[1]: "# STEM-01\n"}
+        new = {paths[0]: json.dumps({"active_module_id":"M9","last_verified_commands":["STEM-01 UNI corte","old"]}),
+               paths[1]: old[paths[1]]+"\n## Corte\n"}
+        tree = {p:"c"*40 for p in paths}
+        diff = {"status":"ahead","base_commit":{"sha":baseline},"merge_base_commit":{"sha":baseline},
+                "total_commits":1,"commits":[{"sha":head}],
+                "files":[{"filename":p,"status":"modified","sha":tree[p]} for p in paths]}
+        def read(get, repo, sha, path):
+            return (old[path],"d"*40) if sha==baseline else (new[path],tree[path])
+        return a,baseline,head,tree,diff,new,read
+
+    def test_record_append_preserves_scope(self):
+        from unittest.mock import patch
+        a,b,h,tree,diff,new,read=self.fixture()
+        with patch.object(a,"read_text",side_effect=read):
+            proof=a.uni_stem01_record_equivalence(lambda *_:diff,b,h,tree)
+        self.assertTrue(proof["verified"])
+        self.assertEqual(set(proof["files"]),set(tree))
+
+    def test_nonrecord_or_modified_history_rejected(self):
+        import json
+        from copy import deepcopy
+        from unittest.mock import patch
+        for case in ("source","ancestry","module","history","tree","truncated"):
+            a,b,h,tree,diff,new,read=self.fixture()
+            if case=="source": diff["files"][0]["filename"]="web/app.js"
+            if case=="ancestry": diff["merge_base_commit"]["sha"]="e"*40
+            if case=="module":
+                v=json.loads(new["continuity.json"]); v["active_module_id"]="M10"
+                new["continuity.json"]=json.dumps(v)
+            if case=="history": new["sistema-maestro/stem/STEM-01.md"]="# changed"
+            if case=="tree": tree["continuity.json"]="e"*40
+            if case=="truncated": diff["total_commits"]=2
+            with self.subTest(case=case),patch.object(a,"read_text",side_effect=read):
+                self.assertFalse(a.uni_stem01_record_equivalence(lambda *_:diff,b,h,tree)["verified"])
+
+    def test_successor_requires_exact_proof_and_still_checks_contract(self):
+        a,baseline,tree,contract=UniAuthorityCurrentClosureTests().fixture()
+        head="b"*40
+        contract["dependency_boundary"]["consumer_head"]=head
+        self.assertFalse(a.reviewed_uni_stem01_current({"UNI":tree},head,contract)["closure_authorized"])
+        contract["stem01_record_equivalence"]={"verified":True,"baseline":baseline,"head":head,
+            "authority":"STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE"}
+        result=a.reviewed_uni_stem01_current({"UNI":tree},head,contract)
+        self.assertTrue(result["closure_authorized"])
+        self.assertFalse(result["reuse_authorized"])
+        contract["dependency_boundary"]["authority_dependency_review"]["requires_review"]=True
+        self.assertFalse(a.reviewed_uni_stem01_current({"UNI":tree},head,contract)["closure_authorized"])

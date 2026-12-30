@@ -2104,6 +2104,51 @@ UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"] = {
 }
 
 
+def uni_stem01_record_equivalence(get, baseline, head, tree):
+    """Prove a record-only successor; never authorize general evidence reuse."""
+    result={"baseline":baseline,"head":head,"verified":False,
+            "authority":"STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE"}
+    try:
+        need(isinstance(baseline,str) and SHA.fullmatch(baseline)
+             and isinstance(head,str) and SHA.fullmatch(head) and baseline!=head,
+             "invalid UNI record comparison identity")
+        diff=get(REPOS["AP"],"compare/"+baseline+"..."+head)
+        commits=diff.get("commits") or []
+        need(diff.get("status")=="ahead" and diff.get("base_commit",{}).get("sha")==baseline
+             and diff.get("merge_base_commit",{}).get("sha")==baseline
+             and diff.get("total_commits")==len(commits) and commits
+             and commits[-1].get("sha")==head,"UNI record successor ancestry unverified")
+        files=diff.get("files")
+        allowed={"continuity.json","sistema-maestro/stem/STEM-01.md"}
+        need(isinstance(files,list) and 0<len(files)<300
+             and all(f.get("status")=="modified" and f.get("filename") in allowed
+                     and not f.get("previous_filename") for f in files)
+             and len({f["filename"] for f in files})==len(files),
+             "UNI successor includes non-record or incomplete changes")
+        proofs={}
+        for f in files:
+            path=f["filename"]
+            old,old_blob=read_text(get,REPOS["AP"],baseline,path)
+            new,new_blob=read_text(get,REPOS["AP"],head,path)
+            need(new_blob==tree.get(path)==f.get("sha"),"UNI record tree identity mismatch")
+            if path=="continuity.json":
+                before,after=json.loads(old),json.loads(new)
+                prev=before.pop("last_verified_commands")
+                current=after.pop("last_verified_commands")
+                extra=len(current)-len(prev)
+                need(before==after and isinstance(prev,list) and isinstance(current,list)
+                     and extra>0 and current[extra:]==prev
+                     and all(isinstance(x,str) and x.startswith("STEM-01 UNI")
+                             for x in current[:extra]),"UNI continuity changed beyond STEM-01 notes")
+            else:
+                need(new.startswith(old) and new[len(old):].lstrip().startswith("## "),
+                     "UNI STEM-01 history was modified")
+            proofs[path]={"baseline_blob":old_blob,"head_blob":new_blob}
+        return result|{"verified":True,"files":proofs}
+    except Exception as exc:
+        return result|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+
+
 def reviewed_uni_stem01_current(trees,head,contract):
     spec=UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"]
     base={"authority":"REVIEWED_STEM_BASE_IMPLEMENTATION_ONLY","stem":"STEM-01",
@@ -2111,8 +2156,14 @@ def reviewed_uni_stem01_current(trees,head,contract):
           "closure_authorized":False,"reuse_authorized":False,
           "certification_transfer":False,"publication_authorized":False}
     try:
-        need(head==spec["checkout"] and isinstance(head,str) and SHA.fullmatch(head),
-             "UNI STEM-01 checkout differs from reviewed receipt")
+        need(isinstance(head,str) and SHA.fullmatch(head),"invalid UNI STEM-01 checkout")
+        equivalence=None
+        if head!=spec["checkout"]:
+            equivalence=(contract or {}).get("stem01_record_equivalence") or {}
+            need(equivalence.get("verified") is True
+                 and equivalence.get("baseline")==spec["checkout"] and equivalence.get("head")==head
+                 and equivalence.get("authority")=="STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE",
+                 "UNI STEM-01 checkout differs without verified record-only equivalence")
         need(spec["contracts"]=={
             "run_id":52653297055,"attempt":1,"job_id":162943546808,
             "artifact_id":18199783440,
@@ -2146,7 +2197,8 @@ def reviewed_uni_stem01_current(trees,head,contract):
         need(boundary.get("consumer_head")==head and authority.get("requires_review") is False,
              "UNI STEM-01 consumer boundary requires review")
         return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
-                     "checkout":head,"reviewed_provenance":dict(spec["contracts"]),
+                     "checkout":head,"reviewed_checkout":spec["checkout"],
+                     "record_equivalence":equivalence,"reviewed_provenance":dict(spec["contracts"]),
                      "reviewed_tests":list(spec["tests"]),"reviewed_blobs":pins,
                      "limits":"Exact reviewed authority scope only; full causal boundary, product PASS and reuse remain unverified."}
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
@@ -5575,6 +5627,11 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     candidate_recovery=recover_cell_candidate(get,heads["SIM"]) if "SIM" in heads else None
     cells=[]
     extended_cells=[]
+    if "UNI" in heads and "UNI" in contracts:
+        baseline=UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"]["checkout"]
+        if heads["UNI"]!=baseline:
+            contracts["UNI"]["stem01_record_equivalence"]=uni_stem01_record_equivalence(
+                get,baseline,heads["UNI"],trees["UNI"])
     for member in REPOS:
         obs=observation(member,heads[member],adm,sci,uni,s19,uni_head=heads.get("UNI")) if member in heads else None
         if member=="SIM" and (obs is not None or (candidate_recovery or {}).get("status") in ("RECOVER_EXISTING","RECOVER_SUCCESSOR")):
