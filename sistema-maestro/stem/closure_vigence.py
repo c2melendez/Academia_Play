@@ -291,7 +291,17 @@ def native_record(cell, coordinator_head, heads):
                   and evidence.get("status")=="IMPLEMENTATION_SCOPE_VERIFIED"
                   and evidence.get("authority")=="REVIEWED_STEM_07_IMPLEMENTATION_ONLY"
                   and evidence.get("scope")=="UNI_STATIC_REUSE_INVENTORY_LICENSE_INTERFACES_PRECISION_LAB_PROVENANCE"
-                  and evidence.get("checkout")==cell["head"]=="1e82641b83908e80938a26c133aec532c1cfa399"
+                  and evidence.get("checkout")==cell["head"]
+                  and evidence.get("reviewed_checkout","1e82641b83908e80938a26c133aec532c1cfa399")
+                      =="1e82641b83908e80938a26c133aec532c1cfa399"
+                  and (cell["head"]=="1e82641b83908e80938a26c133aec532c1cfa399"
+                       or (isinstance(evidence.get("record_equivalence"),dict)
+                           and evidence["record_equivalence"].get("verified") is True
+                           and evidence["record_equivalence"].get("baseline")
+                               =="1e82641b83908e80938a26c133aec532c1cfa399"
+                           and evidence["record_equivalence"].get("head")==cell["head"]
+                           and evidence["record_equivalence"].get("authority")
+                               =="STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE"))
                   and evidence.get("closure_authorized") is True
                   and evidence.get("reuse_authorized") is False
                   and evidence.get("certification_transfer") is False

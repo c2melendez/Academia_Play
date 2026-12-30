@@ -933,3 +933,39 @@ class UniInventoryScopeTests(unittest.TestCase):
         spec["tests"][0]="test_stem_mm110_inventory.MM110ReuseInventoryTests.test_unknown"
         with patch.object(audit,"UNI_STEM07_CURRENT",spec):
             self.assertFalse(audit.reviewed_uni_stem07_current(tree,head)["closure_authorized"])
+
+    def test_record_only_successor_restores_scope_without_reuse(self):
+        from unittest.mock import patch
+        import implementation_audit as audit
+        baseline=audit.UNI_STEM07_CURRENT["checkout"]; head=B
+        tree=dict(audit.STEM07_REVIEW["blobs"])
+        contract={"stem07_record_equivalence":{"verified":True,"baseline":baseline,"head":head,
+            "authority":"STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE"}}
+        c=cell(AP,"STEM-07","Recursos MM110",head)
+        c["branch"]="curriculum/mm110"
+        scoped=audit.apply_uni_stem07_closure(c,tree,contract)
+        self.assertTrue(scoped["closure_authorized"])
+        self.assertFalse(scoped["reuse_authorized"])
+        self.assertEqual(scoped["reviewed_checkout"],baseline)
+        self.assertEqual(c["state"],"IMPLEMENTADO")
+        heads={"AP":A,"UNI":head}
+        self.assertIsNotNone(native_record(c,A,heads))
+        result=classify(c,native=native_record(c,A,heads))
+        self.assertEqual(result["status"],IMPLEMENTED)
+        self.assertTrue(result["current_scope_verified"])
+        self.assertFalse(result["reuse_authorized"])
+        for field,value in (("verified",False),("baseline",C),("head",C),("authority","OTHER")):
+            proof=copy.deepcopy(contract)
+            proof["stem07_record_equivalence"][field]=value
+            with self.subTest(field=field):
+                self.assertFalse(audit.reviewed_uni_stem07_current(
+                    tree,head,proof)["closure_authorized"])
+        self.assertFalse(audit.reviewed_uni_stem07_current(tree,head)["closure_authorized"])
+        bad=copy.deepcopy(c)
+        bad["evidence"]["record_equivalence"]["baseline"]=C
+        self.assertIsNone(native_record(bad,A,heads))
+        bad=copy.deepcopy(c); bad["evidence"].pop("record_equivalence")
+        self.assertIsNone(native_record(bad,A,heads))
+        changed=dict(tree); changed[next(iter(changed))]=C
+        self.assertFalse(audit.reviewed_uni_stem07_current(
+            changed,head,contract)["closure_authorized"])
