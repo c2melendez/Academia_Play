@@ -930,25 +930,50 @@ def compare_dependency_fingerprints(baseline,candidate):
     cm={x.get("objective_id"):x for x in c if isinstance(x,dict)}
     if len(bm)!=67 or len(cm)!=67 or None in bm or None in cm or set(bm)!=set(cm):
         return {"complete":False,"status":"UNKNOWN","family_impacts":[],"reason":"baseline/candidate family identity mismatch"}
-    direct={oid for oid in bm if bm[oid].get("fingerprint_sha256")!=cm[oid].get("fingerprint_sha256")}
-    module_objectives={}
-    for row in cm.values():
-        module_id=row.get("module_id")
-        if module_id:
-            module_objectives.setdefault(module_id,set()).update(
-                row.get("module_objective_ids") or [row.get("objective_id")])
+    def dependency_edges(rows):
+        modules={}
+        for oid,row in rows.items():
+            mid=row.get("module_id")
+            if mid:
+                modules.setdefault(mid,set()).add(oid)
+            for key in ("prerequisite_ids","module_dependencies","module_objective_ids"):
+                value=row.get(key,[])
+                if (not isinstance(value,list) or any(not isinstance(x,str) for x in value)
+                        or len(value)!=len(set(value))):
+                    return None
+        edges={}
+        for oid,row in rows.items():
+            prerequisites=set(row.get("prerequisite_ids",[]))
+            members=set(row.get("module_objective_ids",[]))
+            if (not prerequisites<=set(rows) or oid in prerequisites
+                    or not members<=set(rows)):
+                return None
+            mid=row.get("module_id")
+            if members and (not mid or members!=modules.get(mid)):
+                return None
+            for dep in row.get("module_dependencies",[]):
+                if dep not in modules or dep==mid:
+                    return None
+                prerequisites.update(modules[dep])
+            edges[oid]=prerequisites
+        return edges
+
+    be,ce=dependency_edges(bm),dependency_edges(cm)
+    if be is None or ce is None:
+        return {"complete":False,"status":"UNKNOWN","family_impacts":[],
+                "reason":"unresolved or inconsistent prerequisite/module boundary"}
+    shared_changed=(baseline.get("shared_fingerprint_sha256")!=candidate.get("shared_fingerprint_sha256")
+                    or baseline.get("environment")!=candidate.get("environment"))
+    direct={oid for oid in bm if shared_changed
+            or bm[oid].get("fingerprint_sha256")!=cm[oid].get("fingerprint_sha256")
+            or any(bm[oid].get(k)!=cm[oid].get(k) for k in
+                   ("family","module_id","prerequisite_ids","module_dependencies","module_objective_ids"))}
     affected=set(direct)
     changed=True
     while changed:
         changed=False
-        for oid,row in cm.items():
-            dependencies=set(row.get("prerequisite_ids") or [])
-            for module_id in row.get("module_dependencies") or []:
-                if module_id not in module_objectives:
-                    return {"complete":False,"status":"UNKNOWN","family_impacts":[],
-                            "reason":"module dependency target missing from fingerprint graph"}
-                dependencies.update(module_objectives[module_id])
-            if oid not in affected and dependencies&affected:
+        for oid in cm:
+            if oid not in affected and (be[oid]|ce[oid])&affected:
                 affected.add(oid);changed=True
     impacts=[]
     for oid in sorted(cm):
