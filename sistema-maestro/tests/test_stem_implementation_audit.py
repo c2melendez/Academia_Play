@@ -3714,7 +3714,7 @@ class UniAuthorityCurrentClosureTests(unittest.TestCase):
     def test_exact_scoped_receipt_without_global_reuse(self):
         a, head, tree, contract = self.fixture()
         cell = {"state": "PARCIAL", "head": head, "closure_authorized": False}
-        review = a.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract)
+        review = a.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract, {"integrated": True, "head": "c" * 40})
         self.assertTrue(cell["closure_authorized"])
         self.assertFalse(review["reuse_authorized"])
         self.assertFalse(review["publication_authorized"])
@@ -3754,3 +3754,13 @@ class UniAuthorityCurrentClosureTests(unittest.TestCase):
         spec["cells"]["STEM-01"]["current_scope"]["tests"] = ("unrelated",) * 5
         with patch.object(a, "UNI_BASE_REVIEW", spec):
             self.assertFalse(a.reviewed_uni_stem01_current({"UNI": tree}, head, contract)["closure_authorized"])
+
+    def test_candidate_coordinator_cannot_close(self):
+        a, head, tree, contract = self.fixture()
+        cell = {"state": "IMPLEMENTADO", "head": head, "closure_authorized": True}
+        review = a.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract,
+                                          {"integrated": False, "head": "c" * 40})
+        self.assertFalse(cell["closure_authorized"])
+        self.assertEqual(cell["state"], "PARCIAL")
+        self.assertTrue(review["candidate_scope_review"]["closure_authorized"])
+        self.assertFalse(a.uni_coordinator_integration({"AP": {}}, "c" * 40)["integrated"])

@@ -2179,9 +2179,39 @@ def reviewed_uni_base_closure(index,trees):
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
-def apply_uni_base_closure(cell,index,trees,contract_review=None):
+def uni_coordinator_integration(trees,head):
+    # A PR checkout can run the candidate auditor. Its results do not establish
+    # that the same instrument and tests are integrated in the coordinator.
+    paths=("sistema-maestro/stem/implementation_audit.py",
+           "sistema-maestro/tests/test_stem_implementation_audit.py")
+    root=Path(__file__).resolve().parents[2]
+    observed={}
+    for path in paths:
+        try:
+            data=(root/path).read_bytes()
+            blob=hashlib.sha1(b"blob "+str(len(data)).encode()+bytes(1)+data).hexdigest()
+        except OSError:
+            blob=None
+        observed[path]={"checkout_blob":blob,"coordinator_blob":trees.get("AP",{}).get(path)}
+    integrated=(isinstance(head,str) and bool(SHA.fullmatch(head))
+                and all(r["checkout_blob"] and r["checkout_blob"]==r["coordinator_blob"]
+                        for r in observed.values()))
+    return {"head":head,"integrated":bool(integrated),"files":observed}
+
+
+def apply_uni_base_closure(cell,index,trees,contract_review=None,coordinator_review=None):
     review=(reviewed_uni_stem01_current(trees,cell.get("head"),contract_review)
             if index==1 else reviewed_uni_base_closure(index,trees))
+    if index==1 and review["closure_authorized"]:
+        coordinator=coordinator_review if isinstance(coordinator_review,dict) else {}
+        if not (coordinator.get("integrated") is True
+                and isinstance(coordinator.get("head"),str) and SHA.fullmatch(coordinator["head"])):
+            review={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE",
+                    "status":"REVIEW_REQUIRED","closure_authorized":False,
+                    "candidate_scope_review":review,"coordinator":coordinator,
+                    "reason":"UNI STEM-01 coordinator instrument is not integrated"}
+        else:
+            review["coordinator"]=coordinator
     if index==1 and not review["closure_authorized"]:
         cell["state"]="PARCIAL"
         cell["closure_authorized"]=False
@@ -5676,7 +5706,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
             if member=="AP" and index in (1,2,3,4,6,8):
                 apply_uni_base_closure(cell,index,trees,contracts.get("UNI")
                                        if index==1 and contracts.get("AP",{}).get("status")=="INTEROPERABILITY_VERIFIED"
-                                       else None)
+                                       else None,
+                                   uni_coordinator_integration(trees,heads.get("AP")) if index==1 else None)
             if member=="AP" and index==7:
                 apply_uni_stem07_closure(cell,trees.get("UNI",{}))
             if member=="AP" and index>8:
