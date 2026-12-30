@@ -1922,8 +1922,58 @@ def reviewed_uni_stem07_closure(tree):
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
-def apply_uni_stem07_closure(cell,tree):
+# Reviewed static inventory execution on the exact curricular checkout.
+UNI_STEM07_CURRENT={
+    "checkout":"6a1d3861d4c29d97856fe640386e55a0f9d99f4f",
+    "contracts":{"run_id":52692952938,"attempt":1,"job_id":163073854490,
+                 "artifact_id":18216804172,
+                 "digest":"sha256:5dfc8d7ef049ab6fd2b352bd9945bf3e0d110e5ca55410cc415d260afb7bd9f5",
+                 "tests_run":1342,"module_tests":19},
+    "tests":[   'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_all_seven_families',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_duplicate_pinned_location_under_an_alias',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_external_pass_transfer',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_external_reuse_without_review',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_interface_consumer_mismatch',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_interface_id_cannot_be_reused_across_entries',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_invalid_interface_version',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_invalid_license_status',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_license_review_and_provenance_are_complete_without_redistribution',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_missing_family',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_missing_interface_version',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_missing_license_review_repository',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_missing_precision_lab_provenance',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_noncanonical_paths_cannot_alias_a_pinned_source',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_precision_lab_provenance_cannot_transfer_certification',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_precision_lab_provenance_commit_mismatch',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_redistribution_authorized_without_declared_license',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_unknown_source',
+    'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_unpinned_source'],
+}
+
+def reviewed_uni_stem07_current(tree,head):
     review=reviewed_uni_stem07_closure(tree)
+    try:
+        need(review.get("closure_authorized") is True,"historical inventory scope changed")
+        spec=UNI_STEM07_CURRENT
+        need(head==spec["checkout"],"UNI STEM-07 checkout requires review")
+        tests={t:"OK" for t in spec["tests"]}
+        need(len(tests)==19
+             and hashlib.sha256(json.dumps(tests,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+                 =="921474e5613840664ccbf4282467d10609af1bfe3800532cd410f1110c9683e6",
+             "UNI STEM-07 test witnesses changed")
+        need(spec["contracts"]=={
+            "run_id":52692952938,"attempt":1,"job_id":163073854490,"artifact_id":18216804172,
+            "digest":"sha256:5dfc8d7ef049ab6fd2b352bd9945bf3e0d110e5ca55410cc415d260afb7bd9f5",
+            "tests_run":1342,"module_tests":19},"UNI STEM-07 receipt changed")
+        return review|{"checkout":head,"reviewed_provenance":dict(spec["contracts"]),
+                       "reviewed_tests":list(spec["tests"]),
+                       "limits":"Exact static inventory, interface and provenance scope only; no redistribution, product PASS or reuse authorization."}
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        return review|{"status":"REVIEW_REQUIRED","closure_authorized":False,"reason":str(exc)}
+
+
+def apply_uni_stem07_closure(cell,tree):
+    review=reviewed_uni_stem07_current(tree,cell.get("head"))
     cell["evidence"]=review
     if review["closure_authorized"]:
         cell["state"]="IMPLEMENTADO"

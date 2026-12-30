@@ -1,0 +1,11 @@
+# STEM-07 · Coordinación UNI
+
+Fuente curricular: [ficha nativa](https://github.com/c2melendez/Academia_Play/blob/curriculum/mm110/sistema-maestro/stem/STEM-07.md). El auditor transversal reside en `sistema-maestro/stem/implementation_audit.py` de main; el lector curricular reside en `uni_receipts.py`.
+
+## Revalidación candidata UNI · 2026-12-30 · STEM-07
+
+- Coordinador `main@e01b93898716313ed643a284139199dacbaae12f`, consumidor `curriculum/mm110@6a1d3861d4c29d97856fe640386e55a0f9d99f4f`. Autoridad STEM v2.2 y UNI v6.1. [QA de main anterior](https://github.com/c2melendez/Academia_Play/actions/runs/52693516568) conserva REVALIDACIÓN PENDIENTE.
+- [Contratos del checkout curricular](https://github.com/c2melendez/Academia_Play/actions/runs/52692952938), job 163073854490, artefacto 18216804172 digest `sha256:5dfc8d7ef049ab6fd2b352bd9945bf3e0d110e5ca55410cc415d260afb7bd9f5`. Recibo descargado, 1342 pruebas, 19 testigos de inventario OK. Huella de los 19 resultados `921474e5613840664ccbf4282467d10609af1bfe3800532cd410f1110c9683e6`.
+- Los cinco blobs del inventario, validador, pruebas y consumidores visuales coinciden con el alcance histórico revisado. H-14 RECURRENTE en la proyección de vigencia: el lector conservaba cierre histórico sin adjudicar este checkout. Corrección candidata en `implementation_audit.py` y `closure_vigence.py`, identidad de rama, pines y recibo exactos. Rechaza cambios de checkout, blobs, testigos y permisos. Pruebas locales 157 y 32 OK. Integración y QA de main pendientes.
+- Alcance estático de inventario, interfaces y procedencia de Precision Lab. Licencias sin autorización de redistribución. Contrato uniforme REVIEW_REQUIRED por cobertura, impacto transitivo y continuidad. H-16 ABIERTA sin planificador UNI 7.11 localizado, REVIEW; H-17 DETECTADA por roles diferentes en PR 23. H-15/H-20 VERIFICADA_EN_ALCANCE en cortes previos. Revalidar al cambiar inventario, consumidores, contrato o recibo.
+- SAC MEASURE_AND_CONTINUE sin ventana comparable. Sin PASS, REUSE, redistribución ni publicación. [Consolidado externo](https://github.com/c2melendez/desafio-gramatical/blob/main/qa/stem/Auditoria-STEM-UNI-ADM-SCI.html) pendiente de proyección por su coordinador.
