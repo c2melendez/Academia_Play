@@ -70,9 +70,14 @@ class ClosureVigenceTests(unittest.TestCase):
         self.assertIsNone(native_record(c,A,{"AP":A,"UNI":C}))
         bad=deepcopy(c);bad["observed_blobs"]["UNI:sistema-maestro/GATES.md"]=C
         self.assertIsNone(native_record(bad,A,heads))
-        common=common_scope_review(c,proof,heads,{"UNI":pins},"UNI",{})
+        common=common_scope_review(c,proof,heads,{"UNI":pins,"AP":{}},"AP",{})
         self.assertEqual(common["checks"]["authentic_receipt"]["status"],"VERIFIED")
+        self.assertEqual(common["checks"]["integration"]["status"],"VERIFIED")
         self.assertFalse(common["uniform_contract_verified"])
+        wrong=common_scope_review(c,proof,{"AP":A,"UNI":C},{"UNI":pins,"AP":{}},"AP",{})
+        self.assertEqual(wrong["checks"]["integration"]["status"],"REVIEW_REQUIRED")
+        wrong=common_scope_review(c,proof,heads,{"UNI":{},"AP":pins},"AP",{})
+        self.assertEqual(wrong["checks"]["integration"]["status"],"REVIEW_REQUIRED")
 
     def test_no_automatic_first_closure(self):
         c = cell()
