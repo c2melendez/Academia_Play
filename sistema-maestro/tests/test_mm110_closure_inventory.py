@@ -478,6 +478,25 @@ class ClosureInventoryTests(unittest.TestCase):
         print("MM110_P182_EVIDENCE_REVIEW 67 human review queues; exact receipt join; partial evidence stays open; no gate promotion",flush=True)
 
 
+class DiagnosticComponentBindingTests(unittest.TestCase):
+    def test_exact_family_oracle_and_probe_binding(self):
+        from mm110_closure_inventory import diagnostic_component_binding
+        row={"family":"F15","objective_id":"mm110-f15",
+             "diagnostic_oracle_id":"mm110-direct-foundation-exact",
+             "diagnostic_components":[{"component_id":"zero","probe_ids":["p1","p2"]}]}
+        group={"id":"F15","objective":"mm110-f15",
+               "components":[{"id":"zero","items":[{"id":"p1"},{"id":"p2"}]}]}
+        source='DIAGNOSTIC_ORACLE_ID="mm110-direct-foundation-exact" MM110_DIRECT_PROBES.json GROUPS def exact('
+        self.assertTrue(diagnostic_component_binding(row,group,source))
+        for field,value in (("id","F16"),("objective","mm110-f16"),
+                            ("components",[{"id":"zero","items":[{"id":"p1"},{"id":"p1"}]}])):
+            bad=deepcopy(group);bad[field]=value
+            self.assertFalse(diagnostic_component_binding(row,bad,source))
+        self.assertFalse(diagnostic_component_binding(row,group,source.replace("GROUPS","")))
+        wrong=deepcopy(row);wrong["diagnostic_oracle_id"]="other"
+        self.assertFalse(diagnostic_component_binding(wrong,group,source))
+
+
 class DependencyFingerprintTests(unittest.TestCase):
     def test_current_packet_has_67_unique_families_and_separate_pins(self):
         packet=native_active_review_packet()

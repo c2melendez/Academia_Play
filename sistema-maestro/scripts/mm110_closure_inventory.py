@@ -693,6 +693,33 @@ def _matched_refs(index,tokens,allowed_roots):
     return found
 
 
+def diagnostic_component_binding(row, group, runtime_source):
+    """Bind a family to the data-driven diagnostic consumer without token guesses."""
+    if not isinstance(group,dict) or not isinstance(runtime_source,str):
+        return False
+    oracle=row.get("diagnostic_oracle_id")
+    if (oracle!="mm110-direct-foundation-exact"
+            or 'DIAGNOSTIC_ORACLE_ID="mm110-direct-foundation-exact"' not in runtime_source
+            or 'MM110_DIRECT_PROBES.json' not in runtime_source
+            or 'GROUPS' not in runtime_source or 'def exact(' not in runtime_source
+            or group.get("id")!=row.get("family")
+            or group.get("objective")!=row.get("objective_id")):
+        return False
+    components=group.get("components")
+    expected=row.get("diagnostic_components")
+    if not isinstance(components,list) or not components or not isinstance(expected,list):
+        return False
+    try:
+        actual=[{"component_id":c["id"],"probe_ids":[i["id"] for i in c["items"]]}
+                for c in components]
+        ids=[c["component_id"] for c in actual]
+        probes=[p for c in actual for p in c["probe_ids"]]
+        return (actual==expected and all(c["probe_ids"] for c in actual)
+                and len(ids)==len(set(ids)) and len(probes)==len(set(probes)))
+    except (KeyError,TypeError):
+        return False
+
+
 def _canonical_fingerprint(value):
     raw=json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode("utf8")
     return hashlib.sha256(raw).hexdigest()
@@ -731,6 +758,9 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
         "scripts/mm110_f01_oracle.py","scripts/mm110_f01_oracle_worker.py",
         "scripts/mm110_expansion_foundations.py","scripts/mm110_expansion_route.py",
         "scripts/mm110_expansion_exam.py","scripts/mm110_expansion_oracle.py",
+        "scripts/mm110_direct_probes.py","scripts/mm110_guided_bridges.py",
+        "scripts/mm110_interval_checks.py","scripts/mm110_rational_checks.py",
+        "scripts/mm110_m1_store.py",
         "stem/uni_receipts.py","requirements-dev.txt",
     ):
         shared_paths.append(ROOT/rel)
@@ -752,9 +782,17 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
                          "image_version":os.environ.get("ImageVersion")}
     shared_fingerprint=_canonical_fingerprint({"files":shared,"environment":runtime_environment})
     index=_dependency_file_index(repo_root)
+    indexed_files={ref["path"]:(text,ref) for _,text,ref in index}
+    runtime_entry=indexed_files.get("sistema-maestro/scripts/mm110_direct_probes.py")
+    bank_entry=indexed_files.get("sistema-maestro/docs/mm110/MM110_DIRECT_PROBES.json")
+    # The family payload already fingerprints its exact probe group. Binding the
+    # entire bank blob here would invalidate unrelated families on every edit.
+    try:
+        bank_matches=bank_entry is not None and json.loads(bank_entry[0])==probes
+    except (ValueError,TypeError):
+        bank_matches=False
     script_roots=(ROOT/"scripts",ROOT/"pilot")
     fixture_roots=(ROOT/"tests",ROOT/"pilot")
-    component_roots=(ROOT/"pilot",ROOT/"scripts")
     route_roots=(ROOT/"pilot",ROOT/"scripts")
     design_roots=(ROOT/"docs/mm110",ROOT/"docs")
     rows=[]
@@ -790,7 +828,9 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
             oracle_files=[ref for path,_,ref in index
                           if path.parent==ROOT/"scripts" and "oracle" in path.name.lower()]
         fixture_files=_matched_refs(index,fixture_tokens,fixture_roots)
-        component_files=_matched_refs(index,component_ids,component_roots)
+        component_files=([runtime_entry[1]] if runtime_entry and bank_matches
+                         and diagnostic_component_binding(row,probe_group,runtime_entry[0])
+                         else [])
         route_files=_matched_refs(index,[row["route_id"],row["route_path"]],route_roots)
         design_path=row["design_reference"].get("design_path","")
         design_files=[]
