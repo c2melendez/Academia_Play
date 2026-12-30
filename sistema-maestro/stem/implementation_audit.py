@@ -958,22 +958,24 @@ def reviewed_adm_pilot_closure(member,checkout,native,scoped,capture_blob,canoni
 
 
 # Technical STEM-05 review of the exact native UNI receipt observation produced
-# by CI run 50072283247 (head 7c22787b6dc9e05b652c52478eec91c1b2aeedef),
-# artifact 17126611142
-# (sha256:4633ba2fe21441a2fc8243662e00c924ae8e374a5711d952444d4bc6e67969c6).
-# The receipt observes the pinned prior verified checkpoint; it grants no PASS.
+# by CI run 52845047115 (head b563370c5d80614f83ae8cb1ae55c3d1860cc9b5),
+# artifact 18280743023
+# (sha256:366122ecf53f75abda19e98aabe4933f67ef91813a2a4f8aa8af590130121dd9).
+# The receipt observes the pinned prior verified checkpoint e105b91 (contracts
+# run 52841557236, 1348 tests; browser run 52841557170, 324 tests); no PASS.
+# Re-pinned 2026-12-30 after the v2 dependency-fingerprint receipt schema (22f29f3).
 UNI_RECEIPT_REVIEW={
-    "checkout":"a42069b0a64fe2e196cd56dda81408a28a6bf1f5",
+    "checkout":"e105b91fe807930c4d99833e6d395daee4be2a30",
     "manifest_blob":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b",
     "lab_inventory_blob":"d733b08b68e18eb719da4d2546d8d106d5a7db4d",
     "provenance":{
-        "contracts":{"run_id":50006080423,"attempt":1,"job_id":154143794089,
-                     "artifact_id":17093279031,
-                     "digest":"sha256:878ba9f564ebb6eb530e1a45f0c20d825b706ed20c8ec47d2f6a263e00700e4c",
-                     "tests_run":1269},
-        "browser":{"run_id":50006080335,"attempt":1,"job_id":154143793877,
-                   "artifact_id":17094471507,
-                   "digest":"sha256:c94dd37d2efa85dae965ec1a93921f06154c6c04cd6c1860807da13d9e06148d",
+        "contracts":{"run_id":52841557236,"attempt":1,"job_id":163576238299,
+                     "artifact_id":18279233537,
+                     "digest":"sha256:8e85a7ec25f2c3010c3d0a6d3f906a71ca9dde07c3b2cb14aab12b7053cfce7f",
+                     "tests_run":1348},
+        "browser":{"run_id":52841557170,"attempt":1,"job_id":163576236974,
+                   "artifact_id":18278298598,
+                   "digest":"sha256:99e169183811cd63577df5b37a7bb86812b75f98e477711776e13ca47b0deeb4",
                    "tests_run":324},
     },
     "modules":10,"families":67,"scenarios":162,
@@ -1085,34 +1087,36 @@ def apply_uni_stem07_closure(cell,tree):
 
 
 # Technical STEM-09..15 extended review of the exact native UNI
-# contract execution produced by CI run 52440603430 (head
-# 25d4c62994bfbd3ef3e7df78003204f012d23a19), attempt 1, job 162222432186,
-# artifact 18111516803
-# (sha256:1dbec25f0dd45a6de4bc7094b4a0f599b94ba60390c4164777473c9f2152f9d3).
-# The receipt records 1329/1329 OK contract observations and grants no PASS.
+# contract execution produced by CI run 52841557236 (head
+# e105b91fe807930c4d99833e6d395daee4be2a30), attempt 1, job 163576238299,
+# artifact 18279233537
+# (sha256:8e85a7ec25f2c3010c3d0a6d3f906a71ca9dde07c3b2cb14aab12b7053cfce7f).
+# The receipt records 1348/1348 OK contract observations and grants no PASS.
+# Re-pinned 2026-12-30 after STEM-05 dependency fingerprints (22f29f3) and
+# H-23 (e105b91) changed reviewed UNI mechanism and test blobs.
 UNI_EXTENDED_MODULE_TESTS={"STEM-09":12,"STEM-10":16,"STEM-11":9,"STEM-12":13,
                           "STEM-13":16,"STEM-14":16,"STEM-15":47}
 UNI_EXTENDED_REVIEW={
-    "checkout":"25d4c62994bfbd3ef3e7df78003204f012d23a19",
+    "checkout":"e105b91fe807930c4d99833e6d395daee4be2a30",
     "provenance":{
-        "contracts":{"run_id":52440603430,"attempt":1,"job_id":162222432186,
-                     "artifact_id":18111516803,
-                     "digest":"sha256:1dbec25f0dd45a6de4bc7094b4a0f599b94ba60390c4164777473c9f2152f9d3",
-                     "tests_run":1329},
+        "contracts":{"run_id":52841557236,"attempt":1,"job_id":163576238299,
+                     "artifact_id":18279233537,
+                     "digest":"sha256:8e85a7ec25f2c3010c3d0a6d3f906a71ca9dde07c3b2cb14aab12b7053cfce7f",
+                     "tests_run":1348},
     },
     "cells":{
         "STEM-09":{"scope":"UNI_RECIBO_EQUIVALENTE_CONSUMO_UNICO_Y_CONTEXTO","module_tests":12,"blobs":{
-            "sistema-maestro/stem/uni_receipts.py":"eefdcf2bf6de9faeeb0f1bd8e58c09d5f73e4f4f",
-            "sistema-maestro/scripts/mm110_acceptance_receipts.py":"4380f0bdaa53ca948bc1a408d054c0ebd65a477f",
-            "sistema-maestro/tests/test_stem_uni_receipts.py":"4bbdd8ff7cb277da186f8625d66d427236114cdf",
-            "sistema-maestro/tests/test_mm110_acceptance_receipts.py":"c3e66758f2b15127bd2098b85add3461940b56a2"}},
+            "sistema-maestro/stem/uni_receipts.py":"0f50710f4a635f4ad6eec58ff500d50670b25daf",
+            "sistema-maestro/scripts/mm110_acceptance_receipts.py":"47f9512c910a18a2a6e2576759ad5bdab14b6f30",
+            "sistema-maestro/tests/test_stem_uni_receipts.py":"fde7ed188aafc4fa1f122eef0fe54b3f07233012",
+            "sistema-maestro/tests/test_mm110_acceptance_receipts.py":"44e77937cb49f48dbe77ccd4121ce5ab0683119e"}},
         "STEM-10":{"scope":"UNI_REGRESION_POR_IMPACTO_FUENTES_PREREQUISITOS","module_tests":16,"blobs":{
-            "sistema-maestro/scripts/mm110_closure_inventory.py":"b3cc0eaa8eee8533737c269cc126bf9de26655fa",
-            "sistema-maestro/tests/test_mm110_closure_inventory.py":"69fbcbeadb8814a854f4a83244a4531bf8facd65",
+            "sistema-maestro/scripts/mm110_closure_inventory.py":"79d14c6192ad9ee3169c331a1e6c635984a69049",
+            "sistema-maestro/tests/test_mm110_closure_inventory.py":"074af1970f8a33a1a7ddd7b1476cb03fa6d8e95d",
             "sistema-maestro/docs/mm110/MM110_MANIFEST.json":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b"}},
         "STEM-11":{"scope":"UNI_LOTES_POR_MODULO_DECISION_INDIVIDUAL_SIN_PUBLICAR_INCOMPLETOS","module_tests":9,"blobs":{
-            "sistema-maestro/scripts/mm110_acceptance_receipts.py":"4380f0bdaa53ca948bc1a408d054c0ebd65a477f",
-            "sistema-maestro/tests/test_mm110_acceptance_receipts.py":"c3e66758f2b15127bd2098b85add3461940b56a2",
+            "sistema-maestro/scripts/mm110_acceptance_receipts.py":"47f9512c910a18a2a6e2576759ad5bdab14b6f30",
+            "sistema-maestro/tests/test_mm110_acceptance_receipts.py":"44e77937cb49f48dbe77ccd4121ce5ab0683119e",
             "sistema-maestro/docs/mm110/MM110_MANIFEST.json":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b"}},
         "STEM-12":{"scope":"UNI_PARALELISMO_SEGURO_SESIONES_PISTAS_DESBLOQUEOS","module_tests":13,"blobs":{
             "sistema-maestro/scripts/mm110_f01_store.py":"e5f71ec33c7f43dbdbbdd9c599b8cf56cfd32f84",
@@ -1123,8 +1127,8 @@ UNI_EXTENDED_REVIEW={
             "sistema-maestro/tests/test_stem_branch_continuity.py":"6c6bcfe937e3d817578467850b3bf72fdcf44421",
             "sistema-maestro/tests/test_mm110_design_trace.py":"28dd897883c9adf185b5b4955f706396493d77bb"}},
         "STEM-14":{"scope":"UNI_INTEGRIDAD_SUSTANTIVA_PREREQUISITOS_APROBACIONES_GATES_SEPARADOS","module_tests":16,"blobs":{
-            "sistema-maestro/scripts/mm110_closure_inventory.py":"b3cc0eaa8eee8533737c269cc126bf9de26655fa",
-            "sistema-maestro/tests/test_mm110_closure_inventory.py":"69fbcbeadb8814a854f4a83244a4531bf8facd65",
+            "sistema-maestro/scripts/mm110_closure_inventory.py":"79d14c6192ad9ee3169c331a1e6c635984a69049",
+            "sistema-maestro/tests/test_mm110_closure_inventory.py":"074af1970f8a33a1a7ddd7b1476cb03fa6d8e95d",
             "sistema-maestro/scripts/validate_academia_play.py":"1d3c2c75619fff75ff17536be29fc782946ebf1c"}},
         "STEM-15":{"scope":"UNI_RENDIMIENTO_SAC_UNIDAD_ACEPTADA_SIN_DUPLICAR_CIERRES","module_tests":47,"blobs":{
             "sistema-maestro/stem/pace.py":"b1f1ab0c195d565b355eccb407c5b22665915333",
@@ -1146,7 +1150,7 @@ def reviewed_uni_extended_closure(index,trees):
           "publication_authorized":False,"closure_authorized":False}
     try:
         need(9<=index<=15 and bool(spec),"unreviewed extended mechanism")
-        need(UNI_EXTENDED_REVIEW.get("checkout")=="25d4c62994bfbd3ef3e7df78003204f012d23a19",
+        need(UNI_EXTENDED_REVIEW.get("checkout")=="e105b91fe807930c4d99833e6d395daee4be2a30",
              "reviewed checkout changed")
         tree=trees.get("UNI",{}) if isinstance(trees,dict) else None
         need(isinstance(tree,dict),"missing UNI tree")
@@ -1154,11 +1158,11 @@ def reviewed_uni_extended_closure(index,trees):
         need(all(tree.get(path)==blob for path,blob in blobs.items()),
              "reviewed mechanism or consumer blobs changed")
         receipt=UNI_EXTENDED_REVIEW["provenance"]["contracts"]
-        need(receipt.get("run_id")==52440603430 and receipt.get("attempt")==1
-             and receipt.get("job_id")==162222432186
-             and receipt.get("artifact_id")==18111516803
-             and receipt.get("digest")=="sha256:1dbec25f0dd45a6de4bc7094b4a0f599b94ba60390c4164777473c9f2152f9d3"
-             and receipt.get("tests_run")==1329
+        need(receipt.get("run_id")==52841557236 and receipt.get("attempt")==1
+             and receipt.get("job_id")==163576238299
+             and receipt.get("artifact_id")==18279233537
+             and receipt.get("digest")=="sha256:8e85a7ec25f2c3010c3d0a6d3f906a71ca9dde07c3b2cb14aab12b7053cfce7f"
+             and receipt.get("tests_run")==1348
              and spec.get("module_tests")==UNI_EXTENDED_MODULE_TESTS.get(key),
              "reviewed receipt provenance changed")
         return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
@@ -1181,20 +1185,22 @@ def apply_uni_extended_closure(cell,index,trees):
 
 
 # Technical STEM-01/02/03/04/06/08 base review of the exact native UNI
-# contract execution produced by CI run 52440603430 (head
-# 25d4c62994bfbd3ef3e7df78003204f012d23a19), attempt 1, job 162222432186,
-# artifact 18111516803
-# (sha256:1dbec25f0dd45a6de4bc7094b4a0f599b94ba60390c4164777473c9f2152f9d3).
-# The receipt records 1329/1329 OK contract observations and grants no PASS.
+# contract execution produced by CI run 52841557236 (head
+# e105b91fe807930c4d99833e6d395daee4be2a30), attempt 1, job 163576238299,
+# artifact 18279233537
+# (sha256:8e85a7ec25f2c3010c3d0a6d3f906a71ca9dde07c3b2cb14aab12b7053cfce7f).
+# The receipt records 1348/1348 OK contract observations and grants no PASS.
+# Re-pinned 2026-12-30 after STEM-05 dependency fingerprints (22f29f3) and
+# H-23 (e105b91) changed reviewed UNI mechanism and test blobs.
 UNI_BASE_MODULE_TESTS={"STEM-01":5,"STEM-02":40,"STEM-03":6,
                         "STEM-04":17,"STEM-06":22,"STEM-08":41}
 UNI_BASE_REVIEW={
-    "checkout":"25d4c62994bfbd3ef3e7df78003204f012d23a19",
+    "checkout":"e105b91fe807930c4d99833e6d395daee4be2a30",
     "provenance":{
-        "contracts":{"run_id":52440603430,"attempt":1,"job_id":162222432186,
-                     "artifact_id":18111516803,
-                     "digest":"sha256:1dbec25f0dd45a6de4bc7094b4a0f599b94ba60390c4164777473c9f2152f9d3",
-                     "tests_run":1329},
+        "contracts":{"run_id":52841557236,"attempt":1,"job_id":163576238299,
+                     "artifact_id":18279233537,
+                     "digest":"sha256:8e85a7ec25f2c3010c3d0a6d3f906a71ca9dde07c3b2cb14aab12b7053cfce7f",
+                     "tests_run":1348},
     },
     "cells":{
         "STEM-01":{"scope":"UNI_AUTORIDAD_PRECEDENCIA_LOCAL_SIN_ADM_NI_SCI","module_tests":5,"blobs":{
@@ -1216,9 +1222,9 @@ UNI_BASE_REVIEW={
             "sistema-maestro/stem/workflow-observations.json":"86468875668245be21bc4b8b2379fde1cc5e321a",
             "sistema-maestro/tests/test_stem_workflow_overlap.py":"113bb307b0910af85aae23b418d89c10653d1738"}},
         "STEM-04":{"scope":"UNI_EJECUCION_PROPORCIONAL_FALLBACK_AMPLIO","module_tests":17,"blobs":{
-            "sistema-maestro/scripts/mm110_closure_inventory.py":"b3cc0eaa8eee8533737c269cc126bf9de26655fa",
+            "sistema-maestro/scripts/mm110_closure_inventory.py":"79d14c6192ad9ee3169c331a1e6c635984a69049",
             "sistema-maestro/docs/mm110/MM110_MANIFEST.json":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b",
-            "sistema-maestro/tests/test_mm110_closure_inventory.py":"69fbcbeadb8814a854f4a83244a4531bf8facd65",
+            "sistema-maestro/tests/test_mm110_closure_inventory.py":"074af1970f8a33a1a7ddd7b1476cb03fa6d8e95d",
             "sistema-maestro/stem/runner_evidence.py":"64e37a0bec04fe661f0ac73cda55607ee977e641",
             "sistema-maestro/tests/test_stem_runner_evidence.py":"b65395b8877b51062a654411b147336fe0fd7336"}},
         "STEM-06":{"scope":"UNI_CONTINUIDAD_RAMA_CHECKPOINT_SIN_PROMOCION","module_tests":22,"blobs":{
@@ -1248,7 +1254,7 @@ def reviewed_uni_base_closure(index,trees):
           "publication_authorized":False,"closure_authorized":False}
     try:
         need(key in UNI_BASE_MODULE_TESTS and bool(spec),"unreviewed base mechanism")
-        need(UNI_BASE_REVIEW.get("checkout")=="25d4c62994bfbd3ef3e7df78003204f012d23a19",
+        need(UNI_BASE_REVIEW.get("checkout")=="e105b91fe807930c4d99833e6d395daee4be2a30",
              "reviewed checkout changed")
         tree=trees.get("UNI",{}) if isinstance(trees,dict) else None
         need(isinstance(tree,dict),"missing UNI tree")
@@ -1256,11 +1262,11 @@ def reviewed_uni_base_closure(index,trees):
         need(all(tree.get(path)==blob for path,blob in blobs.items()),
              "reviewed mechanism or consumer blobs changed")
         receipt=UNI_BASE_REVIEW["provenance"]["contracts"]
-        need(receipt.get("run_id")==52440603430 and receipt.get("attempt")==1
-             and receipt.get("job_id")==162222432186
-             and receipt.get("artifact_id")==18111516803
-             and receipt.get("digest")=="sha256:1dbec25f0dd45a6de4bc7094b4a0f599b94ba60390c4164777473c9f2152f9d3"
-             and receipt.get("tests_run")==1329
+        need(receipt.get("run_id")==52841557236 and receipt.get("attempt")==1
+             and receipt.get("job_id")==163576238299
+             and receipt.get("artifact_id")==18279233537
+             and receipt.get("digest")=="sha256:8e85a7ec25f2c3010c3d0a6d3f906a71ca9dde07c3b2cb14aab12b7053cfce7f"
+             and receipt.get("tests_run")==1348
              and spec.get("module_tests")==UNI_BASE_MODULE_TESTS.get(key),
              "reviewed receipt provenance changed")
         return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,

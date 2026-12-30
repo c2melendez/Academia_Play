@@ -1120,6 +1120,16 @@ class ReviewedUniReceiptClosureTests(unittest.TestCase):
             self.assertEqual(cell["state"],"PARCIAL")
             self.assertFalse(cell["closure_authorized"])
 
+    def test_stale_pinned_receipt_never_closes(self):
+        from implementation_audit import reviewed_uni_receipt_closure
+        stale=self.receipt()
+        stale["checkout"]="a42069b0a64fe2e196cd56dda81408a28a6bf1f5"
+        stale["lab"]["checkout"]="a42069b0a64fe2e196cd56dda81408a28a6bf1f5"
+        stale["provenance"]["contracts"].update(run_id=50006080423,tests_run=1269)
+        result=reviewed_uni_receipt_closure(stale)
+        self.assertFalse(result["closure_authorized"])
+        self.assertEqual(result["status"],"REVIEW_REQUIRED")
+
 
 class ReviewedUniStem07ClosureTests(unittest.TestCase):
     def tree(self):
@@ -1194,7 +1204,7 @@ class ReviewedUniExtendedClosureTests(unittest.TestCase):
                 self.assertEqual(result["status"],"IMPLEMENTATION_SCOPE_VERIFIED")
                 self.assertEqual(result["stem"],key)
                 self.assertEqual(result["scope"],UNI_EXTENDED_REVIEW["cells"][key]["scope"])
-                self.assertEqual(result["reviewed_provenance"]["artifact_id"],18111516803)
+                self.assertEqual(result["reviewed_provenance"]["artifact_id"],18279233537)
                 self.assertEqual(result["reviewed_provenance"]["module_tests"],UNI_EXTENDED_REVIEW["cells"][key]["module_tests"])
                 self.assertFalse(result["certification_transfer"])
                 self.assertFalse(result["reuse_authorized"])
@@ -1257,7 +1267,7 @@ class ReviewedUniBaseClosureTests(unittest.TestCase):
                 self.assertEqual(result["status"],"IMPLEMENTATION_SCOPE_VERIFIED")
                 self.assertEqual(result["stem"],key)
                 self.assertEqual(result["scope"],UNI_BASE_REVIEW["cells"][key]["scope"])
-                self.assertEqual(result["reviewed_provenance"]["artifact_id"],18111516803)
+                self.assertEqual(result["reviewed_provenance"]["artifact_id"],18279233537)
                 self.assertEqual(result["reviewed_provenance"]["module_tests"],UNI_BASE_REVIEW["cells"][key]["module_tests"])
                 self.assertFalse(result["certification_transfer"])
                 self.assertFalse(result["reuse_authorized"])
