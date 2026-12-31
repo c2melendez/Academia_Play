@@ -34,3 +34,9 @@ Lectura documental. Contrastar con la revisión actual. No otorga aceptación, P
 - Coordinación `main@5429463516fdc7c2d1dbd9d61b702cce4b8625db`, consumidor `curriculum/mm110@95beb7360892f091ccb6226414515753d1a4b8bb`. Autoridad STEM v2.2 y UNI v6.1. [QA integrada](https://github.com/c2melendez/Academia_Play/actions/runs/52689779250) job 163063525588, artefacto 18214669032 digest `sha256:4f09deb445d99267d30744688c841d399559472cbcc0ffd0f98e4604c2343d96`.
 - Implementación IMPLEMENTADO, vigencia REVALIDACIÓN PENDIENTE, contrato uniforme REVIEW_REQUIRED. Alcance Paralelismo seguro. Consultar huellas y dependencias del recibo antes de reutilizar. Acción previa Conservar implementación revisada; revalidar si cambia mecanismo, consumidor, prueba, interfaz o recibo; sin PASS ni publicación. Decisión 7.11 UNI sin fuente localizada, REVIEW.
 - Producto sin adjudicar. Sin PASS, REUSE ni publicación. SAC MEASURE_AND_CONTINUE por falta de ventana comparable. Proyección del [consolidado](https://github.com/c2melendez/desafio-gramatical/blob/main/qa/stem/Auditoria-STEM-UNI-ADM-SCI.html) pendiente por su coordinador.
+
+## Verificación STEM-12 · 2026-12-31T04:50Z · UNI
+
+- Mecanismo STEM-12 (Paralelismo seguro). Código `mm110_f01_store.py` y `mm110_f01_session.py` sin cambios desde `bb2a050`; pruebas locales: `test_mm110_f01_store.py` 13 passed. Consumidor `curriculum/mm110@a80b458`; coordinador observado `main@06744050734d36cf5686c9d014a51f009f4ceacf`. Residuales H-14, H-16, H-17 abiertos.
+- Paralelismo seguro: store y session manejan sesiones y pistas de desbloqueo. 13 tests pasan cubriendo almacenamiento y sesión.
+- Implementación IMPLEMENTADO en alcance técnico revisado; vigencia IMPLEMENTADO en alcance técnico revisado; contrato uniforme REVIEW_REQUIRED; producto sin adjudicar. Sin PASS, REUSE, despacho ni publicación. Consolidado pendiente por su coordinador.
