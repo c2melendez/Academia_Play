@@ -867,3 +867,10 @@ La proyección automática del HTML `qa/stem/Auditoria-STEM-UNI-ADM-SCI.html` qu
 - H-16 (planificador 7.11 UNI sin fuente): búsqueda exhaustiva en ambas ramas, workflows, historia e índice. No se localizó archivo, versión ni huella canónica denominada planificador 7.11. El 7.11 de PROMPT_MAESTRO_STEM.md es específico de ADM. pace.py (blob b1f1ab0c) es diagnóstico/SAC de STEM-08. branch_continuity.py contiene uni_work_selection y usa pace.summarize, pero no declara versión 7.11.
 - Decisión formal: H-16 ABIERTA con causa identificada. No se crea planificador paralelo. pace.py conserva su función STEM-08/SAC.
 - Estado: ABIERTA (causa documentada). Sin PASS, REUSE ni publicación.
+
+## Estado residuales H-14 y H-17 · 2026-12-31T05:40Z · UNI
+
+- H-14 (reconciliación implementation_audit.py entre ramas): ABIERTA. Los archivos implementation_audit.py y uni_receipts.py difieren entre main y curriculum/mm110. Se requiere PR separado para reconciliación archivo por archivo. No se modifica automáticamente por riesgo de regresión. Branch h14-reconciliation creada en main con declaración H-16.
+- H-17 (PR #23 draft, conflicting): ABIERTA. PR "MM-110: expediente curricular y diseño pedagógico preliminar" sigue abierto, draft, mergeable CONFLICTING. Resolver requiere merge completo de curriculum/mm110 en main con resolución de conflictos. Se conserva la separación de roles por rama. No se fuerza integración.
+- H-16: ABIERTA con causa documentada (ver declaración formal anterior).
+- Los tres residuales permanecen abiertos. Sin PASS, REUSE ni publicación.
