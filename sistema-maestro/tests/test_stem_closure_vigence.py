@@ -83,7 +83,7 @@ class ClosureVigenceTests(unittest.TestCase):
         import implementation_audit as audit
         spec=audit.UNI_BASE_REVIEW["cells"]["STEM-01"]
         head=spec["current_scope"]["checkout"]
-        self.assertEqual(head,"1e82641b83908e80938a26c133aec532c1cfa399")
+        self.assertEqual(head,"5edb6be58ded91a497667344e5825db3e22834ff")
         tree={**spec["blobs"],**audit.UNI_V6_LOCAL,**audit.UNI_V6_TRANSITIVE_BLOBS}
         contract={"status":"INTEROPERABILITY_VERIFIED",
                   "reviewed_entry_blob":audit.UNI_V6_ENTRY,
@@ -104,10 +104,10 @@ class ClosureVigenceTests(unittest.TestCase):
         self.assertEqual(scoped["reviewed_checkout"],head)
         self.assertIsNone(scoped["record_equivalence"])
         self.assertEqual(scoped["reviewed_provenance"],{
-            "run_id":52697649818,"attempt":1,"job_id":163089197728,
-            "artifact_id":18220105782,
-            "digest":"sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
-            "tests_run":1346})
+            "run_id":52907050737,"attempt":1,"job_id":163795263393,
+            "artifact_id":18306306842,
+            "digest":"sha256:1dd92bdaf6f44797519a4926955eca5de264479f692db4d1ef7631bfbe52849b",
+            "tests_run":1349})
         self.assertEqual(c["state"],"IMPLEMENTADO")
         heads={"AP":A,"UNI":head}
         proof=native_record(c,A,heads)
@@ -892,11 +892,11 @@ class UniInventoryScopeTests(unittest.TestCase):
         c["branch"]="curriculum/mm110"
         scoped=audit.apply_uni_stem07_closure(c,tree)
         self.assertEqual(scoped["checkout"],head)
-        self.assertEqual(head,"1e82641b83908e80938a26c133aec532c1cfa399")
-        expected={"run_id":52697649818,"attempt":1,"job_id":163089197728,
-                  "artifact_id":18220105782,
-                  "digest":"sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
-                  "tests_run":1346,"module_tests":19}
+        self.assertEqual(head,"5edb6be58ded91a497667344e5825db3e22834ff")
+        expected={"run_id":52907050737,"attempt":1,"job_id":163795263393,
+                  "artifact_id":18306306842,
+                  "digest":"sha256:1dd92bdaf6f44797519a4926955eca5de264479f692db4d1ef7631bfbe52849b",
+                  "tests_run":1349,"module_tests":19}
         self.assertEqual(scoped["reviewed_provenance"],expected)
         self.assertEqual(audit.UNI_STEM07_CURRENT["contracts"],expected)
         self.assertEqual(len(scoped["reviewed_tests"]),19)

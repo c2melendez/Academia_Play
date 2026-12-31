@@ -1812,22 +1812,79 @@ EXTENDED_SCOPE={
 # artifact 17126611142
 # (sha256:4633ba2fe21441a2fc8243662e00c924ae8e374a5711d952444d4bc6e67969c6).
 # The receipt observes the pinned prior verified checkpoint; it grants no PASS.
+# STEM-05 UNI 2026-12-31: coordinator review of the current pinned checkpoint.
+# Both runs were independently read: push, curriculum/mm110, head 40a8067,
+# conclusion success, attempt 1, artifact digests equal. Manifest and lab
+# inventory blobs are unchanged. Previous pin: checkout a42069b, runs
+# 50006080423/50006080335.
 UNI_RECEIPT_REVIEW={
-    "checkout":"a42069b0a64fe2e196cd56dda81408a28a6bf1f5",
+    "checkout":"40a80676d4c0eecd6379e3fbb09f0d306f85d589",
     "manifest_blob":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b",
     "lab_inventory_blob":"d733b08b68e18eb719da4d2546d8d106d5a7db4d",
     "provenance":{
-        "contracts":{"run_id":50006080423,"attempt":1,"job_id":154143794089,
-                     "artifact_id":17093279031,
-                     "digest":"sha256:878ba9f564ebb6eb530e1a45f0c20d825b706ed20c8ec47d2f6a263e00700e4c",
-                     "tests_run":1269},
-        "browser":{"run_id":50006080335,"attempt":1,"job_id":154143793877,
-                   "artifact_id":17094471507,
-                   "digest":"sha256:c94dd37d2efa85dae965ec1a93921f06154c6c04cd6c1860807da13d9e06148d",
+        "contracts":{"run_id":52875552328,"attempt":1,"job_id":163691331884,
+                     "artifact_id":18293172509,
+                     "digest":"sha256:11fad531af9d210f80f8c011aad0ece6e42c74063eb32bbd0fefa363629bc1c1",
+                     "tests_run":1349},
+        "browser":{"run_id":52875552430,"attempt":1,"job_id":163691332018,
+                   "artifact_id":18292403855,
+                   "digest":"sha256:93b75ac668ef773a184d8878b27df9c85e282533a5f06ce918b0dc4038f1ed18",
                    "tests_run":324},
     },
     "modules":10,"families":67,"scenarios":162,
 }
+
+UNI_RECEIPT_WORKFLOW=".github/workflows/academia-play-contracts.yml"
+
+def import_consumer_uni_receipt(get,get_bytes,head_sha,page):
+    """Read the consumer's own stem-uni-receipts artifact at its exact head.
+
+    Coordinator runs have no local UNI receipt (H-03). This is the existing
+    reader's input, not a second ledger: one exact-head push run, one artifact,
+    digest-checked, and a pinned checkpoint that is an ancestor of the head.
+    """
+    out={"authority":"COORDINATOR_IMPORT_ONLY_NO_PASS_NO_REUSE","consumer_head":head_sha,
+         "status":"REVIEW_REQUIRED","payload":None}
+    try:
+        need(isinstance(head_sha,str) and SHA.fullmatch(head_sha),"invalid UNI consumer head")
+        runs=[r for r in (page or {}).get("workflow_runs") or []
+              if r.get("path")==UNI_RECEIPT_WORKFLOW and r.get("event")=="push"
+              and r.get("head_branch")=="curriculum/mm110" and r.get("head_sha")==head_sha]
+        need(len(runs)==1,"UNI exact-head contract run missing or ambiguous")
+        run=runs[0]
+        if run.get("status")!="completed":
+            return out|{"status":"CURRENT_RUN_PENDING","run_id":run.get("id"),
+                        "reason":"UNI exact-head contract run not completed"}
+        need(run.get("conclusion")=="success","UNI exact-head contract run unsuccessful")
+        listed=get(REPOS["AP"],f"actions/runs/{run['id']}/artifacts?per_page=100")
+        arts=[a for a in listed.get("artifacts") or [] if a.get("name")=="stem-uni-receipts"]
+        need(listed.get("total_count")==len(listed.get("artifacts") or []) and len(arts)==1
+             and arts[0].get("expired") is False,"UNI receipt artifact missing or ambiguous")
+        art=arts[0]
+        need((art.get("workflow_run") or {}).get("head_sha")==head_sha,
+             "UNI receipt artifact identity mismatch")
+        raw=get_bytes(REPOS["AP"],f"actions/artifacts/{art['id']}/zip")
+        need(art.get("digest")=="sha256:"+hashlib.sha256(raw).hexdigest(),
+             "UNI receipt artifact digest mismatch")
+        import io,zipfile
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            need(z.namelist().count("stem-uni-receipts.json")==1,"UNI receipt member missing")
+            body=z.read("stem-uni-receipts.json")
+        payload=json.loads(body)
+        checkout=payload.get("checkout") if isinstance(payload,dict) else None
+        need(isinstance(checkout,str) and SHA.fullmatch(checkout),"UNI receipt checkout invalid")
+        if checkout!=head_sha:
+            cmp=get(REPOS["AP"],"compare/"+checkout+"..."+head_sha)
+            need(cmp.get("status")=="ahead"
+                 and (cmp.get("merge_base_commit") or {}).get("sha")==checkout,
+                 "UNI pinned checkpoint is not an ancestor of the consumer head")
+        return out|{"status":"IMPORTED","payload":payload,"run_id":run["id"],
+                    "run_attempt":run.get("run_attempt"),"artifact_id":art["id"],
+                    "digest":art["digest"],"member_sha256":hashlib.sha256(body).hexdigest(),
+                    "pinned_checkout":checkout}
+    except Exception as exc:
+        return out|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+
 
 def reviewed_uni_receipt_closure(receipt):
     base={"authority":"REVIEWED_STEM_05_IMPLEMENTATION_ONLY",
@@ -1923,12 +1980,15 @@ def reviewed_uni_stem07_closure(tree):
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
 # Reviewed static inventory execution on the exact curricular checkout.
+# STEM-07 UNI 2026-12-31: successor review on exact 5edb6be; the 19 inventory
+# witnesses are OK in artifact 18306306842 and the reviewed blobs are unchanged.
+# Previous: checkout 1e82641, run 52697649818, artifact 18220105782.
 UNI_STEM07_CURRENT={
-    "checkout":"1e82641b83908e80938a26c133aec532c1cfa399",
-    "contracts":{"run_id":52697649818,"attempt":1,"job_id":163089197728,
-                 "artifact_id":18220105782,
-                 "digest":"sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
-                 "tests_run":1346,"module_tests":19},
+    "checkout":"5edb6be58ded91a497667344e5825db3e22834ff",
+    "contracts":{"run_id":52907050737,"attempt":1,"job_id":163795263393,
+                 "artifact_id":18306306842,
+                 "digest":"sha256:1dd92bdaf6f44797519a4926955eca5de264479f692db4d1ef7631bfbe52849b",
+                 "tests_run":1349,"module_tests":19},
     "tests":[   'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_all_seven_families',
     'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_duplicate_pinned_location_under_an_alias',
     'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_external_pass_transfer',
@@ -1968,9 +2028,9 @@ def reviewed_uni_stem07_current(tree,head,contract=None):
                  =="921474e5613840664ccbf4282467d10609af1bfe3800532cd410f1110c9683e6",
              "UNI STEM-07 test witnesses changed")
         need(spec["contracts"]=={
-            "run_id":52697649818,"attempt":1,"job_id":163089197728,"artifact_id":18220105782,
-            "digest":"sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
-            "tests_run":1346,"module_tests":19},"UNI STEM-07 receipt changed")
+            "run_id":52907050737,"attempt":1,"job_id":163795263393,"artifact_id":18306306842,
+            "digest":"sha256:1dd92bdaf6f44797519a4926955eca5de264479f692db4d1ef7631bfbe52849b",
+            "tests_run":1349,"module_tests":19},"UNI STEM-07 receipt changed")
         return review|{"checkout":head,"reviewed_checkout":spec["checkout"],
                        "record_equivalence":equivalence,
                        "reviewed_provenance":dict(spec["contracts"]),
@@ -2145,12 +2205,17 @@ UNI_BASE_REVIEW={
 
 # Exact native contract receipt reviewed for the current STEM-01 authority scope.
 # Other base mechanisms retain their original reviewed checkpoint.
+# STEM-01 UNI 2026-12-31: successor review on exact curriculum/mm110 5edb6be.
+# 1e82641..5edb6be changed records, uni_receipts.py (import os, H-23) and the
+# consumer-local auditor copy (pins only); the 13 scoped authority pins and the
+# five sentinel witnesses (OK in artifact 18306306842) are unchanged.
+# Previous scope: checkout 1e82641, run 52697649818, artifact 18220105782.
 UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"] = {
-    "checkout": "1e82641b83908e80938a26c133aec532c1cfa399",
-    "contracts": {"run_id": 52697649818, "attempt": 1, "job_id": 163089197728,
-                  "artifact_id": 18220105782,
-                  "digest": "sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
-                  "tests_run": 1346},
+    "checkout": "5edb6be58ded91a497667344e5825db3e22834ff",
+    "contracts": {"run_id": 52907050737, "attempt": 1, "job_id": 163795263393,
+                  "artifact_id": 18306306842,
+                  "digest": "sha256:1dd92bdaf6f44797519a4926955eca5de264479f692db4d1ef7631bfbe52849b",
+                  "tests_run": 1349},
     "test_results_sha256": "5b512995507bccc680057942e16176f96c6addf5e067b293236a47f498c4f2de",
     "tests": (
         "test_stem_policy_sentinel.SentinelTests.test_alerts_without_promotion",
@@ -2208,6 +2273,8 @@ UNI_STEM06_CURRENT = {
 }
 
 
+UNI_STEM_RECORD_NOTE=re.compile(r"STEM-(0[1-9]|1[0-5]) UNI\b")
+
 def uni_stem01_record_equivalence(get, baseline, head, tree):
     """Prove a record-only successor; never authorize general evidence reuse."""
     result={"baseline":baseline,"head":head,"verified":False,
@@ -2257,7 +2324,7 @@ def uni_stem01_record_equivalence(get, baseline, head, tree):
                 inserted=(current[:extra] if current[extra:]==prev else
                           current[len(prev):] if current[:len(prev)]==prev else None)
                 need(inserted is not None
-                     and all(x.startswith("STEM-01 UNI") for x in inserted),
+                     and all(UNI_STEM_RECORD_NOTE.match(x) for x in inserted),
                      "UNI continuity changed beyond STEM-01 notes")
             else:
                 need(new.startswith(old) and new[len(old):].lstrip().startswith("## "),
@@ -2284,10 +2351,10 @@ def reviewed_uni_stem01_current(trees,head,contract):
                  and equivalence.get("authority")=="STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE",
                  "UNI STEM-01 checkout differs without verified record-only equivalence")
         need(spec["contracts"]=={
-            "run_id":52697649818,"attempt":1,"job_id":163089197728,
-            "artifact_id":18220105782,
-            "digest":"sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
-            "tests_run":1346}, "UNI STEM-01 receipt identity changed")
+            "run_id":52907050737,"attempt":1,"job_id":163795263393,
+            "artifact_id":18306306842,
+            "digest":"sha256:1dd92bdaf6f44797519a4926955eca5de264479f692db4d1ef7631bfbe52849b",
+            "tests_run":1349}, "UNI STEM-01 receipt identity changed")
         test_results={t:"OK" for t in spec["tests"]}
         need(len(test_results)==5
              and hashlib.sha256(json.dumps(test_results,sort_keys=True,separators=(",",":")).encode()).hexdigest()
@@ -2324,7 +2391,7 @@ def reviewed_uni_stem01_current(trees,head,contract):
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
 
-def reviewed_uni_stem06_current(trees,head):
+def reviewed_uni_stem06_current(trees,head,contract=None):
     spec=UNI_STEM06_CURRENT
     base={"authority":"REVIEWED_STEM_BASE_IMPLEMENTATION_ONLY","stem":"STEM-06",
           "scope":"UNI_CONTINUIDAD_RAMA_CHECKPOINT_SIN_PROMOCION",
@@ -2332,7 +2399,14 @@ def reviewed_uni_stem06_current(trees,head):
           "certification_transfer":False,"publication_authorized":False}
     try:
         need(isinstance(head,str) and SHA.fullmatch(head),"invalid UNI STEM-06 checkout")
-        need(head==spec["checkout"],"UNI STEM-06 checkout requires review")
+        equivalence=None
+        if head!=spec["checkout"]:
+            # A STEM record commit must not invalidate the continuity scope it records.
+            equivalence=(contract or {}).get("stem06_record_equivalence") or {}
+            need(equivalence.get("verified") is True
+                 and equivalence.get("baseline")==spec["checkout"] and equivalence.get("head")==head
+                 and equivalence.get("authority")=="STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE",
+                 "UNI STEM-06 checkout requires review")
         tree=trees.get("UNI",{}) if isinstance(trees,dict) else None
         need(isinstance(tree,dict),"missing UNI tree")
         pins=spec["blobs"]
@@ -2365,6 +2439,7 @@ def reviewed_uni_stem06_current(trees,head):
              "UNI STEM-06 reviewed test inventory changed")
         return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
                      "checkout":head,"reviewed_checkout":spec["checkout"],
+                     "record_equivalence":equivalence,
                      "reviewed_provenance":dict(spec["contracts"]),
                      "reviewed_tests":list(tests),"reviewed_blobs":dict(pins),
                      "limits":"Exact branch and checkpoint continuity scope only; checkpoint, PR and publication reconciliation, full causal boundary, product PASS and reuse remain unverified. Revalidate on mechanism, consumer, test or receipt change."}
@@ -2408,7 +2483,7 @@ def apply_uni_base_closure(cell,index,trees,contract_review=None,coordinator_rev
     if index==1:
         review=reviewed_uni_stem01_current(trees,cell.get("head"),contract_review)
     elif index==6:
-        review=reviewed_uni_stem06_current(trees,cell.get("head"))
+        review=reviewed_uni_stem06_current(trees,cell.get("head"),contract_review)
     else:
         review=reviewed_uni_base_closure(index,trees)
     if index==1 and review["closure_authorized"]:
@@ -2546,13 +2621,16 @@ def integrated_revision(get, repo, revision, head_sha):
 # keeps the selective boundary incomplete. It never grants or revokes status.
 UNI_BOUNDARY_OBSERVED = {
     "sistema-maestro/stem/uni_receipts.py":
-        ("UNI native receipt reader", "5913c210f11594544efe9611882173557c86905c"),
+        # 5913c210 -> 0f50710f reviewed 2026-12-31: adds the missing `import os` (H-23).
+        ("UNI native receipt reader", "0f50710f4a635f4ad6eec58ff500d50670b25daf"),
     "sistema-maestro/scripts/mm110_acceptance_receipts.py":
         ("U09/U10 project_amsmath projection", "47f9512c910a18a2a6e2576759ad5bdab14b6f30"),
     "sistema-maestro/scripts/branch_continuity.py":
         ("MM-110 continuity and SAC work selection", "2b77c4f2e89ab20f6da558eca518f4a0f406ec55"),
     "sistema-maestro/stem/implementation_audit.py":
-        ("divergent local auditor copy", "3d27abd00b09ec3b18c847045dcc6b6bd3724556"),
+        # 3d27abd0 -> b94c4c38 reviewed 2026-12-31: consumer-local review pins only;
+        # it is not the coordinator reader and its matrix is not adjudicated here.
+        ("divergent local auditor copy", "b94c4c388ee1aa84e2a73796fa5d02a0b971e22a"),
     "sistema-maestro/stem/policy_sentinel.py":
         ("divergent local policy sentinel copy", "831ecc00f35cdf21025447b6f462cc3c7e7397f2"),
 }
@@ -5800,12 +5878,17 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     if scoring and scoring.get("status")=="NATIVE_SCORING_ORACLE_VERIFIED":
         scoring["publication_status"]=publication["SIM"]["status"]
     candidate_recovery=recover_cell_candidate(get,heads["SIM"]) if "SIM" in heads else None
+    uni_receipt_import=None
+    if not uni_receipts and live_vigence and "UNI" in heads:
+        uni_receipt_import=import_consumer_uni_receipt(get,get_bytes,heads["UNI"],run_pages.get("UNI"))
+        uni_receipts=uni_receipt_import.get("payload")
     cells=[]
     extended_cells=[]
     if "UNI" in heads and "UNI" in contracts:
         for key,baseline in (
                 ("stem01_record_equivalence",UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"]["checkout"]),
-                ("stem07_record_equivalence",UNI_STEM07_CURRENT["checkout"])):
+                ("stem07_record_equivalence",UNI_STEM07_CURRENT["checkout"]),
+                ("stem06_record_equivalence",UNI_STEM06_CURRENT["checkout"])):
             if heads["UNI"]!=baseline:
                 contracts["UNI"][key]=uni_stem01_record_equivalence(
                     get,baseline,heads["UNI"],trees["UNI"])
@@ -5864,7 +5947,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
                 apply_uni_receipt_closure(cell,uni_receipts)
             if member=="AP" and index in (1,2,3,4,6,8):
                 apply_uni_base_closure(cell,index,trees,contracts.get("UNI")
-                                        if index==1 and contracts.get("AP",{}).get("status")=="INTEROPERABILITY_VERIFIED"
+                                        if (index==1 and contracts.get("AP",{}).get("status")=="INTEROPERABILITY_VERIFIED")
+                                           or index==6
                                         else None,
                                        uni_coordinator_integration(trees,heads.get("AP")) if index==1 else None)
             if member=="AP" and index==7:
@@ -5889,6 +5973,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
         annotate_adm_receipts(cells, heads, trees, get, get_bytes)
     report["matrix_75"]=summarize_matrix(cells+extended_cells) | {"uni_consumer":validate_consumer_matrix_identity(cells+extended_cells,heads,branches)}
     report["reconciliation"]=reconcile_profiles(get, heads, branches, trees, cells+extended_cells)
+    report["uni_receipt_import"]=(None if uni_receipt_import is None else
+                                  {k:v for k,v in uni_receipt_import.items() if k!="payload"})
     report["provider_reads"]=get.metrics()
     return report
 

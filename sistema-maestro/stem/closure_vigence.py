@@ -214,6 +214,22 @@ def valid_record(record, cell):
             and record.get("origin") in ("REVIEWED_HISTORICAL_AUDIT", "NATIVE_SCOPE_REVIEW"))
 
 
+# STEM-01/06/07 UNI successor review 2026-12-31 (exact curriculum/mm110 checkout).
+UNI_SUCCESSOR_BASELINE="5edb6be58ded91a497667344e5825db3e22834ff"
+
+
+def record_successor(evidence,head,baseline):
+    """Exact reviewed checkout, or a verified record-only successor of it."""
+    if evidence.get("reviewed_checkout")!=baseline:
+        return False
+    if head==baseline:
+        return evidence.get("record_equivalence") in (None,{})
+    eq=evidence.get("record_equivalence")
+    return (isinstance(eq,dict) and eq.get("verified") is True and eq.get("baseline")==baseline
+            and eq.get("head")==head
+            and eq.get("authority")=="STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE")
+
+
 def native_record(cell, coordinator_head, heads):
     """Adapter for the existing, already-reviewed STEM-01/02/04 adjudicators.
     No new legacy closure is granted here. Validate exact scope and receipt
@@ -292,16 +308,7 @@ def native_record(cell, coordinator_head, heads):
                   and evidence.get("authority")=="REVIEWED_STEM_07_IMPLEMENTATION_ONLY"
                   and evidence.get("scope")=="UNI_STATIC_REUSE_INVENTORY_LICENSE_INTERFACES_PRECISION_LAB_PROVENANCE"
                   and evidence.get("checkout")==cell["head"]
-                  and evidence.get("reviewed_checkout","1e82641b83908e80938a26c133aec532c1cfa399")
-                      =="1e82641b83908e80938a26c133aec532c1cfa399"
-                  and (cell["head"]=="1e82641b83908e80938a26c133aec532c1cfa399"
-                       or (isinstance(evidence.get("record_equivalence"),dict)
-                           and evidence["record_equivalence"].get("verified") is True
-                           and evidence["record_equivalence"].get("baseline")
-                               =="1e82641b83908e80938a26c133aec532c1cfa399"
-                           and evidence["record_equivalence"].get("head")==cell["head"]
-                           and evidence["record_equivalence"].get("authority")
-                               =="STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE"))
+                  and record_successor(evidence,cell["head"],UNI_SUCCESSOR_BASELINE)
                   and evidence.get("closure_authorized") is True
                   and evidence.get("reuse_authorized") is False
                   and evidence.get("certification_transfer") is False
@@ -314,10 +321,10 @@ def native_record(cell, coordinator_head, heads):
                   and all(isinstance(t,str) and t.startswith("test_stem_mm110_inventory.") for t in tests)
                   and hashlib.sha256(json.dumps({t:"OK" for t in tests},sort_keys=True,
                       separators=(",",":")).encode()).hexdigest()=="921474e5613840664ccbf4282467d10609af1bfe3800532cd410f1110c9683e6"
-                  and receipt=={"run_id":52697649818,"attempt":1,"job_id":163089197728,
-                      "artifact_id":18220105782,
-                      "digest":"sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
-                      "tests_run":1346,"module_tests":19})
+                  and receipt=={"run_id":52907050737,"attempt":1,"job_id":163795263393,
+                      "artifact_id":18306306842,
+                      "digest":"sha256:1dd92bdaf6f44797519a4926955eca5de264479f692db4d1ef7631bfbe52849b",
+                      "tests_run":1349,"module_tests":19})
     elif stem == "STEM-06" and cell["repository"] == AP:
         pins=evidence.get("reviewed_blobs") or {}
         tests=evidence.get("reviewed_tests") or []
@@ -333,8 +340,8 @@ def native_record(cell, coordinator_head, heads):
                   and evidence.get("authority")=="REVIEWED_STEM_BASE_IMPLEMENTATION_ONLY"
                   and evidence.get("stem")==stem
                   and evidence.get("scope")=="UNI_CONTINUIDAD_RAMA_CHECKPOINT_SIN_PROMOCION"
-                  and evidence.get("checkout")==cell["head"]=="5edb6be58ded91a497667344e5825db3e22834ff"
-                  and evidence.get("reviewed_checkout")==cell["head"]
+                  and evidence.get("checkout")==cell["head"]
+                  and record_successor(evidence,cell["head"],UNI_SUCCESSOR_BASELINE)
                   and evidence.get("closure_authorized") is True
                   and evidence.get("reuse_authorized") is False
                   and evidence.get("certification_transfer") is False
