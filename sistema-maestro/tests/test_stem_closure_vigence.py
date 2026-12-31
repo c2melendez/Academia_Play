@@ -934,6 +934,41 @@ class UniInventoryScopeTests(unittest.TestCase):
         with patch.object(audit,"UNI_STEM07_CURRENT",spec):
             self.assertFalse(audit.reviewed_uni_stem07_current(tree,head)["closure_authorized"])
 
+    def test_record_only_successor_restores_scope_without_reuse(self):
+        from unittest.mock import patch
+        import implementation_audit as audit
+        baseline=audit.UNI_STEM07_CURRENT["checkout"]; head=B
+        tree=dict(audit.STEM07_REVIEW["blobs"])
+        contract={"stem07_record_equivalence":{"verified":True,"baseline":baseline,"head":head,
+            "authority":"STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE"}}
+        c=cell(AP,"STEM-07","Recursos MM110",head)
+        c["branch"]="curriculum/mm110"
+        scoped=audit.apply_uni_stem07_closure(c,tree,contract)
+        self.assertTrue(scoped["closure_authorized"])
+        self.assertFalse(scoped["reuse_authorized"])
+        self.assertEqual(scoped["reviewed_checkout"],baseline)
+        self.assertEqual(c["state"],"IMPLEMENTADO")
+        heads={"AP":A,"UNI":head}
+        self.assertIsNotNone(native_record(c,A,heads))
+        result=classify(c,native=native_record(c,A,heads))
+        self.assertEqual(result["status"],IMPLEMENTED)
+        self.assertTrue(result["current_scope_verified"])
+        self.assertFalse(result["reuse_authorized"])
+        for field,value in (("verified",False),("baseline",C),("head",C),("authority","OTHER")):
+            proof=copy.deepcopy(contract)
+            proof["stem07_record_equivalence"][field]=value
+            with self.subTest(field=field):
+                self.assertFalse(audit.reviewed_uni_stem07_current(
+                    tree,head,proof)["closure_authorized"])
+        self.assertFalse(audit.reviewed_uni_stem07_current(tree,head)["closure_authorized"])
+        bad=copy.deepcopy(c)
+        bad["evidence"]["record_equivalence"]["baseline"]=C
+        self.assertIsNone(native_record(bad,A,heads))
+        bad=copy.deepcopy(c); bad["evidence"].pop("record_equivalence")
+        self.assertIsNone(native_record(bad,A,heads))
+        changed=dict(tree); changed[next(iter(changed))]=C
+        self.assertFalse(audit.reviewed_uni_stem07_current(
+            changed,head,contract)["closure_authorized"])
 
 class UniContinuityScopeTests(unittest.TestCase):
     def fixture(self):
@@ -947,10 +982,10 @@ class UniContinuityScopeTests(unittest.TestCase):
 
     def test_current_continuity_receipt_and_uniform_contract(self):
         audit, head, tree, c, scoped = self.fixture()
-        expected={"run_id":52697649818,"attempt":1,"job_id":163089197728,
-                  "artifact_id":18220105782,
-                  "digest":"sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
-                  "tests_run":1346,"module_tests":26}
+        expected={"run_id":52907050737,"attempt":1,"job_id":163795263393,
+                  "artifact_id":18306306842,
+                  "digest":"sha256:1dd92bdaf6f44797519a4926955eca5de264479f692db4d1ef7631bfbe52849b",
+                  "tests_run":1349,"module_tests":26}
         self.assertEqual(scoped["checkout"],head)
         self.assertEqual(scoped["reviewed_checkout"],head)
         self.assertEqual(scoped["reviewed_provenance"],expected)
