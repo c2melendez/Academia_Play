@@ -1878,7 +1878,9 @@ def import_consumer_uni_receipt(get,get_bytes,head_sha,page):
             need(cmp.get("status")=="ahead"
                  and (cmp.get("merge_base_commit") or {}).get("sha")==checkout,
                  "UNI pinned checkpoint is not an ancestor of the consumer head")
+        live=verify_uni_receipt_provenance(get,payload)
         return out|{"status":"IMPORTED","payload":payload,"run_id":run["id"],
+                    "provenance_verification":live,
                     "run_attempt":run.get("run_attempt"),"artifact_id":art["id"],
                     "digest":art["digest"],"member_sha256":hashlib.sha256(body).hexdigest(),
                     "pinned_checkout":checkout}
@@ -1886,7 +1888,45 @@ def import_consumer_uni_receipt(get,get_bytes,head_sha,page):
         return out|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
 
 
-def reviewed_uni_receipt_closure(receipt):
+UNI_PROVENANCE_WORKFLOWS={"contracts":(UNI_RECEIPT_WORKFLOW,"mm110-contract-receipt"),
+                           "browser":(".github/workflows/f01-browser.yml","mm110-browser-receipt")}
+
+def verify_uni_receipt_provenance(get,payload):
+    """H-26: read the receipt's own runs instead of re-pinning every checkpoint.
+
+    Each run must be a successful push of curriculum/mm110 at the receipt's
+    checkpoint, with the declared attempt, job and artifact digest.
+    """
+    out={"authority":"COORDINATOR_PROVENANCE_READ_ONLY_NO_PASS_NO_REUSE","verified":False}
+    try:
+        checkout=payload.get("checkout")
+        prov=payload.get("provenance")
+        need(isinstance(checkout,str) and SHA.fullmatch(checkout) and isinstance(prov,dict)
+             and set(prov)==set(UNI_PROVENANCE_WORKFLOWS),"UNI receipt provenance shape changed")
+        for kind,(path,name) in UNI_PROVENANCE_WORKFLOWS.items():
+            p=prov[kind]
+            need(isinstance(p,dict) and all(isinstance(p.get(k),int) and p[k]>0 for k in
+                 ("run_id","attempt","job_id","artifact_id","tests_run"))
+                 and isinstance(p.get("digest"),str),"UNI "+kind+" provenance incomplete")
+            run=get(REPOS["AP"],f"actions/runs/{p['run_id']}")
+            need(run.get("id")==p["run_id"] and run.get("path")==path and run.get("event")=="push"
+                 and run.get("head_branch")=="curriculum/mm110" and run.get("head_sha")==checkout
+                 and run.get("status")=="completed" and run.get("conclusion")=="success"
+                 and run.get("run_attempt")==p["attempt"],"UNI "+kind+" run identity mismatch")
+            job=get(REPOS["AP"],f"actions/jobs/{p['job_id']}")
+            need(job.get("run_id")==p["run_id"] and job.get("head_sha")==checkout
+                 and job.get("conclusion")=="success" and job.get("run_attempt")==p["attempt"],
+                 "UNI "+kind+" job identity mismatch")
+            arts=get(REPOS["AP"],f"actions/runs/{p['run_id']}/artifacts?per_page=100")
+            hit=[a for a in arts.get("artifacts") or [] if a.get("id")==p["artifact_id"]]
+            need(len(hit)==1 and hit[0].get("name")==name and hit[0].get("digest")==p["digest"],
+                 "UNI "+kind+" artifact identity mismatch")
+        return out|{"verified":True,"checkout":checkout,"provenance":json.loads(json.dumps(prov))}
+    except Exception as exc:
+        return out|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
+
+
+def reviewed_uni_receipt_closure(receipt,live=None):
     base={"authority":"REVIEWED_STEM_05_IMPLEMENTATION_ONLY",
           "scope":"UNI_INCREMENTAL_RECEIPT_OBSERVATION_PINNED_PRIOR_CHECKPOINT",
           "certification_transfer":False,"reuse_authorized":False,
@@ -1896,7 +1936,11 @@ def reviewed_uni_receipt_closure(receipt):
              and receipt.get("authority")=="DIAGNOSTIC_ONLY_NO_PASS"
              and receipt.get("selection")=="PINNED_PRIOR_VERIFIED_CHECKPOINT",
              "receipt status or authority mismatch")
-        need(receipt.get("checkout")==UNI_RECEIPT_REVIEW["checkout"]
+        # A live provenance read replaces the per-checkpoint pin; blobs stay pinned.
+        live_ok=(isinstance(live,dict) and live.get("verified") is True
+                 and live.get("checkout")==receipt.get("checkout")
+                 and live.get("provenance")==receipt.get("provenance"))
+        need((live_ok or receipt.get("checkout")==UNI_RECEIPT_REVIEW["checkout"])
              and receipt.get("manifest_blob")==UNI_RECEIPT_REVIEW["manifest_blob"],
              "receipt checkout or manifest changed")
         need(receipt.get("suite_observations")=={"contracts":"COMPLETE","browser":"COMPLETE"},
@@ -1904,11 +1948,11 @@ def reviewed_uni_receipt_closure(receipt):
         need(receipt.get("registered_modules_observed")==UNI_RECEIPT_REVIEW["modules"]
              and receipt.get("registered_modules_total")==UNI_RECEIPT_REVIEW["modules"],
              "registered module observation incomplete")
-        need(receipt.get("provenance")==UNI_RECEIPT_REVIEW["provenance"],
+        need(live_ok or receipt.get("provenance")==UNI_RECEIPT_REVIEW["provenance"],
              "receipt provenance changed")
         lab=receipt.get("lab") or {}
         need(lab.get("authority")=="DIAGNOSTIC_ONLY_NO_PASS"
-             and lab.get("checkout")==UNI_RECEIPT_REVIEW["checkout"]
+             and lab.get("checkout")==receipt.get("checkout")
              and lab.get("inventory_blob")==UNI_RECEIPT_REVIEW["lab_inventory_blob"]
              and lab.get("families_total")==UNI_RECEIPT_REVIEW["families"]
              and lab.get("families_all_scenarios_observed_ok")==UNI_RECEIPT_REVIEW["families"]
@@ -1917,13 +1961,14 @@ def reviewed_uni_receipt_closure(receipt):
              and lab.get("browser_receipt_complete") is True,
              "lab observation changed")
         return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
-                     "reviewed_provenance":dict(UNI_RECEIPT_REVIEW["provenance"]),
+                     "reviewed_provenance":dict(receipt["provenance"]),
+                     "provenance_source":"LIVE_PROVIDER_READ" if live_ok else "REVIEWED_PIN",
                      "limits":"Observation of pinned prior verified checkpoint. Not product PASS, curriculum acceptance, publication, academic or empirical review. Revalidate on checkpoint, receipt or mechanism change."}
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
-def apply_uni_receipt_closure(cell,receipt):
-    review=reviewed_uni_receipt_closure(receipt)
+def apply_uni_receipt_closure(cell,receipt,live=None):
+    review=reviewed_uni_receipt_closure(receipt,live)
     cell["evidence"]=review
     if review["closure_authorized"]:
         cell["state"]="IMPLEMENTADO"
@@ -5944,7 +5989,8 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
                 elif sim_runner.get("status")=="CURRENT_RUN_PENDING":
                     cell["next_action"]="Recuperar ejecución nativa existente, no relanzar: "+str(sim_runner["run_id"])
             if member=="AP" and index==5:
-                apply_uni_receipt_closure(cell,uni_receipts)
+                apply_uni_receipt_closure(cell,uni_receipts,
+                                          (uni_receipt_import or {}).get("provenance_verification"))
             if member=="AP" and index in (1,2,3,4,6,8):
                 apply_uni_base_closure(cell,index,trees,contracts.get("UNI")
                                         if (index==1 and contracts.get("AP",{}).get("status")=="INTEROPERABILITY_VERIFIED")
