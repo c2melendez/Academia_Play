@@ -3472,15 +3472,15 @@ class UniAuthorityCurrentClosureTests(unittest.TestCase):
         review = a.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract, {"integrated": True, "head": "c" * 40})
         self.assertTrue(cell["closure_authorized"])
         self.assertEqual(cell["state"], "IMPLEMENTADO")
-        self.assertEqual(head, "1e82641b83908e80938a26c133aec532c1cfa399")
+        self.assertEqual(head, "5edb6be58ded91a497667344e5825db3e22834ff")
         self.assertEqual(review["checkout"], head)
         self.assertEqual(review["reviewed_checkout"], head)
         self.assertIsNone(review["record_equivalence"])
         self.assertEqual(review["reviewed_provenance"], {
-            "run_id": 52697649818, "attempt": 1, "job_id": 163089197728,
-            "artifact_id": 18220105782,
-            "digest": "sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
-            "tests_run": 1346})
+            "run_id": 52907050737, "attempt": 1, "job_id": 163795263393,
+            "artifact_id": 18306306842,
+            "digest": "sha256:1dd92bdaf6f44797519a4926955eca5de264479f692db4d1ef7631bfbe52849b",
+            "tests_run": 1349})
         self.assertEqual(
             a.UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"]["contracts"],
             review["reviewed_provenance"])
