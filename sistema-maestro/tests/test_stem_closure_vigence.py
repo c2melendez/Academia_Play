@@ -933,3 +933,107 @@ class UniInventoryScopeTests(unittest.TestCase):
         spec["tests"][0]="test_stem_mm110_inventory.MM110ReuseInventoryTests.test_unknown"
         with patch.object(audit,"UNI_STEM07_CURRENT",spec):
             self.assertFalse(audit.reviewed_uni_stem07_current(tree,head)["closure_authorized"])
+
+
+class UniContinuityScopeTests(unittest.TestCase):
+    def fixture(self):
+        import implementation_audit as audit
+        head=audit.UNI_STEM06_CURRENT["checkout"]
+        tree=dict(audit.UNI_STEM06_CURRENT["blobs"])
+        c=cell(AP,"STEM-06","Reconciliación de ramas",head)
+        c["branch"]="curriculum/mm110"
+        scoped=audit.apply_uni_base_closure(c,6,{"UNI":tree})
+        return audit, head, tree, c, scoped
+
+    def test_current_continuity_receipt_and_uniform_contract(self):
+        audit, head, tree, c, scoped = self.fixture()
+        expected={"run_id":52697649818,"attempt":1,"job_id":163089197728,
+                  "artifact_id":18220105782,
+                  "digest":"sha256:d861a3ff3353a6287adc0a1f0076335e5a9a9baa08233acd9d495a40c0fed6e7",
+                  "tests_run":1346,"module_tests":26}
+        self.assertEqual(scoped["checkout"],head)
+        self.assertEqual(scoped["reviewed_checkout"],head)
+        self.assertEqual(scoped["reviewed_provenance"],expected)
+        self.assertEqual(audit.UNI_STEM06_CURRENT["contracts"],expected)
+        self.assertEqual(len(scoped["reviewed_tests"]),26)
+        self.assertEqual(c["state"],"IMPLEMENTADO")
+        self.assertTrue(c["closure_authorized"])
+        heads={"AP":A,"UNI":head}
+        proof=native_record(c,A,heads)
+        self.assertIsNotNone(proof)
+        review=common_scope_review(c,proof,heads,{"UNI":tree},"AP",{})
+        for name in ("native_execution","authentic_receipt","positive_negative"):
+            self.assertEqual(review["checks"][name]["status"],"VERIFIED",name)
+        self.assertEqual(review["checks"]["integration"]["status"],"VERIFIED")
+        self.assertEqual(review["checks"]["publication"]["status"],"NOT_APPLICABLE")
+        for name in ("coverage_equivalence","transitive_impact","continuity"):
+            self.assertEqual(review["checks"][name]["status"],"REVIEW_REQUIRED",name)
+        self.assertFalse(review["uniform_contract_verified"])
+        result=classify(c,native=proof)
+        self.assertTrue(result["current_scope_verified"])
+        self.assertEqual(result["status"],IMPLEMENTED)
+        self.assertFalse(result["reuse_authorized"])
+        self.assertFalse(result["product_pass"])
+        self.assertFalse(result["dispatch_authorized"])
+        self.assertFalse(review["reuse_authorized"])
+        self.assertFalse(review["dispatch_authorized"])
+        wrong=common_scope_review(c,proof,heads,{"UNI":{}},"AP",{})
+        self.assertEqual(wrong["checks"]["integration"]["status"],"REVIEW_REQUIRED")
+        wrong=common_scope_review(c,proof,{"AP":A,"UNI":C},{"UNI":tree},"AP",{})
+        self.assertEqual(wrong["checks"]["integration"]["status"],"REVIEW_REQUIRED")
+        empty=common_scope_review(c,None,heads,{"UNI":tree},"AP",{})
+        self.assertFalse(empty["uniform_contract_verified"])
+        self.assertTrue(all(v["status"]=="REVIEW_REQUIRED" for v in empty["checks"].values()))
+        # The historical closure pins remain unreviewed at the newer consumer tree.
+        self.assertFalse(audit.reviewed_uni_base_closure(6,{"UNI":tree})["closure_authorized"])
+        self.assertEqual(audit.UNI_BASE_REVIEW["cells"]["STEM-06"]["module_tests"],22)
+
+    def test_reject_forged_evidence_receipt_and_blob_identity(self):
+        audit, head, tree, c, scoped = self.fixture()
+        heads={"AP":A,"UNI":head}
+        expected=dict(scoped["reviewed_provenance"])
+        for field,value in (("stem","STEM-07"),("status","REVIEW_REQUIRED"),
+                            ("authority","OBSERVATION_ONLY_NO_PASS_NO_REUSE"),
+                            ("scope","OTRO"),("checkout",C),("reviewed_checkout",C),
+                            ("closure_authorized",False),("reuse_authorized",True),
+                            ("certification_transfer",True),("publication_authorized",True),
+                            ("reviewed_tests",[]),("reviewed_blobs",{}),
+                            ("reviewed_provenance",{})):
+            bad=copy.deepcopy(c);bad["evidence"][field]=value
+            self.assertIsNone(native_record(bad,A,heads),field)
+        for field,value in expected.items():
+            bad=copy.deepcopy(c)
+            bad["evidence"]["reviewed_provenance"][field]=(
+                value+1 if isinstance(value,int) else "sha256:"+"0"*64)
+            self.assertIsNone(native_record(bad,A,heads),field)
+        bad=copy.deepcopy(c)
+        bad["evidence"]["reviewed_tests"]=["test_continuity."+str(i) for i in range(26)]
+        self.assertIsNone(native_record(bad,A,heads))
+        bad=copy.deepcopy(c)
+        bad["evidence"]["reviewed_tests"]=copy.deepcopy(c["evidence"]["reviewed_tests"])
+        bad["evidence"]["reviewed_tests"][0]+="x"
+        self.assertIsNone(native_record(bad,A,heads))
+        bad=copy.deepcopy(c)
+        bad["evidence"]["reviewed_blobs"][next(iter(bad["evidence"]["reviewed_blobs"]))]=C
+        self.assertIsNone(native_record(bad,A,heads))
+        bad=copy.deepcopy(c);bad["observed_blobs"]={}
+        self.assertIsNone(native_record(bad,A,heads))
+        bad=copy.deepcopy(c);bad["observed_blobs"].pop(next(iter(bad["observed_blobs"])))
+        self.assertIsNone(native_record(bad,A,heads))
+        bad=copy.deepcopy(c);bad["scope"]="Otro"
+        self.assertIsNone(native_record(bad,A,heads))
+        bad=copy.deepcopy(c);bad["branch"]="main"
+        self.assertIsNone(native_record(bad,A,heads))
+        bad=copy.deepcopy(c);bad["missing_paths"]=["x"]
+        self.assertIsNone(native_record(bad,A,heads))
+        bad=copy.deepcopy(c);bad["closure_authorized"]=False
+        self.assertIsNone(native_record(bad,A,heads))
+        bad=copy.deepcopy(c);bad["state"]=PENDING
+        self.assertIsNone(native_record(bad,A,heads))
+        self.assertIsNone(native_record(c,A,{"AP":A,"UNI":C}))
+        self.assertIsNone(native_record(c,A,{"AP":B,"UNI":head}))
+        bad=copy.deepcopy(c);bad["head"]=C
+        self.assertIsNone(native_record(bad,A,heads))
+        self.assertFalse(audit.reviewed_uni_stem06_current({"UNI":tree},C)["closure_authorized"])
+        changed=dict(tree);changed[next(iter(changed))]=C
+        self.assertFalse(audit.reviewed_uni_stem06_current(changed,head)["closure_authorized"])
