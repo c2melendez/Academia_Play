@@ -54,8 +54,10 @@ class Provider:
 
     def get(self, repo, path):
         self.reads.append(path)
-        if path.startswith("actions/runs/"):
+        if path.startswith("actions/runs/7/"):
             return {"total_count": len(self.artifacts), "artifacts": self.artifacts}
+        if path.startswith("actions/"):
+            return self.provider.get(path) if hasattr(self, "provider") else {}
         if path.startswith("compare/"):
             base = path.split("/", 1)[1].split("...")[0]
             return {"status": "ahead" if self.ancestor else "diverged",
@@ -65,6 +67,88 @@ class Provider:
     def get_bytes(self, repo, path):
         assert path == "actions/artifacts/9/zip"
         return self.raw
+
+
+class ProvenanceRuns:
+    """Provider view of the receipt's own contract and browser runs."""
+    PATHS = {"contracts": (WF, "mm110-contract-receipt"),
+             "browser": (".github/workflows/f01-browser.yml", "mm110-browser-receipt")}
+
+    def __init__(self, payload, **override):
+        self.data = {}
+        for kind, p in payload["provenance"].items():
+            path, name = self.PATHS[kind]
+            run = {"id": p["run_id"], "path": path, "event": "push", "head_branch": "curriculum/mm110",
+                   "head_sha": payload["checkout"], "status": "completed", "conclusion": "success",
+                   "run_attempt": p["attempt"]} | override.get(kind + "_run", {})
+            job = {"run_id": p["run_id"], "head_sha": payload["checkout"], "conclusion": "success",
+                   "run_attempt": p["attempt"]} | override.get(kind + "_job", {})
+            art = {"id": p["artifact_id"], "name": name, "digest": p["digest"]} | override.get(kind + "_art", {})
+            self.data[f"actions/runs/{p['run_id']}"] = run
+            self.data[f"actions/jobs/{p['job_id']}"] = job
+            self.data[f"actions/runs/{p['run_id']}/artifacts?per_page=100"] = {"artifacts": [art]}
+
+    def get(self, path):
+        return self.data[path]
+
+
+def moved_receipt():
+    """A later checkpoint chosen by the consumer, not the reviewed pin."""
+    r = receipt()
+    r["checkout"] = HEAD; r["lab"]["checkout"] = HEAD
+    r["provenance"] = {"contracts": {"run_id": 52907050737, "attempt": 1, "job_id": 163795263393,
+                                     "artifact_id": 18306306842, "digest": "sha256:" + "a" * 64,
+                                     "tests_run": 1349},
+                       "browser": {"run_id": 52907050735, "attempt": 1, "job_id": 163795263532,
+                                   "artifact_id": 18305768741, "digest": "sha256:" + "b" * 64,
+                                   "tests_run": 324}}
+    return r
+
+
+class LiveProvenanceTests(unittest.TestCase):
+    def run_import(self, payload, **override):
+        p = Provider(payload)
+        p.provider = ProvenanceRuns(payload, **override)
+        return a.import_consumer_uni_receipt(p.get, p.get_bytes, HEAD, p.page())
+
+    def test_moved_checkpoint_accepted_only_with_live_provenance(self):
+        r = moved_receipt()
+        self.assertFalse(a.reviewed_uni_receipt_closure(r)["closure_authorized"])
+        out = self.run_import(r)
+        self.assertTrue(out["provenance_verification"]["verified"])
+        cell = {"state": "PARCIAL", "closure_authorized": False}
+        review = a.apply_uni_receipt_closure(cell, out["payload"], out["provenance_verification"])
+        self.assertTrue(review["closure_authorized"])
+        self.assertEqual(review["provenance_source"], "LIVE_PROVIDER_READ")
+        self.assertFalse(review["reuse_authorized"])
+        self.assertEqual(cell["state"], "IMPLEMENTADO")
+
+    def test_live_provenance_negatives(self):
+        cases = {"run_head": {"contracts_run": {"head_sha": "1" * 40}},
+                 "run_branch": {"browser_run": {"head_branch": "main"}},
+                 "run_event": {"contracts_run": {"event": "workflow_dispatch"}},
+                 "run_failed": {"browser_run": {"conclusion": "failure"}},
+                 "run_workflow": {"contracts_run": {"path": ".github/workflows/other.yml"}},
+                 "attempt": {"contracts_run": {"run_attempt": 2}},
+                 "job_run": {"browser_job": {"run_id": 1}},
+                 "job_failed": {"contracts_job": {"conclusion": "failure"}},
+                 "art_digest": {"browser_art": {"digest": "sha256:" + "0" * 64}},
+                 "art_name": {"contracts_art": {"name": "other"}}}
+        for name, override in cases.items():
+            with self.subTest(name=name):
+                out = self.run_import(moved_receipt(), **override)
+                live = out["provenance_verification"]
+                self.assertFalse(live["verified"])
+                self.assertFalse(a.reviewed_uni_receipt_closure(out["payload"], live)["closure_authorized"])
+
+    def test_live_read_does_not_relax_blob_pins_or_mismatched_payload(self):
+        r = moved_receipt(); r["manifest_blob"] = "0" * 40
+        out = self.run_import(r)
+        self.assertFalse(a.reviewed_uni_receipt_closure(out["payload"], out["provenance_verification"])["closure_authorized"])
+        r = moved_receipt()
+        out = self.run_import(r)
+        other = json.loads(json.dumps(out["payload"])); other["provenance"]["browser"]["tests_run"] = 1
+        self.assertFalse(a.reviewed_uni_receipt_closure(other, out["provenance_verification"])["closure_authorized"])
 
 
 class CoordinatorReceiptImportTests(unittest.TestCase):
