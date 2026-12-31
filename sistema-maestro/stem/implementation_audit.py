@@ -958,23 +958,23 @@ def reviewed_adm_pilot_closure(member,checkout,native,scoped,capture_blob,canoni
 
 
 # Technical STEM-05 review of the exact native UNI receipt observation produced
-# on push bb2a050cf040da4c7081f37b3c308f14d4d5bb89, which observes the pinned
-# prior verified checkpoint bb2a050 (contracts run 52850980960, job 163608283103,
-# artifact 18282977721, 1349 tests; browser run 52850981047, job 163608279089,
-# artifact 18283840601, 324 tests); no PASS.
+# on push 40a80676d4c0eecd6379e3fbb09f0d306f85d589, which observes the pinned
+# prior verified checkpoint bb2a050 (contracts run 52875552328, job 163691331884,
+# artifact 18293172509, 1349 tests; browser run 52875552430, job 163691332018,
+# artifact 18292403855, 324 tests); no PASS.
 # Re-pinned 2026-12-30 after the v2 dependency-fingerprint receipt schema (22f29f3).
 UNI_RECEIPT_REVIEW={
-    "checkout":"bb2a050cf040da4c7081f37b3c308f14d4d5bb89",
+    "checkout":"40a80676d4c0eecd6379e3fbb09f0d306f85d589",
     "manifest_blob":"c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b",
     "lab_inventory_blob":"d733b08b68e18eb719da4d2546d8d106d5a7db4d",
     "provenance":{
-        "contracts":{"run_id":52850980960,"attempt":1,"job_id":163608283103,
-                     "artifact_id":18282977721,
-                     "digest":"sha256:c5ec529259ba40101bf4087bd5c4a5dbb9057bdf500d70fa5447eca1adb6e891",
+        "contracts":{"run_id":52875552328,"attempt":1,"job_id":163691331884,
+                     "artifact_id":18293172509,
+                     "digest":"sha256:11fad531af9d210f80f8c011aad0ece6e42c74063eb32bbd0fefa363629bc1c1",
                      "tests_run":1349},
-        "browser":{"run_id":52850981047,"attempt":1,"job_id":163608279089,
-                   "artifact_id":18283840601,
-                   "digest":"sha256:c3acb151140d7e65b5a8d273c4834831e26550d1e1607c24b3fed2f60c0a1231",
+        "browser":{"run_id":52875552430,"attempt":1,"job_id":163691332018,
+                   "artifact_id":18292403855,
+                   "digest":"sha256:93b75ac668ef773a184d8878b27df9c85e282533a5f06ce918b0dc4038f1ed18",
                    "tests_run":324},
     },
     "modules":10,"families":67,"scenarios":162,
@@ -1086,21 +1086,21 @@ def apply_uni_stem07_closure(cell,tree):
 
 
 # Technical STEM-09..15 extended review of the exact native UNI
-# contract execution produced by CI run 52850980960 (head
-# bb2a050cf040da4c7081f37b3c308f14d4d5bb89), attempt 1, job 163608283103,
-# artifact 18282977721
-# (sha256:c5ec529259ba40101bf4087bd5c4a5dbb9057bdf500d70fa5447eca1adb6e891).
+# contract execution produced by CI run 52875552328 (head
+# 40a80676d4c0eecd6379e3fbb09f0d306f85d589), attempt 1, job 163691331884,
+# artifact 18293172509
+# (sha256:11fad531af9d210f80f8c011aad0ece6e42c74063eb32bbd0fefa363629bc1c1).
 # The receipt records 1349/1349 OK contract observations and grants no PASS.
 # Re-pinned 2026-12-30 after STEM-05 dependency fingerprints (22f29f3) and
 # H-23 (e105b91) changed reviewed UNI mechanism and test blobs.
 UNI_EXTENDED_MODULE_TESTS={"STEM-09":12,"STEM-10":16,"STEM-11":9,"STEM-12":13,
                           "STEM-13":16,"STEM-14":16,"STEM-15":47}
 UNI_EXTENDED_REVIEW={
-    "checkout":"bb2a050cf040da4c7081f37b3c308f14d4d5bb89",
+    "checkout":"40a80676d4c0eecd6379e3fbb09f0d306f85d589",
     "provenance":{
-        "contracts":{"run_id":52850980960,"attempt":1,"job_id":163608283103,
-                     "artifact_id":18282977721,
-                     "digest":"sha256:c5ec529259ba40101bf4087bd5c4a5dbb9057bdf500d70fa5447eca1adb6e891",
+        "contracts":{"run_id":52875552328,"attempt":1,"job_id":163691331884,
+                     "artifact_id":18293172509,
+                     "digest":"sha256:11fad531af9d210f80f8c011aad0ece6e42c74063eb32bbd0fefa363629bc1c1",
                      "tests_run":1349},
     },
     "cells":{
@@ -1149,7 +1149,7 @@ def reviewed_uni_extended_closure(index,trees):
           "publication_authorized":False,"closure_authorized":False}
     try:
         need(9<=index<=15 and bool(spec),"unreviewed extended mechanism")
-        need(UNI_EXTENDED_REVIEW.get("checkout")=="bb2a050cf040da4c7081f37b3c308f14d4d5bb89",
+        need(UNI_EXTENDED_REVIEW.get("checkout")=="40a80676d4c0eecd6379e3fbb09f0d306f85d589",
              "reviewed checkout changed")
         tree=trees.get("UNI",{}) if isinstance(trees,dict) else None
         need(isinstance(tree,dict),"missing UNI tree")
@@ -1157,10 +1157,10 @@ def reviewed_uni_extended_closure(index,trees):
         need(all(tree.get(path)==blob for path,blob in blobs.items()),
              "reviewed mechanism or consumer blobs changed")
         receipt=UNI_EXTENDED_REVIEW["provenance"]["contracts"]
-        need(receipt.get("run_id")==52850980960 and receipt.get("attempt")==1
-             and receipt.get("job_id")==163608283103
-             and receipt.get("artifact_id")==18282977721
-             and receipt.get("digest")=="sha256:c5ec529259ba40101bf4087bd5c4a5dbb9057bdf500d70fa5447eca1adb6e891"
+        need(receipt.get("run_id")==52875552328 and receipt.get("attempt")==1
+             and receipt.get("job_id")==163691331884
+             and receipt.get("artifact_id")==18293172509
+             and receipt.get("digest")=="sha256:11fad531af9d210f80f8c011aad0ece6e42c74063eb32bbd0fefa363629bc1c1"
              and receipt.get("tests_run")==1349
              and spec.get("module_tests")==UNI_EXTENDED_MODULE_TESTS.get(key),
              "reviewed receipt provenance changed")
@@ -1184,21 +1184,21 @@ def apply_uni_extended_closure(cell,index,trees):
 
 
 # Technical STEM-01/02/03/04/06/08 base review of the exact native UNI
-# contract execution produced by CI run 52850980960 (head
-# bb2a050cf040da4c7081f37b3c308f14d4d5bb89), attempt 1, job 163608283103,
-# artifact 18282977721
-# (sha256:c5ec529259ba40101bf4087bd5c4a5dbb9057bdf500d70fa5447eca1adb6e891).
+# contract execution produced by CI run 52875552328 (head
+# 40a80676d4c0eecd6379e3fbb09f0d306f85d589), attempt 1, job 163691331884,
+# artifact 18293172509
+# (sha256:11fad531af9d210f80f8c011aad0ece6e42c74063eb32bbd0fefa363629bc1c1).
 # The receipt records 1349/1349 OK contract observations and grants no PASS.
 # Re-pinned 2026-12-30 after STEM-05 dependency fingerprints (22f29f3) and
 # H-23 (e105b91) changed reviewed UNI mechanism and test blobs.
 UNI_BASE_MODULE_TESTS={"STEM-01":5,"STEM-02":40,"STEM-03":6,
                         "STEM-04":17,"STEM-06":22,"STEM-08":41}
 UNI_BASE_REVIEW={
-    "checkout":"bb2a050cf040da4c7081f37b3c308f14d4d5bb89",
+    "checkout":"40a80676d4c0eecd6379e3fbb09f0d306f85d589",
     "provenance":{
-        "contracts":{"run_id":52850980960,"attempt":1,"job_id":163608283103,
-                     "artifact_id":18282977721,
-                     "digest":"sha256:c5ec529259ba40101bf4087bd5c4a5dbb9057bdf500d70fa5447eca1adb6e891",
+        "contracts":{"run_id":52875552328,"attempt":1,"job_id":163691331884,
+                     "artifact_id":18293172509,
+                     "digest":"sha256:11fad531af9d210f80f8c011aad0ece6e42c74063eb32bbd0fefa363629bc1c1",
                      "tests_run":1349},
     },
     "cells":{
@@ -1253,7 +1253,7 @@ def reviewed_uni_base_closure(index,trees):
           "publication_authorized":False,"closure_authorized":False}
     try:
         need(key in UNI_BASE_MODULE_TESTS and bool(spec),"unreviewed base mechanism")
-        need(UNI_BASE_REVIEW.get("checkout")=="bb2a050cf040da4c7081f37b3c308f14d4d5bb89",
+        need(UNI_BASE_REVIEW.get("checkout")=="40a80676d4c0eecd6379e3fbb09f0d306f85d589",
              "reviewed checkout changed")
         tree=trees.get("UNI",{}) if isinstance(trees,dict) else None
         need(isinstance(tree,dict),"missing UNI tree")
@@ -1261,10 +1261,10 @@ def reviewed_uni_base_closure(index,trees):
         need(all(tree.get(path)==blob for path,blob in blobs.items()),
              "reviewed mechanism or consumer blobs changed")
         receipt=UNI_BASE_REVIEW["provenance"]["contracts"]
-        need(receipt.get("run_id")==52850980960 and receipt.get("attempt")==1
-             and receipt.get("job_id")==163608283103
-             and receipt.get("artifact_id")==18282977721
-             and receipt.get("digest")=="sha256:c5ec529259ba40101bf4087bd5c4a5dbb9057bdf500d70fa5447eca1adb6e891"
+        need(receipt.get("run_id")==52875552328 and receipt.get("attempt")==1
+             and receipt.get("job_id")==163691331884
+             and receipt.get("artifact_id")==18293172509
+             and receipt.get("digest")=="sha256:11fad531af9d210f80f8c011aad0ece6e42c74063eb32bbd0fefa363629bc1c1"
              and receipt.get("tests_run")==1349
              and spec.get("module_tests")==UNI_BASE_MODULE_TESTS.get(key),
              "reviewed receipt provenance changed")
