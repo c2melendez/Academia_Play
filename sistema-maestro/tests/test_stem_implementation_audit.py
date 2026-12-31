@@ -3552,6 +3552,95 @@ class UniAuthorityCurrentClosureTests(unittest.TestCase):
         self.assertTrue(review["candidate_scope_review"]["closure_authorized"])
         self.assertFalse(a.uni_coordinator_integration({"AP": {}}, "c" * 40)["integrated"])
 
+
+class UniContinuityCurrentClosureTests(unittest.TestCase):
+    def fixture(self):
+        import implementation_audit as a
+        head = a.UNI_STEM06_CURRENT["checkout"]
+        tree = dict(a.UNI_STEM06_CURRENT["blobs"])
+        return a, head, tree
+
+    def test_exact_current_scope_receipt_and_witnesses(self):
+        a, head, tree = self.fixture()
+        cell = {"state": "PARCIAL", "head": head, "closure_authorized": False}
+        review = a.apply_uni_base_closure(cell, 6, {"UNI": tree})
+        self.assertTrue(cell["closure_authorized"])
+        self.assertEqual(cell["state"], "IMPLEMENTADO")
+        self.assertEqual(cell["missing_paths"], [])
+        self.assertEqual(head, "5edb6be58ded91a497667344e5825db3e22834ff")
+        self.assertEqual(review["status"], "IMPLEMENTATION_SCOPE_VERIFIED")
+        self.assertEqual(review["authority"], "REVIEWED_STEM_BASE_IMPLEMENTATION_ONLY")
+        self.assertEqual(review["scope"], "UNI_CONTINUIDAD_RAMA_CHECKPOINT_SIN_PROMOCION")
+        self.assertEqual(review["checkout"], head)
+        self.assertEqual(review["reviewed_checkout"], head)
+        self.assertEqual(review["reviewed_provenance"], {
+            "run_id": 52907050737, "attempt": 1, "job_id": 163795263393,
+            "artifact_id": 18306306842,
+            "digest": "sha256:1dd92bdaf6f44797519a4926955eca5de264479f692db4d1ef7631bfbe52849b",
+            "tests_run": 1349, "module_tests": 26})
+        self.assertEqual(a.UNI_STEM06_CURRENT["contracts"], review["reviewed_provenance"])
+        self.assertEqual(len(review["reviewed_tests"]), 26)
+        self.assertEqual(set(review["reviewed_tests"]), set(a.UNI_STEM06_CURRENT["tests"]))
+        self.assertIn("test_stem_branch_continuity.BranchContinuityTests.test_coordinator_stem_vigence_extension_is_compatible",
+                      review["reviewed_tests"])
+        self.assertIn("test_stem_branch_continuity.BranchContinuityTests.test_malformed_coordinator_stem_vigence_extension_fails_closed",
+                      review["reviewed_tests"])
+        self.assertIn("test_continuity.TestV41Operational.test_main_stem_vigence_checkpoint_is_accepted",
+                      review["reviewed_tests"])
+        self.assertIn("test_continuity.TestV41Operational.test_malformed_stem_vigence_checkpoint_is_rejected",
+                      review["reviewed_tests"])
+        self.assertEqual(cell["observed_blobs"], {f"UNI:{p}": b for p, b in tree.items()})
+        self.assertFalse(review["reuse_authorized"])
+        self.assertFalse(review["certification_transfer"])
+        self.assertFalse(review["publication_authorized"])
+        # Historical base pins remain intact and still require review at the newer tree.
+        self.assertEqual(a.UNI_BASE_REVIEW["cells"]["STEM-06"]["module_tests"], 22)
+        self.assertFalse(a.reviewed_uni_base_closure(6, {"UNI": tree})["closure_authorized"])
+
+    def test_missing_or_changed_scope_never_closes(self):
+        a, head, tree = self.fixture()
+        broken = dict(tree)
+        broken.pop(next(iter(broken)))
+        changed = dict(tree)
+        changed[next(iter(changed))] = "c" * 40
+        cases = [(None, head), (broken, head), (changed, head), (tree, "b" * 40)]
+        for current_tree, checkout in cases:
+            cell = {"state": "IMPLEMENTADO", "head": checkout, "closure_authorized": True}
+            a.apply_uni_base_closure(cell, 6, {"UNI": current_tree})
+            self.assertEqual(cell["state"], "PARCIAL")
+            self.assertFalse(cell["closure_authorized"])
+
+    def test_changed_receipt_blobs_or_witnesses_are_rejected(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        a, head, tree = self.fixture()
+        for field, value in (("run_id", 1), ("attempt", 2), ("job_id", 1), ("artifact_id", 1),
+                             ("digest", "sha256:" + "0" * 64), ("tests_run", 1345),
+                             ("module_tests", 25)):
+            spec = deepcopy(a.UNI_STEM06_CURRENT)
+            spec["contracts"][field] = value
+            with self.subTest(receipt=field), patch.object(a, "UNI_STEM06_CURRENT", spec):
+                self.assertFalse(a.reviewed_uni_stem06_current({"UNI": tree}, head)["closure_authorized"])
+        for field, value in (
+            ("tests", tuple("test_continuity.X.test_" + str(i) for i in range(26))),
+            ("tests", tuple(["unrelated"] * 26)),
+            ("test_results_sha256", "0" * 64),
+            ("blob_map_sha256", "0" * 64),
+            ("checkout", "b" * 40),
+        ):
+            spec = deepcopy(a.UNI_STEM06_CURRENT)
+            spec[field] = value
+            with self.subTest(spec=field), patch.object(a, "UNI_STEM06_CURRENT", spec):
+                self.assertFalse(a.reviewed_uni_stem06_current({"UNI": tree}, head)["closure_authorized"])
+        spec = deepcopy(a.UNI_STEM06_CURRENT)
+        spec["blobs"][next(iter(spec["blobs"]))] = "c" * 40
+        with patch.object(a, "UNI_STEM06_CURRENT", spec):
+            self.assertFalse(a.reviewed_uni_stem06_current({"UNI": tree}, head)["closure_authorized"])
+        self.assertFalse(a.reviewed_uni_stem06_current({}, head)["closure_authorized"])
+        self.assertFalse(a.reviewed_uni_stem06_current({"UNI": tree}, "b" * 40)["closure_authorized"])
+        self.assertEqual(len(a.UNI_STEM06_CURRENT["tests"]), 26)
+
+
 class UniMatrixConsumerIdentityTests(unittest.TestCase):
     def test_exact_consumer_and_rejection_of_coordinator_head(self):
         import implementation_audit as a

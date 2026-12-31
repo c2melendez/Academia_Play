@@ -2161,6 +2161,52 @@ UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"] = {
     ),
 }
 
+# Exact native contract receipt reviewed for the current STEM-06 continuity
+# scope. Historical base pins and test count remain preserved above.
+UNI_STEM06_CURRENT = {
+    "checkout": "5edb6be58ded91a497667344e5825db3e22834ff",
+    "contracts": {"run_id": 52907050737, "attempt": 1, "job_id": 163795263393,
+                  "artifact_id": 18306306842,
+                  "digest": "sha256:1dd92bdaf6f44797519a4926955eca5de264479f692db4d1ef7631bfbe52849b",
+                  "tests_run": 1349, "module_tests": 26},
+    "blobs": {
+        "sistema-maestro/scripts/branch_continuity.py": "2b77c4f2e89ab20f6da558eca518f4a0f406ec55",
+        "sistema-maestro/scripts/provider_evidence.py": "6293f4d4c6033ccb495d097eaa517f4189a55675",
+        "sistema-maestro/tests/test_stem_branch_continuity.py": "6c6bcfe937e3d817578467850b3bf72fdcf44421",
+        "sistema-maestro/tests/test_continuity.py": "acc2e8f2b727537e355597b84f7e1d3b680082ec",
+    },
+    "blob_map_sha256": "4ff89adb7699cd399d217d50aa2d650d9c46485785d276a3013ff002f7cc031f",
+    "tests": (
+        "test_continuity.TestV41Operational.test_checkpoint_rejects_missing_render_id",
+        "test_continuity.TestV41Operational.test_design_approval_requires_revision",
+        "test_continuity.TestV41Operational.test_human_certification_not_automatic",
+        "test_continuity.TestV41Operational.test_invalid_event_level",
+        "test_continuity.TestV41Operational.test_lab_not_applicable_needs_reason",
+        "test_continuity.TestV41Operational.test_main_stem_vigence_checkpoint_is_accepted",
+        "test_continuity.TestV41Operational.test_malformed_stem_vigence_checkpoint_is_rejected",
+        "test_continuity.TestV41Operational.test_manual_a11y_pass_needs_reviewer",
+        "test_continuity.TestV41Operational.test_oracle_not_applicable_disallowed",
+        "test_continuity.TestV41Operational.test_valid_continuity",
+        "test_continuity.TestV41Operational.test_valid_event",
+        "test_stem_branch_continuity.BranchContinuityTests.test_aligned_history_distinct_checkpoints",
+        "test_stem_branch_continuity.BranchContinuityTests.test_coordinator_stem_vigence_extension_is_compatible",
+        "test_stem_branch_continuity.BranchContinuityTests.test_foreign_checkpoint_rejected",
+        "test_stem_branch_continuity.BranchContinuityTests.test_incomplete_run_page_rejected",
+        "test_stem_branch_continuity.BranchContinuityTests.test_latest_failure_not_hidden",
+        "test_stem_branch_continuity.BranchContinuityTests.test_malformed_coordinator_stem_vigence_extension_fails_closed",
+        "test_stem_branch_continuity.BranchContinuityTests.test_moving_head_not_certified",
+        "test_stem_branch_continuity.BranchContinuityTests.test_one_missing_main_commit",
+        "test_stem_branch_continuity.BranchContinuityTests.test_pr_success_not_exact_checkout",
+        "test_stem_branch_continuity.UniMacroTests.test_current_revocation_changes_selection_without_promotion",
+        "test_stem_branch_continuity.UniMacroTests.test_duplicate_scope_and_invalid_approval_fail_closed",
+        "test_stem_branch_continuity.UniMacroTests.test_git_blob_against_independent_git_hash_object",
+        "test_stem_branch_continuity.UniMacroTests.test_pinned_provider_blob_and_missing_evidence",
+        "test_stem_branch_continuity.UniMacroTests.test_proposed_modules_are_not_approved_competency_denominator",
+        "test_stem_branch_continuity.UniMacroTests.test_same_name_different_design_and_renamed_branch_do_not_inherit",
+    ),
+    "test_results_sha256": "00b5ca769851b48bdd41830a45e1a0928df2ce421734658768643f2f80b01e25",
+}
+
 
 def uni_stem01_record_equivalence(get, baseline, head, tree):
     """Prove a record-only successor; never authorize general evidence reuse."""
@@ -2278,6 +2324,54 @@ def reviewed_uni_stem01_current(trees,head,contract):
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
 
+def reviewed_uni_stem06_current(trees,head):
+    spec=UNI_STEM06_CURRENT
+    base={"authority":"REVIEWED_STEM_BASE_IMPLEMENTATION_ONLY","stem":"STEM-06",
+          "scope":"UNI_CONTINUIDAD_RAMA_CHECKPOINT_SIN_PROMOCION",
+          "closure_authorized":False,"reuse_authorized":False,
+          "certification_transfer":False,"publication_authorized":False}
+    try:
+        need(isinstance(head,str) and SHA.fullmatch(head),"invalid UNI STEM-06 checkout")
+        need(head==spec["checkout"],"UNI STEM-06 checkout requires review")
+        tree=trees.get("UNI",{}) if isinstance(trees,dict) else None
+        need(isinstance(tree,dict),"missing UNI tree")
+        pins=spec["blobs"]
+        required={"sistema-maestro/scripts/branch_continuity.py",
+                  "sistema-maestro/scripts/provider_evidence.py",
+                  "sistema-maestro/tests/test_stem_branch_continuity.py",
+                  "sistema-maestro/tests/test_continuity.py"}
+        need(isinstance(pins,dict) and set(pins)==required
+             and all(isinstance(v,str) and SHA.fullmatch(v) for v in pins.values()),
+             "UNI STEM-06 reviewed blob inventory changed")
+        need(hashlib.sha256(json.dumps(pins,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+             ==spec["blob_map_sha256"]
+             =="4ff89adb7699cd399d217d50aa2d650d9c46485785d276a3013ff002f7cc031f",
+             "UNI STEM-06 reviewed blob fingerprint changed")
+        need(all(tree.get(p)==b for p,b in pins.items()),
+             "UNI STEM-06 continuity or consumer blobs changed")
+        need(spec["contracts"]=={
+            "run_id":52907050737,"attempt":1,"job_id":163795263393,"artifact_id":18306306842,
+            "digest":"sha256:1dd92bdaf6f44797519a4926955eca5de264479f692db4d1ef7631bfbe52849b",
+            "tests_run":1349,"module_tests":26},"UNI STEM-06 receipt identity changed")
+        tests=spec["tests"]
+        test_results={t:"OK" for t in tests}
+        need(isinstance(tests,(list,tuple)) and len(test_results)==26
+             and all(isinstance(t,str) and
+                     t.startswith(("test_stem_branch_continuity.","test_continuity."))
+                     for t in tests)
+             and hashlib.sha256(json.dumps(test_results,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+                 ==spec["test_results_sha256"]
+                 =="00b5ca769851b48bdd41830a45e1a0928df2ce421734658768643f2f80b01e25",
+             "UNI STEM-06 reviewed test inventory changed")
+        return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
+                     "checkout":head,"reviewed_checkout":spec["checkout"],
+                     "reviewed_provenance":dict(spec["contracts"]),
+                     "reviewed_tests":list(tests),"reviewed_blobs":dict(pins),
+                     "limits":"Exact branch and checkpoint continuity scope only; checkpoint, PR and publication reconciliation, full causal boundary, product PASS and reuse remain unverified. Revalidate on mechanism, consumer, test or receipt change."}
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
+
+
 def reviewed_uni_base_closure(index,trees):
     key=f"STEM-{index:02d}"
     spec=UNI_BASE_REVIEW["cells"].get(key,{})
@@ -2311,8 +2405,12 @@ def reviewed_uni_base_closure(index,trees):
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
 def apply_uni_base_closure(cell,index,trees,contract_review=None,coordinator_review=None):
-    review=(reviewed_uni_stem01_current(trees,cell.get("head"),contract_review)
-            if index==1 else reviewed_uni_base_closure(index,trees))
+    if index==1:
+        review=reviewed_uni_stem01_current(trees,cell.get("head"),contract_review)
+    elif index==6:
+        review=reviewed_uni_stem06_current(trees,cell.get("head"))
+    else:
+        review=reviewed_uni_base_closure(index,trees)
     if index==1 and review["closure_authorized"]:
         coordinator=coordinator_review if isinstance(coordinator_review,dict) else {}
         if not (coordinator.get("integrated") is True
@@ -2327,6 +2425,10 @@ def apply_uni_base_closure(cell,index,trees,contract_review=None,coordinator_rev
         cell["state"]="PARCIAL"
         cell["closure_authorized"]=False
         cell["next_action"]="Revalidar autoridad y recibo del consumidor exacto; conservar el historial"
+    if index==6 and not review["closure_authorized"]:
+        cell["state"]="PARCIAL"
+        cell["closure_authorized"]=False
+        cell["next_action"]="Revalidar continuidad de rama y recibo del consumidor exacto; conservar el historial"
     cell["evidence"]=review
     if review["closure_authorized"]:
         cell["state"]="IMPLEMENTADO"
