@@ -861,3 +861,9 @@ La proyección automática del HTML `qa/stem/Auditoria-STEM-UNI-ADM-SCI.html` qu
 - **H-24-UNI-RECORD-SUCCESSOR (nuevo, corregido):** STEM-06 exigía cabeza idéntica, de modo que registrar un corte invalidaba la celda registrada; ahora acepta solo sucesores de registro verificados. Las notas de continuidad admitidas son `STEM-01..15 UNI`.
 - **H-25-UNI-COORDINATOR-STALE-PINS (nuevo, abierto):** STEM-04 y STEM-09/10/11/13/14/15 siguen fijados a `337bac4`. Blobs cambiados: `mm110_closure_inventory.py` (+423 líneas) y su prueba (04, 10, 14); `mm110_acceptance_receipts.py` (+80) y su prueba (09, 11); `uni_receipts.py` y su prueba (09); `branch_continuity.py` y su prueba (13, 15). Son cambios sustantivos: requieren revisión del coordinador por celda con sus pruebas de módulo en el recibo actual; no se repinan por nombre ni por la copia local.
 - **H-16** (7.11 sin fuente) y **H-17** (PR #23 en borrador; #384 y #385 abiertos sobre `implementation_audit.py`) siguen abiertos.
+
+## Declaración formal H-16 · 2026-12-31T05:30Z · UNI
+
+- H-16 (planificador 7.11 UNI sin fuente): búsqueda exhaustiva en ambas ramas, workflows, historia e índice. No se localizó archivo, versión ni huella canónica denominada planificador 7.11. El 7.11 de PROMPT_MAESTRO_STEM.md es específico de ADM. pace.py (blob b1f1ab0c) es diagnóstico/SAC de STEM-08. branch_continuity.py contiene uni_work_selection y usa pace.summarize, pero no declara versión 7.11.
+- Decisión formal: H-16 ABIERTA con causa identificada. No se crea planificador paralelo. pace.py conserva su función STEM-08/SAC.
+- Estado: ABIERTA (causa documentada). Sin PASS, REUSE ni publicación.
