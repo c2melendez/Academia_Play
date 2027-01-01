@@ -21,6 +21,13 @@ Lectura documental. Contrastar con la revisión actual. No otorga aceptación, P
 - Cambio respecto del corte anterior: avance neto cero. Se recuperaron las ramas/HEADs reales y se descartaron PR 385/384 como sucesores vigentes; no se integraron ni relanzaron.
 - Dependencias contrastadas: auditor, continuidad, recibos, fichas y rama curricular. H-14/H-25 conservan residuales; sin PASS, REUSE, publicación ni despliegue.
 
+## Reconciliación integrada · 2027-01-01T17:26Z · UN-05
+
+- Coordinador integrado `main@cd15c0acd980d4c34896739afff1150c3d3c598e`; consumidor integrado `curriculum/mm110@ed43668a84b3883aaf052da4954b891ba2a7415f`.
+- PR #427 integrada en main y PR #428 integrada en curriculum/mm110 mediante squash.
+- Auditor previo: 75 pares, 15 celdas UNI observadas; vigencia sin cambio.
+- Cambio respecto del corte anterior: avance neto 0. Sin PASS, REUSE, despacho, publicación o despliegue.
+
 
 ## Continuidad UNI · 2026-12-30 · STEM-05
 
