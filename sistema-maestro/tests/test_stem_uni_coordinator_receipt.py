@@ -249,7 +249,7 @@ class RecordSuccessorTests(unittest.TestCase):
         self.assertEqual(rows["sistema-maestro/stem/uni_receipts.py"][1],
                          "0f50710f4a635f4ad6eec58ff500d50670b25daf")
         self.assertEqual(rows["sistema-maestro/stem/implementation_audit.py"][1],
-                         "b94c4c388ee1aa84e2a73796fa5d02a0b971e22a")
+                         "ccfe3afb68a2d9ce09ed9131c609727ece24a2ba")
         tree = {p: b for p, (_, b) in rows.items()}
         out = a.uni_dependency_boundary(tree, {}, HEAD, list(rows))
         self.assertEqual(out["unreviewed_changes"], [])
