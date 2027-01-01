@@ -1,6 +1,14 @@
 # STEM-05 — prevalidación en sombra
 Usar `python sistema-maestro/stem/frontend_evidence.py`. Captura de cuatro jobs de los PR STEM-04, con extractos estrictamente seleccionados de los logs y workflows congelados. Distingue head_sha de Actions del checkout real observado en git, registra imagen, versión, Node, npm, hash de lockfile, fases, resultados y controles exclusivos. No presume que el SHA de PR es el checkout. Diferencia observable: RUN; coincidencia observable: REVIEW, nunca REUSE. No se cancela ni modifica ningún gate. Para pasar a reutilización operativa se requiere evidencia completa verificable, igualdad de insumos efectivos y criterios, artefactos y política de invalidación, además de una integración que preserve checks exclusivos. El snapshot histórico no es autorización de despacho ni evidencia de producción.
 
+## Corte de continuidad · 2027-01-01T08:26Z · UN-05
+
+- Coordinador `main@4edf89f674b26a2af7baefa0eb22751ed2613b47`; consumidor `curriculum/mm110@350c19849954935868920acf330b7dc45e060cfd`.
+- E1 local: `python sistema-maestro/stem/implementation_audit.py` exit 0; JSON `/tmp/stem-audit.json` con `errors={}` y 75 pares; `policy_sentinel.py` exit 0 sobre 76 archivos, 94 hallazgos heurísticos conservados como REVIEW y sin reparación aplicada.
+- Estado observado UN-05: IMPLEMENTADO; vigencia REVALIDACIÓN PENDIENTE. Cambio respecto del corte anterior: avance neto cero; la ejecución actual confirmó la identidad de rama/SHA y dejó pendiente la proyección externa.
+- Dependencias contrastadas: continuidad, auditor, recibo UNI, fichas y SHAs coordinador/consumidor. No se acreditó PASS, REUSE, publicación ni despacho.
+- Bloqueos: proyección `desafio-gramatical/qa/stem/Auditoria-STEM-UNI-ADM-SCI.html` pendiente; PR 385 y 384 abiertas pero atrás de los HEAD observados. Próxima acción: conservar el corte y completar únicamente cambios afectados por recibos vigentes.
+
 ## Evolución aprobada 2026-12-14
 Extender observadores, planificadores e índices existentes conforme [VIGENCIA-STEM-001](v2.2/PROMPT_MAESTRO.md) y [corte](CORTE_2026-12-14.md). Dos dimensiones de implementación y vigencia; grafo transitivo, baseline y HEAD separados, recibo auténtico y autoridad, CAS, invalidación selectiva y pruebas de transiciones iguales para los cinco repositorios. No emitir REUSE ni nuevos estados en enums anteriores sin migración probada. Política aprobada, mecanismo pendiente de integración y validación.
 
