@@ -2673,9 +2673,9 @@ UNI_BOUNDARY_OBSERVED = {
     "sistema-maestro/scripts/branch_continuity.py":
         ("MM-110 continuity and SAC work selection", "2b77c4f2e89ab20f6da558eca518f4a0f406ec55"),
     "sistema-maestro/stem/implementation_audit.py":
-        # 3d27abd0 -> b94c4c38 reviewed 2026-12-31: consumer-local review pins only;
-        # it is not the coordinator reader and its matrix is not adjudicated here.
-        ("divergent local auditor copy", "b94c4c388ee1aa84e2a73796fa5d02a0b971e22a"),
+        # 3d27abd0 -> b94c4c38 -> ccfe3afb reviewed 2026-12-31 (H-14): the consumer
+        # copy was reconciled to this coordinator auditor; H-14 rebaseline PR.
+        ("reconciled local auditor copy", "ccfe3afb68a2d9ce09ed9131c609727ece24a2ba"),
     "sistema-maestro/stem/policy_sentinel.py":
         ("divergent local policy sentinel copy", "831ecc00f35cdf21025447b6f462cc3c7e7397f2"),
 }
