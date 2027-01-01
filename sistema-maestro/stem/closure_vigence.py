@@ -214,8 +214,8 @@ def valid_record(record, cell):
             and record.get("origin") in ("REVIEWED_HISTORICAL_AUDIT", "NATIVE_SCOPE_REVIEW"))
 
 
-# STEM-01/06/07 UNI successor review 2026-12-31 (exact curriculum/mm110 checkout).
-UNI_SUCCESSOR_BASELINE="5edb6be58ded91a497667344e5825db3e22834ff"
+# STEM-01/06/07 UNI successor review 2027-01-01 (exact curriculum/mm110 checkout 3cfbe3f).
+UNI_SUCCESSOR_BASELINE="3cfbe3ff85795bfda1677f3506905eeaa901b604"
 
 
 def record_successor(evidence,head,baseline):
@@ -321,10 +321,10 @@ def native_record(cell, coordinator_head, heads):
                   and all(isinstance(t,str) and t.startswith("test_stem_mm110_inventory.") for t in tests)
                   and hashlib.sha256(json.dumps({t:"OK" for t in tests},sort_keys=True,
                       separators=(",",":")).encode()).hexdigest()=="921474e5613840664ccbf4282467d10609af1bfe3800532cd410f1110c9683e6"
-                  and receipt=={"run_id":52907050737,"attempt":1,"job_id":163795263393,
-                      "artifact_id":18306306842,
-                      "digest":"sha256:1dd92bdaf6f44797519a4926955eca5de264479f692db4d1ef7631bfbe52849b",
-                      "tests_run":1349,"module_tests":19})
+                  and receipt=={"run_id":53077001035,"attempt":1,"job_id":164357614201,
+                      "artifact_id":18376618450,
+                      "digest":"sha256:d36fa92cadfe989be8583ccbc14bc5382327cf5e8f08809dcfc376a231265b3c",
+                      "tests_run":1516,"module_tests":19})
     elif stem == "STEM-06" and cell["repository"] == AP:
         pins=evidence.get("reviewed_blobs") or {}
         tests=evidence.get("reviewed_tests") or []
@@ -354,10 +354,10 @@ def native_record(cell, coordinator_head, heads):
                   and all(isinstance(t,str) and t.startswith(("test_stem_branch_continuity.","test_continuity.")) for t in tests)
                   and hashlib.sha256(json.dumps({t:"OK" for t in tests},sort_keys=True,
                       separators=(",",":")).encode()).hexdigest()=="00b5ca769851b48bdd41830a45e1a0928df2ce421734658768643f2f80b01e25"
-                  and receipt=={"run_id":52907050737,"attempt":1,"job_id":163795263393,
-                      "artifact_id":18306306842,
-                      "digest":"sha256:1dd92bdaf6f44797519a4926955eca5de264479f692db4d1ef7631bfbe52849b",
-                      "tests_run":1349,"module_tests":26})
+                  and receipt=={"run_id":53077001035,"attempt":1,"job_id":164357614201,
+                      "artifact_id":18376618450,
+                      "digest":"sha256:d36fa92cadfe989be8583ccbc14bc5382327cf5e8f08809dcfc376a231265b3c",
+                      "tests_run":1516,"module_tests":26})
     elif stem == "STEM-01":
         accepted = (evidence.get("status") == "INTEROPERABILITY_VERIFIED"
                     and evidence.get("authority") == "STEM_01_INTEROPERABILITY_ONLY_NO_PRODUCT_PASS"
