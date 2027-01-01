@@ -14,6 +14,13 @@ Usar `python sistema-maestro/stem/frontend_evidence.py`. Captura de cuatro jobs 
 Lectura documental. Contrastar con la revisión actual. No otorga aceptación, PASS ni REUSE. Registrar los hallazgos fuera de este bloque.
 <!-- /stem-sync:v1 -->
 
+## Corte de continuidad · 2027-01-01T08:26Z · UN-05
+
+- Coordinador `main@4edf89f674b26a2af7baefa0eb22751ed2613b47`; consumidor `curriculum/mm110@350c19849954935868920acf330b7dc45e060cfd`.
+- E1 local: `python sistema-maestro/stem/implementation_audit.py` exit 0; JSON `/tmp/stem-audit.json` con `errors={}` y 75 pares. Estado observado UN-05: IMPLEMENTADO; vigencia REVALIDACIÓN PENDIENTE.
+- Cambio respecto del corte anterior: avance neto cero. Se recuperaron las ramas/HEADs reales y se descartaron PR 385/384 como sucesores vigentes; no se integraron ni relanzaron.
+- Dependencias contrastadas: auditor, continuidad, recibos, fichas y rama curricular. H-14/H-25 conservan residuales; sin PASS, REUSE, publicación ni despliegue.
+
 
 ## Continuidad UNI · 2026-12-30 · STEM-05
 
