@@ -9,6 +9,30 @@ Usar `python sistema-maestro/stem/frontend_evidence.py`. Captura de cuatro jobs 
 - Dependencias contrastadas: continuidad, auditor, recibo UNI, fichas y SHAs coordinador/consumidor. No se acreditó PASS, REUSE, publicación ni despacho.
 - Bloqueos: proyección `desafio-gramatical/qa/stem/Auditoria-STEM-UNI-ADM-SCI.html` pendiente; PR 385 y 384 abiertas pero atrás de los HEAD observados. Próxima acción: conservar el corte y completar únicamente cambios afectados por recibos vigentes.
 
+## Reconciliación integrada · 2027-01-01T17:26Z · UN-05
+
+- Coordinador integrado `main@cd15c0acd980d4c34896739afff1150c3d3c598e`; consumidor integrado `curriculum/mm110@ed43668a84b3883aaf052da4954b891ba2a7415f`.
+- PR #427 integrada en main y PR #428 integrada en curriculum/mm110 mediante squash; ambas eran registros de continuidad.
+- Auditor previo: 75 pares, 15 celdas UNI observadas; vigencia sin cambio respecto del corte 08:26Z.
+- Cambio respecto del corte anterior: avance neto 0; nuevos SHAs son integración documental y no reabren mecanismos.
+- Sin PASS, REUSE, despacho, publicación o despliegue. Consolidado externo pendiente de proyección.
+
+## Discrepancia H-27 · 2027-01-01T17:28Z · UN-05
+
+- Auditor exacto con main `cd15c0a` y consumidor `ed43668`: STEM-05 queda PARCIAL, junto con STEM-01/06/07.
+- Corte previo 08:26Z reportó 15 celdas UNI IMPLEMENTADO; el corte 17:28Z reporta 11 en el árbol integrado actual.
+- Evidencia: auditor `/tmp/stem-audit-final.json`, `errors={}`, 75 pares. No se atribuye regresión pedagógica ni PASS.
+- Consolidado externo observado solo con curriculum `350c198`; no verifica cd15c0a ni ed43668.
+- Estado nativo de la causa: DETECTADA, recomendación ABIERTA. Próxima acción: recuperar PR #429, su Contracts y ejecutar únicamente las obligaciones afectadas por los nuevos HEADs.
+
+## Revalidación exacta H-27 · 2027-01-01T18:02Z · UN-05
+
+- Coordinador `main@cd15c0acd980d4c34896739afff1150c3d3c598e`; consumidor `curriculum/mm110@e0bb3cd72d55c5dd4606647bf0508d26adc2f480`.
+- Auditor local exacto: 75 pares; matriz UNI 3 IMPLEMENTADO, 69 PARCIAL/PENDIENTE/NO_VERIFICADO.
+- Cambio observado desde el corte 17:28Z: la implementación UNI cayó de 12 a 3 celdas. Es discrepancia de auditor/recibo, no PASS de producto ni regresión pedagógica demostrada.
+- Runs post-merge equivalentes: contract 53177165276, PostgreSQL 53177165202 y browser 53177165135 sobre e0bb3cd; no relanzar.
+- Próxima acción: mantener H-27 DETECTADA/ABIERTA, recuperar pruebas completas y corregir solo el instrumento/recepción responsable.
+
 ## Evolución aprobada 2026-12-14
 Extender observadores, planificadores e índices existentes conforme [VIGENCIA-STEM-001](v2.2/PROMPT_MAESTRO.md) y [corte](CORTE_2026-12-14.md). Dos dimensiones de implementación y vigencia; grafo transitivo, baseline y HEAD separados, recibo auténtico y autoridad, CAS, invalidación selectiva y pruebas de transiciones iguales para los cinco repositorios. No emitir REUSE ni nuevos estados en enums anteriores sin migración probada. Política aprobada, mecanismo pendiente de integración y validación.
 
