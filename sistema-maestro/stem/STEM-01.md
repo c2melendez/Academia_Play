@@ -29,7 +29,7 @@ Autoridad: observación técnica únicamente. No concede PASS, REUSE, aceptació
 |---|---|---|---|
 | Ejecutor UNI | `PROMPT_EJECUTOR_REPOSITORIO.md` | `0103869a6bfd5b0091a0ace0cc65ea27c1ee24f7` | Entrada del consumidor curricular. |
 | Directiva STEM | `sistema-maestro/stem/DIRECTIVA.md` | `2febdafec6d3988d66997a341399711656bad6e0` | Directiva de autoridad STEM. |
-| Planificador | `sistema-maestro/stem/pace.py` | `b1f1ab0c195d565b355eccb407c5b22665915333` | Planificador 7.11 de impacto. |
+| Planificador | `sistema-maestro/stem/pace.py` | `b1f1ab0c195d565b355eccb407c5b22665915333` | Diagnóstico/SAC STEM-08; no es planificador 7.11 (ver H-16). |
 | Prompt Maestro STEM | `sistema-maestro/stem/PROMPT_MAESTRO_STEM.md` | `6023acff082de404bb2eedd234bea9c3b0c3f95a` | Prompt maestro coordinador. |
 | Maestro coordinador | `sistema-maestro/PROMPT_MAESTRO.md` | `eae0d080764af03d3795071df7462c8cdb7fa386` | Autoridad coordinadora. |
 | Constitución | `sistema-maestro/CONSTITUCION.md` | `5f5f6352b97dc269071190424a623dcb92c7342c` | Precedencia, permisos, invariantes. |
@@ -40,7 +40,7 @@ Autoridad: observación técnica únicamente. No concede PASS, REUSE, aceptació
 
 - **Propietario**: decisiones curriculares, aceptación docente/empírica, autorización de publicación.
 - **Coordinador (main)**: PROMPT_MAESTRO_STEM, contratos, perfiles canónicos, índice STEM.
-- **Sistema Maestro (Academia_Play)**: continuidad, validadores, recibos, planificador 7.11.
+- **Sistema Maestro (Academia_Play)**: continuidad, validadores, recibos y `pace.py` (diagnóstico/SAC STEM-08). El planificador 7.11 existe solo en ADM; UNI no tiene planificador 7.11.
 - **Rama curricular (curriculum/mm110)**: consumidor UNI, implementación curricular, recibos nativos.
 - **Consumidores**: Play, SIM, LITE, PLUS — cada uno con su propio alcance.
 
@@ -884,3 +884,18 @@ La proyección automática del HTML `qa/stem/Auditoria-STEM-UNI-ADM-SCI.html` qu
 - Estados observados (matriz 75 de main): 3 IMPLEMENTADO, 69 PARCIAL, 2 PENDIENTE, 1 NO_VERIFICADO. Las celdas PARCIAL permanecen PARCIAL; la conciliación no concede PASS, REUSE, despacho ni publicación.
 - Estado de causa H-14: `VERIFICADA_EN_ALCANCE` (conciliación y rebaseline integradas y observadas en QA). Se conserva `boundary_complete=false`; no se amplía la causalidad transitiva general.
 - Residuales: H-16 ABIERTA (no existe planificador UNI 7.11); H-17 ABIERTA (PR #23 sigue draft y conflicting).
+
+## Revisión H-16 y H-17 · 2027-01-01T01:30Z · UNI
+
+- Corte `2027-01-01T01:30Z`. Coordinador `main@9b72dc5031e47c93920434df7257c99ed7466f89`; consumidor `curriculum/mm110@592935c5203fe5e1e595cd43d2cd439200144b82`.
+- **H-16 · búsqueda del planificador UNI 7.11:** no existe fuente canónica UNI 7.11. La búsqueda en árboles, ramas remotas e historial de `Academia_Play`, `desafio-gramatical`, `academia-paa-phuma`, `precision-lab-lite` y `precision-lab-plus` encuentra `7.11` solo como revisión de criterios ADM: `desafio-gramatical/qa/certification/rdg/criterion-impact.mjs` (blob `c7ea98ebb39c0b661c3ad169e8368bbc182d3bd2`; «advisory planning with the existing 7.11 assembler»), `academia-paa-phuma/qa/certification/criterion-impact.mjs`, `desafio-gramatical/qa/certification/rdg/adjudication.mjs` y `academia-paa-phuma/.github/scripts/stem_audit.py`. `PROMPT_MAESTRO_STEM.md` y `PHUMA_PAIR_MASTER.md` declaran 7.11 exclusivo de ADM y «No modifica SCI/UNI ni gates». Ningún archivo `planner`, `planificador` o `scheduler` existe en Academia_Play.
+- Instrumentos UNI vigentes: `sistema-maestro/stem/pace.py` (blob `b1f1ab0c`, diagnóstico/SAC STEM-08), `sistema-maestro/scripts/branch_continuity.py` (`uni_work_selection`, STEM-13) y `sistema-maestro/scripts/mm110_closure_inventory.py` (selección por impacto, STEM-10/14). No se crea planificador paralelo ni se rebautiza `pace.py`.
+- Corrección documental: la tabla §2 etiquetaba `pace.py` como «Planificador 7.11 de impacto» y atribuía al Sistema Maestro el «planificador 7.11». Se corrige a diagnóstico/SAC STEM-08 y se aclara que 7.11 es solo ADM. H-16 se reclasifica como `ACLARADA — 7.11 es ADM; no aplica planificador UNI 7.11`.
+- **H-17 · resolución de PR #23 sin fusión en bloque:** PR #23 sigue `OPEN`/draft, `mergeable CONFLICTING`, head `curriculum/mm110@592935c`, base `main@0a59a638`, 457 archivos (416 añadidos, 41 modificados; 156.636 adiciones). Su cabeza es la rama curricular completa: fusionarlo copiaría el producto y 1.300+ commits sobre el coordinador. Plan acordado:
+  1. Mantener #23 sin fusionar ni resolver el conflicto masivo. Cada cambio compartido entra por PR separado desde la rama dueña.
+  2. Ya conciliados (mismo blob en ambas ramas): `adm_evidence.py`, `runner_evidence.py`, `s19_recovery.py`, `pace.py`, `schemas/continuity.schema.json` y sus pruebas. `implementation_audit.py` quedó conciliado en #419/#420; la única diferencia actual es la línea de pin de frontera en main. No requieren más porte desde #23.
+  3. Dueño `main` (coordinación): `.github/workflows/academia-play-contracts.yml`, `PROMPT_MAESTRO.md`, `AGENTS.md`, `RUNBOOK.md`, `README.md`, `PROMPT_EJECUTOR_REPOSITORIO.md`, `infra/*`, `render.yaml`, `EVIDENCE_REGISTER.md`, `build_contracts.py`, `validate_academia_play.py`, `mm110_inventory.py`, `workflow_overlap.py`, `continuity.json`, fichas `STEM-*.md` de coordinación y sus pruebas. Main conserva su versión; toda mejora se propone en PR propio sobre `main` con pruebas.
+  4. Dueño `curriculum/mm110` (consumidor, fijado en la frontera UNI): `policy_sentinel.py`, `branch_continuity.py`, `uni_receipts.py`, `mm110_acceptance_receipts.py`. Cambios futuros: PR en curriculum y rebaseline de `UNI_BOUNDARY_OBSERVED` en main, como #420.
+  5. Solo curriculares (416 añadidos): `sistema-maestro/scripts/mm110_*`, pruebas `mm110`/`test_stem_*`, `sistema-maestro/pilot/*`, `sistema-maestro/docs/*`, workflows `f01-browser.yml`, `f01-postgres-qa.yml`, `mm110-pages-docente.yml`, `uni-docente-container.yml`, `infra/sql/*`, `Dockerfile.uni-docente*`, `REVISAR_MM110.cmd`. Se quedan en `curriculum/mm110`; main no los incorpora salvo lector mínimo solicitado con prueba propia.
+  6. Cierre de #23: queda registrado el plan; si el propietario lo confirma, se cierra como superseded conservando historial. No se usa merge, rebase ni squash de #23.
+- Límites: sin PASS, REUSE, despacho ni publicación; celdas PARCIAL permanecen PARCIAL.
