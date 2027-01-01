@@ -3472,15 +3472,15 @@ class UniAuthorityCurrentClosureTests(unittest.TestCase):
         review = a.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract, {"integrated": True, "head": "c" * 40})
         self.assertTrue(cell["closure_authorized"])
         self.assertEqual(cell["state"], "IMPLEMENTADO")
-        self.assertEqual(head, "5edb6be58ded91a497667344e5825db3e22834ff")
+        self.assertEqual(head, "3cfbe3ff85795bfda1677f3506905eeaa901b604")
         self.assertEqual(review["checkout"], head)
         self.assertEqual(review["reviewed_checkout"], head)
         self.assertIsNone(review["record_equivalence"])
         self.assertEqual(review["reviewed_provenance"], {
-            "run_id": 52907050737, "attempt": 1, "job_id": 163795263393,
-            "artifact_id": 18306306842,
-            "digest": "sha256:1dd92bdaf6f44797519a4926955eca5de264479f692db4d1ef7631bfbe52849b",
-            "tests_run": 1349})
+            "run_id": 53077001035, "attempt": 1, "job_id": 164357614201,
+            "artifact_id": 18376618450,
+            "digest": "sha256:d36fa92cadfe989be8583ccbc14bc5382327cf5e8f08809dcfc376a231265b3c",
+            "tests_run": 1516})
         self.assertEqual(
             a.UNI_BASE_REVIEW["cells"]["STEM-01"]["current_scope"]["contracts"],
             review["reviewed_provenance"])
@@ -3567,17 +3567,17 @@ class UniContinuityCurrentClosureTests(unittest.TestCase):
         self.assertTrue(cell["closure_authorized"])
         self.assertEqual(cell["state"], "IMPLEMENTADO")
         self.assertEqual(cell["missing_paths"], [])
-        self.assertEqual(head, "5edb6be58ded91a497667344e5825db3e22834ff")
+        self.assertEqual(head, "3cfbe3ff85795bfda1677f3506905eeaa901b604")
         self.assertEqual(review["status"], "IMPLEMENTATION_SCOPE_VERIFIED")
         self.assertEqual(review["authority"], "REVIEWED_STEM_BASE_IMPLEMENTATION_ONLY")
         self.assertEqual(review["scope"], "UNI_CONTINUIDAD_RAMA_CHECKPOINT_SIN_PROMOCION")
         self.assertEqual(review["checkout"], head)
         self.assertEqual(review["reviewed_checkout"], head)
         self.assertEqual(review["reviewed_provenance"], {
-            "run_id": 52907050737, "attempt": 1, "job_id": 163795263393,
-            "artifact_id": 18306306842,
-            "digest": "sha256:1dd92bdaf6f44797519a4926955eca5de264479f692db4d1ef7631bfbe52849b",
-            "tests_run": 1349, "module_tests": 26})
+            "run_id": 53077001035, "attempt": 1, "job_id": 164357614201,
+            "artifact_id": 18376618450,
+            "digest": "sha256:d36fa92cadfe989be8583ccbc14bc5382327cf5e8f08809dcfc376a231265b3c",
+            "tests_run": 1516, "module_tests": 26})
         self.assertEqual(a.UNI_STEM06_CURRENT["contracts"], review["reviewed_provenance"])
         self.assertEqual(len(review["reviewed_tests"]), 26)
         self.assertEqual(set(review["reviewed_tests"]), set(a.UNI_STEM06_CURRENT["tests"]))
@@ -3805,3 +3805,61 @@ class UniStem07RecordEquivalenceTests(unittest.TestCase):
         corrupt=dict(tree); corrupt[next(iter(corrupt))]="c"*40
         self.assertFalse(audit.reviewed_uni_stem07_current(
             corrupt,head,contract)["closure_authorized"])
+
+
+class UniH25CellReviewTests(unittest.TestCase):
+    """H-25: coordinator cell pins aligned to the exact 3cfbe3f receipt."""
+
+    HEAD = "3cfbe3ff85795bfda1677f3506905eeaa901b604"
+
+    def tree(self):
+        import implementation_audit as a
+        blobs = {}
+        for key in ("STEM-09", "STEM-10", "STEM-11", "STEM-12", "STEM-13", "STEM-14", "STEM-15"):
+            blobs.update(a.UNI_EXTENDED_REVIEW["cells"][key]["blobs"])
+        blobs.update(a.UNI_BASE_REVIEW["cells"]["STEM-04"]["blobs"])
+        return {"UNI": blobs}
+
+    def test_extended_and_base_cells_verified_on_exact_head(self):
+        import implementation_audit as a
+        tree = self.tree()
+        self.assertEqual(a.UNI_EXTENDED_REVIEW["checkout"], self.HEAD)
+        self.assertEqual(a.UNI_BASE_REVIEW["checkout"], self.HEAD)
+        for index in range(9, 16):
+            review = a.reviewed_uni_extended_closure(index, tree)
+            self.assertTrue(review["closure_authorized"], (index, review.get("reason")))
+            self.assertEqual(review["reviewed_provenance"]["tests_run"], 1516)
+            self.assertFalse(review["reuse_authorized"])
+            self.assertFalse(review["publication_authorized"])
+        base = a.reviewed_uni_base_closure(4, tree)
+        self.assertTrue(base["closure_authorized"], base.get("reason"))
+        self.assertEqual(base["reviewed_provenance"]["module_tests"], 27)
+        self.assertFalse(base["reuse_authorized"])
+
+    def test_changed_blob_checkout_or_receipt_fails_closed(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        import implementation_audit as a
+        tree = self.tree()
+        broken = dict(tree["UNI"])
+        broken["sistema-maestro/stem/uni_receipts.py"] = "c" * 40
+        self.assertFalse(a.reviewed_uni_extended_closure(9, {"UNI": broken})["closure_authorized"])
+        spec = deepcopy(a.UNI_EXTENDED_REVIEW)
+        spec["provenance"]["contracts"]["tests_run"] = 1349
+        with patch.object(a, "UNI_EXTENDED_REVIEW", spec):
+            self.assertFalse(a.reviewed_uni_extended_closure(9, tree)["closure_authorized"])
+        spec = deepcopy(a.UNI_EXTENDED_REVIEW)
+        spec["provenance"]["contracts"]["digest"] = "sha256:" + "0" * 64
+        with patch.object(a, "UNI_EXTENDED_REVIEW", spec):
+            self.assertFalse(a.reviewed_uni_extended_closure(9, tree)["closure_authorized"])
+        spec = deepcopy(a.UNI_EXTENDED_REVIEW)
+        spec["checkout"] = "337bac441f4efa8b87916af66344af718772386f"
+        with patch.object(a, "UNI_EXTENDED_REVIEW", spec):
+            self.assertFalse(a.reviewed_uni_extended_closure(9, tree)["closure_authorized"])
+        spec = deepcopy(a.UNI_BASE_REVIEW)
+        spec["provenance"]["contracts"]["tests_run"] = 1297
+        with patch.object(a, "UNI_BASE_REVIEW", spec):
+            self.assertFalse(a.reviewed_uni_base_closure(4, tree)["closure_authorized"])
+        base_broken = dict(tree["UNI"])
+        base_broken["sistema-maestro/scripts/mm110_closure_inventory.py"] = "c" * 40
+        self.assertFalse(a.reviewed_uni_base_closure(4, {"UNI": base_broken})["closure_authorized"])

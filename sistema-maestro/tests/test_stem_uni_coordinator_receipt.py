@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "stem"))
 import implementation_audit as a  # noqa: E402
 
-HEAD = "5edb6be58ded91a497667344e5825db3e22834ff"
+HEAD = "3cfbe3ff85795bfda1677f3506905eeaa901b604"
 WF = ".github/workflows/academia-play-contracts.yml"
 
 
