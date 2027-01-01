@@ -40,3 +40,10 @@ Lectura documental. Contrastar con la revisión actual. No otorga aceptación, P
 - Mecanismo STEM-13 (Obligación y linaje). Código `branch_continuity.py` sin cambios desde `bb2a050`; pruebas locales: `test_stem_branch_continuity.py` + `test_mm110_design_trace.py` 18 passed (84 subtests). Consumidor `curriculum/mm110@45cfc02`; coordinador observado `main@06744050734d36cf5686c9d014a51f009f4ceacf`. Residuales H-14, H-16, H-17 abiertos.
 - Obligación y linaje: branch_continuity y design trace verifican linaje exacto de rama y aprobación de diseño. 18 tests pasan.
 - Implementación IMPLEMENTADO en alcance técnico revisado; vigencia IMPLEMENTADO en alcance técnico revisado; contrato uniforme REVIEW_REQUIRED; producto sin adjudicar. Sin PASS, REUSE, despacho ni publicación. Consolidado pendiente por su coordinador.
+
+
+## Revisión por celda H-25 · 2027-01-01T04:45Z · UNI
+
+- `STEM-13` (Controles por alcance y linaje) en el coordinador: revisión por celda integrada en [PR #424](https://github.com/c2melendez/Academia_Play/pull/424) (`main@07fdb1ce48718ea72a85ea76d041cdd09d97cd3b`) contra el recibo exacto de esta rama [contratos 53077001035](https://github.com/c2melendez/Academia_Play/actions/runs/53077001035), artifact `mm110-contract-receipt` `18376618450`, digest `sha256:d36fa92cadfe989be8583ccbc14bc5382327cf5e8f08809dcfc376a231265b3c`, 1516/1516 OK, checkout `curriculum/mm110@3cfbe3ff85795bfda1677f3506905eeaa901b604`. `branch_continuity.py` `2b77c4f2…` y prueba `6c6bcfe9…`; `module_tests` 18.
+- E1 [QA de main 53089672970](https://github.com/c2melendez/Academia_Play/actions/runs/53089672970) SUCCESS, artefacto `stem-implementation-audit` `18382231034` (`sha256:e83e268b2b4a7f61b5edd4ea87536013334bac0af07863b82ee9fcb6e994a755`), `errors={}`, 75 pares; UNI `INTEROPERABILITY_VERIFIED`, reconciliación `MATCHED`.
+- Estado observado de la celda: `IMPLEMENTADO`; vigencia `REVALIDACIÓN PENDIENTE (LEGACY_CLOSURE_REQUIRES_NATIVE_ADAPTER)`. El auditor local de esta rama no cambia y no adjudica la matriz. H-14 causalidad general abierta; H-16 `ACLARADA`; H-17 `CERRADA_SUPERSEDED`. Sin PASS, REUSE, despacho ni publicación.
