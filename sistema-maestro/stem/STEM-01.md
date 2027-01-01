@@ -899,3 +899,12 @@ La proyección automática del HTML `qa/stem/Auditoria-STEM-UNI-ADM-SCI.html` qu
   5. Solo curriculares (416 añadidos): `sistema-maestro/scripts/mm110_*`, pruebas `mm110`/`test_stem_*`, `sistema-maestro/pilot/*`, `sistema-maestro/docs/*`, workflows `f01-browser.yml`, `f01-postgres-qa.yml`, `mm110-pages-docente.yml`, `uni-docente-container.yml`, `infra/sql/*`, `Dockerfile.uni-docente*`, `REVISAR_MM110.cmd`. Se quedan en `curriculum/mm110`; main no los incorpora salvo lector mínimo solicitado con prueba propia.
   6. Cierre de #23: queda registrado el plan; si el propietario lo confirma, se cierra como superseded conservando historial. No se usa merge, rebase ni squash de #23.
 - Límites: sin PASS, REUSE, despacho ni publicación; celdas PARCIAL permanecen PARCIAL.
+
+
+## Cierre de H-17 · 2027-01-01T02:33Z · UNI
+
+- Corte `2027-01-01T02:33Z`. Coordinador `main@ae0c76273e8e7724dfab0709207253a0272b25b4`; consumidor `curriculum/mm110@a23c910e19dba3d02ddd55d057f2bcd142565263`.
+- PR #23 cerrado como superseded: `state CLOSED`, `closedAt 2027-01-01T02:33:06Z`, `mergeCommit null`. No se usó merge, rebase ni squash. Se conservan la rama `curriculum/mm110`, su historial y el plan del comentario [#issuecomment-8270405899](https://github.com/c2melendez/Academia_Play/pull/23#issuecomment-8270405899).
+- Comentario de cierre: [#issuecomment-8271209516](https://github.com/c2melendez/Academia_Play/pull/23#issuecomment-8271209516). Enlaza el plan registrado en esta ficha (`curriculum/mm110@a23c910`, `main@ae0c762`) y en `continuity.json` de ambas ramas.
+- H-17 pasa de `DETECTADA` a `CERRADA_SUPERSEDED`. El plan sigue vigente: cada cambio compartido entra por PR propio desde su rama dueña; los pares ya conciliados constan en #419/#420; `main` conserva coordinación y `curriculum/mm110` conserva los instrumentos fijados por la frontera UNI y los archivos solo curriculares.
+- Límites: sin PASS, REUSE, despacho ni publicación; celdas PARCIAL permanecen PARCIAL.
