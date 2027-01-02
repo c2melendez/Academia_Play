@@ -6326,6 +6326,26 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
     if not uni_receipts and live_vigence and "UNI" in heads:
         uni_receipt_import=import_consumer_uni_receipt(get,get_bytes,heads["UNI"],run_pages.get("UNI"))
         uni_receipts=uni_receipt_import.get("payload")
+    elif uni_receipts and live_vigence and "UNI" in heads:
+        try:
+            provenance_verification=verify_uni_receipt_provenance(get,uni_receipts)
+            uni_receipt_import={
+                "status":"LOCAL_PAYLOAD_VERIFIED" if provenance_verification.get("verified") is True else "LOCAL_PAYLOAD_REVIEW_REQUIRED",
+                "source":"workflow_local_payload",
+                "checkout":uni_receipts.get("checkout"),
+                "consumer_head":heads["UNI"],
+                "current_head_match":uni_receipts.get("checkout")==heads["UNI"],
+                "provenance_verification":provenance_verification,
+            }
+        except Exception as exc:
+            uni_receipt_import={
+                "status":"LOCAL_PAYLOAD_REVIEW_REQUIRED",
+                "source":"workflow_local_payload",
+                "checkout":uni_receipts.get("checkout"),
+                "consumer_head":heads["UNI"],
+                "current_head_match":False,
+                "provenance_verification":{"verified":False,"reason":str(exc)[:240]},
+            }
     cells=[]
     extended_cells=[]
     if "UNI" in heads and "UNI" in contracts:
