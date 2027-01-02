@@ -968,17 +968,44 @@ def compare_dependency_fingerprints(baseline,candidate):
     if not isinstance(baseline,dict) or not isinstance(candidate,dict):
         return {"complete":False,"status":"UNKNOWN","family_impacts":[],"reason":"missing baseline or candidate map"}
     b=baseline.get("families");c=candidate.get("families")
-    if (baseline.get("schema")!="stem-05-dependency-fingerprint/v1"
-        or candidate.get("schema")!="stem-05-dependency-fingerprint/v1"
+    schema=baseline.get("schema")
+    if (schema not in ("stem-05-dependency-fingerprint/v1","stem-05-dependency-fingerprint/v2")
+        or candidate.get("schema")!=schema
         or baseline.get("graph_complete") is not True or candidate.get("graph_complete") is not True
         or not isinstance(b,list) or not isinstance(c,list) or len(b)!=67 or len(c)!=67):
         return {"complete":False,"status":"UNKNOWN","family_impacts":[],"reason":"dependency graph incomplete"}
-    valid=lambda rows: all(isinstance(x,dict) and x.get("complete") is True
-                          and isinstance(x.get("fingerprint_sha256"),str)
-                          and re.fullmatch(r"[0-9a-f]{64}",x["fingerprint_sha256"])
-                          for x in rows)
+    def valid(rows):
+        for row in rows:
+            if (not isinstance(row,dict) or row.get("complete") is not True
+                    or not isinstance(row.get("fingerprint_sha256"),str)
+                    or not re.fullmatch(r"[0-9a-f]{64}",row["fingerprint_sha256"])):
+                return False
+            if schema=="stem-05-dependency-fingerprint/v2":
+                refs=row.get("dependency_refs")
+                if not isinstance(refs,dict):
+                    return False
+                required={"contract","oracle","fixtures","components","route","design",
+                          "lab","probe","support","guide","source","prerequisites"}
+                if not required<=set(refs):
+                    return False
+                if not re.fullmatch(r"[0-9a-f]{64}",str(row.get("environment_fingerprint_sha256",""))):
+                    if not isinstance(row.get("suite_environment_fingerprints"),dict):
+                        return False
+                for key in ("contract","oracle","fixtures","components","route","design","lab",
+                            "probe","support","guide","source","prerequisites"):
+                    if not isinstance(refs.get(key),dict):
+                        return False
+                if (not refs["oracle"].get("files") or not refs["fixtures"].get("files")
+                        or not refs["components"].get("files") or not refs["route"].get("files")
+                        or not refs["design"].get("files") or not refs["source"].get("source_refs")):
+                    return False
+                if not refs["lab"].get("family_sha256") or not refs["lab"].get("scenario_ids"):
+                    return False
+                if not refs["probe"].get("group_sha256"):
+                    return False
+        return True
     if not valid(b) or not valid(c):
-        return {"complete":False,"status":"UNKNOWN","family_impacts":[],"reason":"one or more family fingerprints are incomplete"}
+        return {"complete":False,"status":"UNKNOWN","family_impacts":[],"reason":"one or more typed family dependency references are incomplete"}
     bm={x.get("objective_id"):x for x in b if isinstance(x,dict)}
     cm={x.get("objective_id"):x for x in c if isinstance(x,dict)}
     if len(bm)!=67 or len(cm)!=67 or None in bm or None in cm or set(bm)!=set(cm):
@@ -1016,9 +1043,15 @@ def compare_dependency_fingerprints(baseline,candidate):
         return {"complete":False,"status":"UNKNOWN","family_impacts":[],
                 "reason":"unresolved or inconsistent prerequisite/module boundary"}
     shared_changed=(baseline.get("shared_fingerprint_sha256")!=candidate.get("shared_fingerprint_sha256")
-                    or baseline.get("environment")!=candidate.get("environment"))
+                    or baseline.get("environment")!=candidate.get("environment")
+                    or baseline.get("suite_environments")!=candidate.get("suite_environments")
+                    or baseline.get("suite_shared_fingerprints")!=candidate.get("suite_shared_fingerprints"))
     direct={oid for oid in bm if shared_changed
             or bm[oid].get("fingerprint_sha256")!=cm[oid].get("fingerprint_sha256")
+            or bm[oid].get("dependency_refs")!=cm[oid].get("dependency_refs")
+            or bm[oid].get("environment_fingerprint_sha256")!=cm[oid].get("environment_fingerprint_sha256")
+            or bm[oid].get("suite_environment_fingerprints")!=cm[oid].get("suite_environment_fingerprints")
+            or bm[oid].get("suite_fingerprints")!=cm[oid].get("suite_fingerprints")
             or any(bm[oid].get(k)!=cm[oid].get(k) for k in
                    ("family","module_id","prerequisite_ids","module_dependencies","module_objective_ids"))}
     affected=set(direct)
