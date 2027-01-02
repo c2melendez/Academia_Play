@@ -1008,7 +1008,8 @@ def compare_dependency_fingerprints(baseline,candidate):
                 refs=row.get("dependency_refs")
                 required={"contract","oracle","fixtures","components","route","design",
                           "lab","math_adapter","probe","support","guide","source","prerequisites"}
-                if not isinstance(refs,dict) or not required<=set(refs):
+                if (not isinstance(refs,dict) or not required<=set(refs)
+                        or any(not isinstance(refs.get(key),dict) for key in required)):
                     return False
                 contract=refs["contract"]
                 hashes=("objective_contract_sha256","module_contract_sha256",
