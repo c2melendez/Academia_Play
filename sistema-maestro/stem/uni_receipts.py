@@ -231,13 +231,27 @@ def _valid_dependency_map(value):
                     or len(refs["design"]["design_reference_sha256"])!=64
                     or not valid_file_refs(refs["design"].get("files"))):
                 return False
-            if (not isinstance(refs["lab"],dict) or not refs["lab"].get("family_sha256")
-                    or not refs["lab"].get("scenario_ids")
-                    or not valid_file_refs(refs["lab"].get("analytical_oracle_files"),required=False)):
+            lab=refs["lab"]
+            applicability=lab.get("applicability")
+            if (not isinstance(lab,dict) or not lab.get("family_sha256")
+                    or not lab.get("scenario_ids")
+                    or not valid_file_refs(lab.get("analytical_modules"))
+                    or not valid_file_refs(lab.get("analytical_oracle_files"))
+                    or not isinstance(applicability,dict)
+                    or not all(applicability.get(key) for key in
+                               ("course_oracle_id","formative_oracle","scenario_test","status","external_lab"))
+                    or type(applicability.get("certification_transfer")) is not bool):
                 return False
-            if (not isinstance(refs["math_adapter"],dict)
-                    or not valid_file_refs(refs["math_adapter"].get("files"),required=False)
-                    or not valid_file_refs(refs["math_adapter"].get("equivalence_test_files"),required=False)):
+            adapter=refs["math_adapter"]
+            if (not isinstance(adapter,dict)
+                    or not valid_file_refs(adapter.get("files"),required=False)
+                    or not valid_file_refs(adapter.get("equivalence_test_files"),required=False)
+                    or not valid_file_refs(adapter.get("oracle_files"))
+                    or not valid_file_refs(adapter.get("oracle_equivalence_test_files"))
+                    or not valid_file_refs(adapter.get("receipt_projection_files"))
+                    or not valid_file_refs(adapter.get("receipt_projection_test_files"))
+                    or not valid_file_refs(adapter.get("scope_files"),required=False)
+                    or adapter.get("projection_function")!="mm110_acceptance_receipts.project_amsmath"):
                 return False
             if not isinstance(refs["probe"],dict) or not refs["probe"].get("group_sha256"):
                 return False
