@@ -142,15 +142,20 @@ class UniReceiptTests(unittest.TestCase):
 
 
 class DependencyReceiptComparisonTests(unittest.TestCase):
+    def composite_map(self,checkout,baseline="a"*40):
+        helper=SuiteSpecificDependencyMapTests()
+        contracts=helper.suite_receipt("contracts",{"image_os":"ubuntu26","python_version":"3.12.16"},1,checkout=checkout)
+        browser=helper.suite_receipt("browser",{"image_os":"ubuntu24","python_version":"3.12.16"},100,checkout=checkout)
+        for receipt in (contracts,browser):
+            receipt["dependency_fingerprints"]["baseline"]["last_verified_checkpoint_sha"]=baseline
+        return combine_suite_dependency_maps([contracts,browser],checkout)
+
     def test_complete_baseline_and_head_maps_produce_v2(self):
         from uni_receipts import compose_dependency_comparison
-        rows=[{"objective_id":f"mm110-f{i:02d}","family":f"F{i:02d}",
-               "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]}
-              for i in range(1,68)]
-        m={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
-           "baseline":{"last_verified_checkpoint_sha":"a"*40},"families":rows}
-        baseline={"raw_dependency_fingerprints":m,"raw_receipt_schema":"mm110-suite-receipt/v2"}
-        candidate={"raw_dependency_fingerprints":copy.deepcopy(m),"raw_receipt_schema":"mm110-suite-receipt/v2"}
+        baseline_map=self.composite_map("a"*40)
+        candidate_map=self.composite_map("b"*40)
+        baseline={"raw_dependency_fingerprints":baseline_map,"raw_receipt_schema":"mm110-suite-receipt/v2"}
+        candidate={"raw_dependency_fingerprints":candidate_map,"raw_receipt_schema":"mm110-suite-receipt/v2"}
         result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
         self.assertTrue(result["graph_complete"])
         self.assertEqual("COMPLETE",result["comparison"]["status"])
@@ -160,13 +165,9 @@ class DependencyReceiptComparisonTests(unittest.TestCase):
 
     def test_missing_baseline_map_establishes_first_native_baseline(self):
         from uni_receipts import compose_dependency_comparison
-        rows=[{"objective_id":f"mm110-f{i:02d}","family":f"F{i:02d}",
-               "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]}
-              for i in range(1,68)]
-        candidate={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1",
-                   "graph_complete":True,"baseline":{"last_verified_checkpoint_sha":"a"*40},
-                   "families":rows},"raw_receipt_schema":"mm110-suite-receipt/v2"}
+        candidate_map=self.composite_map("b"*40)
         baseline={"raw_dependency_fingerprints":None,"raw_receipt_schema":"mm110-suite-receipt/v1"}
+        candidate={"raw_dependency_fingerprints":candidate_map,"raw_receipt_schema":"mm110-suite-receipt/v2"}
         result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
         self.assertTrue(result["graph_complete"])
         self.assertFalse(result["comparison"]["complete"])
@@ -175,21 +176,23 @@ class DependencyReceiptComparisonTests(unittest.TestCase):
 
     def test_material_change_propagates_only_to_transitive_dependents(self):
         from uni_receipts import compose_dependency_comparison
-        rows=[{"objective_id":"F01","family":"A","fingerprint_sha256":"a"*64,"complete":True,"prerequisite_ids":[]},
-              {"objective_id":"F02","family":"B","fingerprint_sha256":"b"*64,"complete":True,"prerequisite_ids":["F01"]},
-              {"objective_id":"F03","family":"C","fingerprint_sha256":"c"*64,"complete":True,"prerequisite_ids":[]}]
-        for i in range(4,68):
-            rows.append({"objective_id":f"F{i:02d}","family":f"F{i:02d}",
-                         "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]})
-        changed=copy.deepcopy(rows);changed[0]["fingerprint_sha256"]="d"*64
-        baseline={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,"baseline":{"last_verified_checkpoint_sha":"a"*40},"families":rows}}
-        candidate={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
-                   "baseline":{"last_verified_checkpoint_sha":"a"*40},"families":changed}}
+        baseline_map=self.composite_map("a"*40)
+        candidate_map=self.composite_map("b"*40)
+        for dependency_map in (baseline_map,candidate_map):
+            row=next(x for x in dependency_map["families"] if x["objective_id"]=="mm110-f02")
+            row["prerequisite_ids"]=["mm110-f01"]
+            row["dependency_refs"]["prerequisites"]["prerequisite_ids"]=["mm110-f01"]
+        target=next(x for x in candidate_map["families"] if x["objective_id"]=="mm110-f01")
+        target["suite_fingerprints"]["contracts"]="e"*64
+        target["fingerprint_sha256"]=hashlib.sha256(json.dumps(
+            target["suite_fingerprints"],sort_keys=True,separators=(",",":")).encode("utf8")).hexdigest()
+        baseline={"raw_dependency_fingerprints":baseline_map,"raw_receipt_schema":"mm110-suite-receipt/v2"}
+        candidate={"raw_dependency_fingerprints":candidate_map,"raw_receipt_schema":"mm110-suite-receipt/v2"}
         result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
         impacts={x["objective_id"]:x["impact"] for x in result["comparison"]["family_impacts"]}
-        self.assertEqual("INVALIDATED",impacts["F01"])
-        self.assertEqual("INVALIDATED",impacts["F02"])
-        self.assertEqual("UNCHANGED",impacts["F03"])
+        self.assertEqual("INVALIDATED",impacts["mm110-f01"])
+        self.assertEqual("INVALIDATED",impacts["mm110-f02"])
+        self.assertEqual("UNCHANGED",impacts["mm110-f03"])
 
 
     def test_candidate_map_bound_to_different_baseline_fails_closed(self):

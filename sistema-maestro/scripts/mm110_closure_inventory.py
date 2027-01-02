@@ -856,7 +856,11 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
         component_files=([runtime_entry[1]] if runtime_entry and bank_matches
                          and diagnostic_component_binding(row,probe_group,runtime_entry[0])
                          else [])
-        route_files=_matched_refs(index,[row["route_id"],row["route_path"]],route_roots)
+        route_path=row["route_path"]
+        route_tokens=[row["route_id"],route_path]
+        if isinstance(route_path,str) and "#" in route_path:
+            route_tokens.append(route_path.split("#",1)[0])
+        route_files=_matched_refs(index,route_tokens,route_roots)
         design_path=row["design_reference"].get("design_path","")
         design_files=[]
         if design_path:

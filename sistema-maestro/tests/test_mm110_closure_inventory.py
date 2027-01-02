@@ -542,6 +542,10 @@ class DependencyFingerprintTests(unittest.TestCase):
             self.assertTrue(refs["fixtures"]["files"])
             self.assertTrue(refs["components"]["files"])
             self.assertTrue(refs["route"]["files"])
+        for objective in ("mm110-f03","mm110-f04","mm110-f05","mm110-f06","mm110-f07"):
+            family=next(row for row in deps["families"] if row["objective_id"]==objective)
+            route_paths={ref["path"] for ref in family["dependency_refs"]["route"]["files"]}
+            self.assertIn("sistema-maestro/scripts/mm110_m1_http.py",route_paths,objective)
             self.assertTrue(refs["design"]["files"])
             self.assertTrue(refs["source"]["source_refs"])
             self.assertTrue(refs["lab"]["family_sha256"])
