@@ -57,8 +57,10 @@ def _precision_provenance(data, sources):
     licenses = _license_review(data)
     for repo in used:
         row = rows[repo]
+        if not isinstance(row, dict):
+            raise ValueError("invalid Precision Lab provenance row")
         allowed = row.get("allowed_commits", [row.get("commit")])
-        if isinstance(row, dict) and row.get("commit") not in allowed:
+        if row.get("commit") not in allowed:
             raise ValueError("Precision Lab provenance commit mismatch")
         if (not isinstance(row, dict) or row.get("status") != "PINNED_PUBLIC_SOURCE_REVIEWED"
                 or row.get("license_status") != licenses[repo]["status"]
@@ -206,6 +208,8 @@ def _capabilities(data, refs):
 
 
 def validate(data):
+    if not isinstance(data, dict):
+        raise ValueError("invalid inventory object")
     schema_version = data.get("schema_version")
     if data.get("course") != "unah-mm110":
         raise ValueError("unsupported course")
@@ -217,33 +221,48 @@ def validate(data):
             raise ValueError("unsupported capability inventory status")
     else:
         raise ValueError("unsupported inventory schema")
+    sources = data.get("sources")
+    entries = data.get("entries")
+    if not isinstance(sources, list) or not isinstance(entries, list):
+        raise ValueError("invalid sources or entries collection")
     refs = {}
     pinned_locations = set()
-    for source in data["sources"]:
-        if (source["id"] in refs or source["repository"] not in REPOS
+    for source in sources:
+        if not isinstance(source, dict):
+            raise ValueError("invalid pinned source")
+        source_id=source.get("id")
+        repository=source.get("repository")
+        path=source.get("path")
+        if (not isinstance(source_id,str) or not source_id or source_id in refs
+                or repository not in REPOS
+                or not isinstance(path,str) or not path
                 or any(not isinstance(source.get(k), str) or not SHA40.fullmatch(source[k]) for k in ("commit", "blob"))):
             raise ValueError("invalid or duplicate pinned source")
-        if any(part in ("", ".", "..") for part in source["path"].split("/")):
+        if any(part in ("", ".", "..") for part in path.split("/")):
             raise ValueError("invalid source path")
-        location = (source["repository"], source["commit"], source["path"])
+        location = (repository, source["commit"], path)
         if location in pinned_locations:
             raise ValueError("duplicate pinned source location")
         pinned_locations.add(location)
-        refs[source["id"]] = source
+        refs[source_id] = source
     _license_review(data)
     _precision_provenance(data, data["sources"])
     seen = set()
-    for entry in data["entries"]:
-        family = entry["family"]
-        if family not in FAMILIES or family in seen or entry["module"] != ("M0" if family == "F01" else "M1"):
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError("invalid inventory entry")
+        family = entry.get("family")
+        module = entry.get("module")
+        if family not in FAMILIES or family in seen or module != ("M0" if family == "F01" else "M1"):
             raise ValueError("invalid family/module coverage")
         seen.add(family)
-        ids = entry["source_ids"]
-        if not ids or len(set(ids)) != len(ids) or not set(ids) <= refs.keys():
+        ids = entry.get("source_ids")
+        if not isinstance(ids,list) or not ids or len(set(ids)) != len(ids) or not set(ids) <= refs.keys():
             raise ValueError("missing or invalid source reference")
         if not any(refs[source_id]["repository"] == "c2melendez/Academia_Play" for source_id in ids):
             raise ValueError("missing local contract")
-        if entry["decision"] not in ("ADAPT", "REUSE_LOCAL") or entry["certification_transfer"] is not False or not entry["limits"].strip():
+        limits=entry.get("limits")
+        if entry.get("decision") not in ("ADAPT", "REUSE_LOCAL") or entry.get("certification_transfer") is not False or not isinstance(limits,str) or not limits.strip():
             raise ValueError("unapproved transfer or missing limits")
         if entry["decision"] == "REUSE_LOCAL" and any(refs[source_id]["repository"] != "c2melendez/Academia_Play" for source_id in ids):
             raise ValueError("external reuse requires adaptation review")
