@@ -14,10 +14,71 @@ HEAD = "3cfbe3ff85795bfda1677f3506905eeaa901b604"
 WF = ".github/workflows/academia-play-contracts.yml"
 
 
+def dependency_map(checkout, baseline):
+    ref={"path":"sistema-maestro/scripts/mm110_closure_inventory.py",
+         "sha256":"a"*64,"git_blob_sha":"b"*40}
+    families=[]
+    for i in range(1,68):
+        objective=f"mm110-f{i:02d}"
+        module=f"M{i//7}"
+        route=f"mm110-f{i:02d}-route"
+        refs={
+            "contract":{"objective_id":objective,"module_id":module,"activity_id":f"A{i}",
+                        "route_id":route,"objective_contract_sha256":"c"*64,
+                        "module_contract_sha256":"d"*64,"trace_contract_sha256":"e"*64,
+                        "activity_contract_sha256":"f"*64,"route_contract_sha256":"1"*64,
+                        "acceptance_test_ids":[f"test-{objective}"],"implementation_files":[ref]},
+            "oracle":{"oracle_id":f"O{i}","diagnostic_oracle_id":f"DO{i}",
+                      "oracle_contract_sha256":"2"*64,"diagnostic_oracle_contract_sha256":"3"*64,
+                      "files":[ref],"independent_test_files":[]},
+            "fixtures":{"fixture_ids":[f"FX{i}"],"scenario_ids":[f"S{i}"],"item_ids":[],
+                        "acceptance_test_ids":[f"test-{objective}"],"files":[ref]},
+            "components":{"component_ids":[f"C{i}"],"files":[ref]},
+            "route":{"route_id":route,"route_path":f"/m{i//7}","files":[ref]},
+            "design":{"design_reference_sha256":"4"*64,"files":[ref]},
+            "lab":{"family_sha256":"5"*64,"scenario_ids":[f"S{i}"],
+                   "analytical_modules":[ref],"analytical_oracle_files":[ref],
+                   "applicability":{"course_oracle_id":f"CO{i}","formative_oracle":"lab.exact/check",
+                                    "scenario_test":f"test_lab_{i}","status":"REVIEW_REQUIRED",
+                                    "external_lab":"NOT_PROPOSED","certification_transfer":False}},
+            "math_adapter":{"files":[],"equivalence_test_files":[],"oracle_files":[ref],
+                            "oracle_equivalence_test_files":[ref],"receipt_projection_files":[ref],
+                            "receipt_projection_test_files":[ref],"scope_files":[],
+                            "projection_function":"mm110_acceptance_receipts.project_amsmath"},
+            "probe":{"group_sha256":"6"*64},
+            "support":{"support_links":[]},
+            "guide":{"supplements_sha256":"7"*64},
+            "source":{"source_refs":[f"SRC{i}"],"source_refs_sha256":"8"*64},
+            "prerequisites":{"prerequisite_ids":[],"module_dependencies":[],"module_objective_ids":[objective]}}
+        families.append({"family":f"F{i:02d}","objective_id":objective,"module_id":module,
+                         "prerequisite_ids":[],"module_dependencies":[],"module_objective_ids":[objective],
+                         "fingerprint_sha256":f"{i:064x}",
+                         "suite_fingerprints":{"contracts":f"{i+100:064x}","browser":f"{i+200:064x}"},
+                         "suite_environment_fingerprints":{"contracts":"9"*64,"browser":"a"*64},
+                         "dependency_refs":refs,"complete":True,"missing":[]})
+    return {"schema":"stem-05-dependency-fingerprint/v2",
+            "aggregation":"SUITE_SPECIFIC_TYPED_DEPENDENCIES_V2",
+            "authority":"DEPENDENCY_FINGERPRINT_DIAGNOSTIC_ONLY_NO_PASS",
+            "graph_complete":True,
+            "baseline":{"last_verified_checkpoint_sha":baseline},
+            "head":{"checkout_sha":checkout},
+            "candidate":{"checkout_sha":checkout},
+            "suite_environments":{"contracts":{"python_version":"3.12","runner_os":"Linux"},
+                                  "browser":{"python_version":"3.12","runner_os":"Linux"}},
+            "suite_shared_fingerprints":{"contracts":"b"*64,"browser":"c"*64},
+            "shared_fingerprint_sha256":"d"*64,
+            "shared_dependencies":[ref],
+            "families":families,
+            "comparison":{"complete":False,"status":"FIRST_NATIVE_TRACKED_BASELINE","family_impacts":[]}}
+
+
 def receipt():
     r = a.UNI_RECEIPT_REVIEW
     return {"status": "OBSERVED", "authority": "DIAGNOSTIC_ONLY_NO_PASS",
             "selection": "PINNED_PRIOR_VERIFIED_CHECKPOINT", "checkout": r["checkout"],
+            "schema_version": "stem-uni-receipts/v2",
+            "raw_receipt_schemas": {"baseline": "mm110-suite-receipt/v2", "head": "mm110-suite-receipt/v2"},
+            "dependency_fingerprints": dependency_map(r["checkout"], r["checkout"]),
             "manifest_blob": r["manifest_blob"],
             "suite_observations": {"contracts": "COMPLETE", "browser": "COMPLETE"},
             "registered_modules_observed": r["modules"], "registered_modules_total": r["modules"],
@@ -96,6 +157,10 @@ def moved_receipt():
     """A later checkpoint chosen by the consumer, not the reviewed pin."""
     r = receipt()
     r["checkout"] = HEAD; r["lab"]["checkout"] = HEAD
+    dependency=r["dependency_fingerprints"]
+    dependency["head"]["checkout_sha"]=HEAD
+    dependency["candidate"]["checkout_sha"]=HEAD
+    dependency["comparison"]={"complete":True,"status":"COMPLETE","family_impacts":[]}
     r["provenance"] = {"contracts": {"run_id": 52907050737, "attempt": 1, "job_id": 163795263393,
                                      "artifact_id": 18306306842, "digest": "sha256:" + "a" * 64,
                                      "tests_run": 1349},
