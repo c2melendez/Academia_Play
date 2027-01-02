@@ -3943,8 +3943,16 @@ class UniStem05DependencyReceiptTests(unittest.TestCase):
                            "files":[file_ref]},
                   "design":{"design_reference_sha256":"a"*64,"files":[file_ref]},
                   "lab":{"family_sha256":"b"*64,"scenario_ids":[f"S{i:02d}"],
-                         "analytical_oracle_files":[]},
-                  "math_adapter":{"files":[],"equivalence_test_files":[]},
+                         "analytical_modules":[file_ref],"analytical_oracle_files":[file_ref],
+                         "applicability":{"course_oracle_id":f"CO{i:02d}",
+                                          "formative_oracle":"lab.exact/check",
+                                          "scenario_test":"test_lab.Scenario.test_case",
+                                          "status":"REVIEW_REQUIRED","external_lab":"NOT_PROPOSED",
+                                          "certification_transfer":False}},
+                  "math_adapter":{"files":[],"equivalence_test_files":[],
+                                  "oracle_files":[file_ref],"oracle_equivalence_test_files":[file_ref],
+                                  "receipt_projection_files":[file_ref],"receipt_projection_test_files":[file_ref],
+                                  "scope_files":[],"projection_function":"mm110_acceptance_receipts.project_amsmath"},
                   "probe":{"group_sha256":"c"*64},
                   "support":{"support_links":[]},"guide":{"supplements_sha256":"d"*64},
                   "source":{"source_refs":[f"SRC{i:02d}"],"source_refs_sha256":"d"*64},
@@ -4007,8 +4015,15 @@ class UniStem05DependencyReceiptTests(unittest.TestCase):
         self.assertEqual("FIRST_NATIVE_TRACKED_BASELINE",
                          result["dependency_fingerprints"]["comparison_status"])
         self.assertEqual(1,result["dependency_fingerprints"]["independent_oracle_test_refs"])
-        self.assertEqual(0,result["dependency_fingerprints"]["lab_analytical_test_refs"])
-        self.assertEqual(0,result["dependency_fingerprints"]["math_adapter_refs"])
+        self.assertEqual(1,result["dependency_fingerprints"]["lab_module_refs"])
+        self.assertEqual(1,result["dependency_fingerprints"]["lab_analytical_test_refs"])
+        self.assertEqual(0,result["dependency_fingerprints"]["math_adapter_implementation_refs"])
+        self.assertEqual(0,result["dependency_fingerprints"]["math_adapter_equivalence_test_refs"])
+        self.assertEqual(1,result["dependency_fingerprints"]["math_oracle_refs"])
+        self.assertEqual(1,result["dependency_fingerprints"]["math_oracle_equivalence_test_refs"])
+        self.assertEqual(1,result["dependency_fingerprints"]["math_projection_refs"])
+        self.assertEqual(1,result["dependency_fingerprints"]["math_projection_test_refs"])
+        self.assertEqual(0,result["dependency_fingerprints"]["math_scope_refs"])
         self.assertFalse(result["reuse_authorized"])
         self.assertFalse(result["certification_transfer"])
 
