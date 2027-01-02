@@ -833,16 +833,20 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
         module_files=_matched_refs(index,module_tokens,(ROOT/"scripts",ROOT/"pilot",ROOT/"tests"))
         oracle_files=_matched_refs(index,oracle_tokens,script_roots)
         oracle_test_files=_matched_refs(index,oracle_tokens,(ROOT/"tests",))
-        lab_analytical_tokens=_token_variants([oid+"-lab-oracle",row["family"]+"-lab-oracle",
-                                                "lab_analytical_oracle","analytic_lab_oracle"])
-        lab_analytical_test_files=_matched_refs(index,lab_analytical_tokens,(ROOT/"tests",))
-        math_adapter_tokens=_token_variants(["mm110_amsmath_adapter","mm110_math_adapter",
-                                               "amsmath_adapter","math_input_adapter",
-                                               "latex_adapter",oid+"-math-adapter"])
-        math_adapter_files=_matched_refs(index,math_adapter_tokens,(ROOT/"scripts",ROOT/"tests"))
-        math_equivalence_tokens=_token_variants(["amsmath_equivalence","math_adapter_equivalence",
-                                                  "latex_equivalence",oid+"-adapter-equivalence"])
-        math_adapter_equivalence_tests=_matched_refs(index,math_equivalence_tokens,(ROOT/"tests",))
+        lab_script_files=_matched_refs(index,_token_variants(["mm110_lab_"]),(ROOT/"scripts",))
+        lab_analytical_test_files=_matched_refs(index,_token_variants(["test_mm110_lab_"]),(ROOT/"tests",))
+        math_adapter_files=_matched_refs(index,_token_variants(["mm110_amsmath_adapter","mm110_math_adapter",
+                                                                 "amsmath_adapter","math_input_adapter",
+                                                                 "latex_adapter"]),(ROOT/"scripts",ROOT/"web"))
+        math_adapter_equivalence_tests=_matched_refs(index,_token_variants(["test_amsmath_adapter",
+                                                                             "test_math_adapter",
+                                                                             "test_mm110_amsmath_adapter"]),(ROOT/"tests",))
+        math_oracle_files=_matched_refs(index,_token_variants(["mm110_expansion_oracle"]),(ROOT/"scripts",))
+        math_oracle_equivalence_tests=_matched_refs(index,_token_variants(["test_mm110_expansion_oracle"]),(ROOT/"tests",))
+        math_projection_files=_matched_refs(index,_token_variants(["mm110_acceptance_receipts"]),(ROOT/"scripts",))
+        math_projection_tests=_matched_refs(index,_token_variants(["test_uni_amsmath"]),(ROOT/"tests",))
+        math_scope_files=_matched_refs(index,_token_variants(["MM110_AMSMATH_SCOPE","amsmath_scope","amsmath-scope"]),
+                                       (ROOT/"docs",ROOT/"schemas"))
         # The core oracle engines are shared when an oracle ID is data-driven
         # and therefore is not repeated as a literal in its implementation.
         if not oracle_files:
@@ -911,9 +915,22 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
                       "files":design_files},
             "lab":{"family_sha256":_canonical_fingerprint(lab_family) if lab_family else None,
                    "scenario_ids":list(lab_family.get("scenario_ids") or row["scenario_ids"]),
-                   "analytical_oracle_files":lab_analytical_test_files},
+                   "analytical_modules":lab_script_files,
+                   "analytical_oracle_files":lab_analytical_test_files,
+                   "applicability":{"course_oracle_id":lab_family.get("course_oracle_id"),
+                                    "formative_oracle":lab_family.get("formative_oracle"),
+                                    "scenario_test":lab_family.get("scenario_test"),
+                                    "status":lab_family.get("status"),
+                                    "external_lab":lab_family.get("external_lab"),
+                                    "certification_transfer":lab_family.get("certification_transfer")}},
             "math_adapter":{"files":math_adapter_files,
-                            "equivalence_test_files":math_adapter_equivalence_tests},
+                            "equivalence_test_files":math_adapter_equivalence_tests,
+                            "oracle_files":math_oracle_files,
+                            "oracle_equivalence_test_files":math_oracle_equivalence_tests,
+                            "receipt_projection_files":math_projection_files,
+                            "receipt_projection_test_files":math_projection_tests,
+                            "scope_files":math_scope_files,
+                            "projection_function":"mm110_acceptance_receipts.project_amsmath"},
             "probe":{"group_sha256":_canonical_fingerprint(probe_group) if probe_group else None,
                      "group_id":probe_group.get("id") if isinstance(probe_group,dict) else None},
             "support":{"target_sha256":_canonical_fingerprint(support_target) if support_target else None,
@@ -948,8 +965,11 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
             "depth_record":row["depth_record"],"scope_questions":row["scope_questions"],
             "support_links":row["support_links"],
             "files":{"module":module_files,"oracle":oracle_files,"oracle_tests":oracle_test_files,
-                     "lab_analytical_tests":lab_analytical_test_files,
+                     "lab_modules":lab_script_files,"lab_analytical_tests":lab_analytical_test_files,
                      "math_adapter":math_adapter_files,"math_adapter_equivalence_tests":math_adapter_equivalence_tests,
+                     "math_oracle":math_oracle_files,"math_oracle_equivalence_tests":math_oracle_equivalence_tests,
+                     "math_receipt_projection":math_projection_files,"math_receipt_projection_tests":math_projection_tests,
+                     "math_scope":math_scope_files,
                      "fixtures":fixture_files,"components":component_files,"route":route_files,"design":design_files},
             "dependency_refs":dependency_refs,
             "environment_fingerprint_sha256":environment_fingerprint,
