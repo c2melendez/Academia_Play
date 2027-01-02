@@ -169,6 +169,13 @@ def _valid_dependency_map(value):
     rows=value.get("families")
     if not isinstance(rows,list) or len(rows)!=67:
         return False
+    def valid_file_refs(items,required=True):
+        if not isinstance(items,list) or (required and not items):
+            return False
+        return all(isinstance(item,dict) and isinstance(item.get("path"),str) and item.get("path")
+                   and isinstance(item.get("sha256"),str) and len(item["sha256"])==64
+                   and all(ch in "0123456789abcdef" for ch in item["sha256"])
+                   and SHA.fullmatch(str(item.get("git_blob_sha",""))) for item in items)
     seen=set()
     for row in rows:
         if not isinstance(row,dict) or row.get("complete") is not True or row.get("missing"):
@@ -186,44 +193,78 @@ def _valid_dependency_map(value):
                       "math_adapter","probe","support","guide","source","prerequisites"}
             if not isinstance(refs,dict) or not required<=set(refs):
                 return False
-            if not isinstance(refs["contract"],dict) or not refs["contract"].get("implementation_files"):
+            if (not isinstance(refs["contract"],dict)
+                    or refs["contract"].get("objective_id")!=oid
+                    or refs["contract"].get("module_id")!=row.get("module_id")
+                    or not valid_file_refs(refs["contract"].get("implementation_files"))):
                 return False
-            if not isinstance(refs["oracle"],dict) or not refs["oracle"].get("files"):
+            if (not isinstance(refs["oracle"],dict) or not refs["oracle"].get("oracle_id")
+                    or not valid_file_refs(refs["oracle"].get("files"))
+                    or not valid_file_refs(refs["oracle"].get("independent_test_files"),required=False)):
                 return False
-            if not isinstance(refs["fixtures"],dict) or not refs["fixtures"].get("files"):
+            if (not isinstance(refs["fixtures"],dict) or not refs["fixtures"].get("fixture_ids")
+                    or not refs["fixtures"].get("scenario_ids")
+                    or not valid_file_refs(refs["fixtures"].get("files"))):
                 return False
-            if not isinstance(refs["components"],dict) or not refs["components"].get("files"):
+            if (not isinstance(refs["components"],dict) or not refs["components"].get("component_ids")
+                    or not valid_file_refs(refs["components"].get("files"))):
                 return False
-            if not isinstance(refs["route"],dict) or not refs["route"].get("files"):
+            if (not isinstance(refs["route"],dict) or not refs["route"].get("route_id")
+                    or not valid_file_refs(refs["route"].get("files"))):
                 return False
-            if not isinstance(refs["design"],dict) or not refs["design"].get("files"):
+            if (not isinstance(refs["design"],dict)
+                    or not isinstance(refs["design"].get("design_reference_sha256"),str)
+                    or len(refs["design"]["design_reference_sha256"])!=64
+                    or not valid_file_refs(refs["design"].get("files"))):
                 return False
             if (not isinstance(refs["lab"],dict) or not refs["lab"].get("family_sha256")
                     or not refs["lab"].get("scenario_ids")
-                    or not isinstance(refs["lab"].get("analytical_oracle_files"),list)):
+                    or not valid_file_refs(refs["lab"].get("analytical_oracle_files"),required=False)):
                 return False
             if (not isinstance(refs["math_adapter"],dict)
-                    or not isinstance(refs["math_adapter"].get("files"),list)
-                    or not isinstance(refs["math_adapter"].get("equivalence_test_files"),list)):
+                    or not valid_file_refs(refs["math_adapter"].get("files"),required=False)
+                    or not valid_file_refs(refs["math_adapter"].get("equivalence_test_files"),required=False)):
                 return False
             if not isinstance(refs["probe"],dict) or not refs["probe"].get("group_sha256"):
                 return False
             if not isinstance(refs["source"],dict) or not refs["source"].get("source_refs"):
                 return False
+            if any(not isinstance(refs.get(key),dict) for key in ("support","guide","prerequisites")):
+                return False
             if "environment_fingerprint_sha256" in row:
                 env_hash=row.get("environment_fingerprint_sha256")
-                if not isinstance(env_hash,str) or len(env_hash)!=64:
+                if not isinstance(env_hash,str) or len(env_hash)!=64 or any(ch not in "0123456789abcdef" for ch in env_hash):
                     return False
             else:
                 suite_env=row.get("suite_environment_fingerprints")
                 suite_hash=row.get("suite_fingerprints")
                 if (not isinstance(suite_env,dict) or set(suite_env)!={"contracts","browser"}
                         or not isinstance(suite_hash,dict) or set(suite_hash)!={"contracts","browser"}
-                        or any(not isinstance(v,str) or len(v)!=64 for v in list(suite_env.values())+list(suite_hash.values()))):
+                        or any(not isinstance(v,str) or len(v)!=64 or any(ch not in "0123456789abcdef" for ch in v)
+                               for v in list(suite_env.values())+list(suite_hash.values()))):
                     return False
-    return len(seen)==67
-
-
+    if len(seen)!=67:
+        return False
+    shared=value.get("shared_dependencies")
+    if not valid_file_refs(shared):
+        return False
+    if value.get("aggregation")=="SUITE_SPECIFIC_TYPED_DEPENDENCIES_V2":
+        suites={"contracts","browser"}
+        environments=value.get("suite_environments")
+        shared_hashes=value.get("suite_shared_fingerprints")
+        if (not isinstance(environments,dict) or set(environments)!=suites
+                or any(not isinstance(v,dict) or not v for v in environments.values())
+                or not isinstance(shared_hashes,dict) or set(shared_hashes)!=suites
+                or any(not isinstance(v,str) or len(v)!=64 or any(ch not in "0123456789abcdef" for ch in v)
+                       for v in shared_hashes.values())
+                or not isinstance(value.get("shared_fingerprint_sha256"),str)
+                or len(value["shared_fingerprint_sha256"])!=64):
+            return False
+    else:
+        if (not isinstance(value.get("environment"),dict) or not value["environment"]
+                or value.get("shared_missing")):
+            return False
+    return True
 def combine_suite_dependency_maps(receipts,checkout):
     """Combine per-suite maps without erasing typed dependency references or runner context."""
     if not isinstance(receipts,list) or len(receipts)!=len(SPECS):
