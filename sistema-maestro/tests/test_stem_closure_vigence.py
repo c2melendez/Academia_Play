@@ -99,7 +99,9 @@ class ClosureVigenceTests(unittest.TestCase):
             "sistema-maestro/stem/implementation_audit.py",
             "sistema-maestro/tests/test_stem_implementation_audit.py")}
         scoped=audit.apply_uni_base_closure(
-            c,1,{"UNI":tree},contract,{"integrated":True,"head":A,"files":files})
+            c,1,{"UNI":tree},contract,{"integrated":True,"head":A,"coordinator_branch":"main",
+                "consumer_head":head,"consumer_branch":"curriculum/mm110",
+                "consumer_reader":{"integrated":True},"files":files})
         self.assertEqual(scoped["checkout"],head)
         self.assertEqual(scoped["reviewed_checkout"],head)
         self.assertIsNone(scoped["record_equivalence"])

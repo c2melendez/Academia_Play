@@ -1,4 +1,5 @@
 import base64
+from copy import deepcopy
 import hashlib
 from unittest.mock import patch
 import sys
@@ -3469,7 +3470,7 @@ class UniAuthorityCurrentClosureTests(unittest.TestCase):
     def test_exact_scoped_receipt_without_global_reuse(self):
         a, head, tree, contract = self.fixture()
         cell = {"state": "PARCIAL", "head": head, "closure_authorized": False}
-        review = a.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract, {"integrated": True, "head": "c" * 40})
+        review = a.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract, {"integrated": True, "head": "c" * 40, "coordinator_branch": "main", "consumer_head": head, "consumer_branch": "curriculum/mm110", "consumer_reader": {"integrated": True}})
         self.assertTrue(cell["closure_authorized"])
         self.assertEqual(cell["state"], "IMPLEMENTADO")
         self.assertEqual(head, "3cfbe3ff85795bfda1677f3506905eeaa901b604")
@@ -3551,6 +3552,64 @@ class UniAuthorityCurrentClosureTests(unittest.TestCase):
         self.assertEqual(cell["state"], "PARCIAL")
         self.assertTrue(review["candidate_scope_review"]["closure_authorized"])
         self.assertFalse(a.uni_coordinator_integration({"AP": {}}, "c" * 40)["integrated"])
+
+    def test_coordinator_and_consumer_readers_are_distinct(self):
+        import hashlib
+        from pathlib import Path
+        a, head, tree, contract = self.fixture()
+        root=Path(a.__file__).resolve().parents[2]
+        def blob(path):
+            data=(root/path).read_bytes()
+            return hashlib.sha1(b"blob "+str(len(data)).encode()+bytes(1)+data).hexdigest()
+        coordinator_paths=("sistema-maestro/stem/implementation_audit.py",
+                           "sistema-maestro/tests/test_stem_implementation_audit.py")
+        consumer_paths=("sistema-maestro/stem/uni_receipts.py",
+                        "sistema-maestro/tests/test_stem_uni_receipts.py")
+        trees={"AP":{path:blob(path) for path in coordinator_paths},
+               "UNI":{path:"a"*40 for path in consumer_paths}}
+        review=a.uni_coordinator_integration(trees,"c"*40,"d"*40)
+        self.assertTrue(review["integrated"])
+        self.assertTrue(review["consumer_reader"]["integrated"])
+        self.assertEqual("main",review["coordinator_branch"])
+        self.assertEqual("curriculum/mm110",review["consumer_branch"])
+        self.assertNotEqual(trees["AP"][coordinator_paths[0]],trees["UNI"][consumer_paths[0]])
+
+    def test_missing_consumer_reader_fails_closed(self):
+        import hashlib
+        from pathlib import Path
+        a, head, tree, contract = self.fixture()
+        root=Path(a.__file__).resolve().parents[2]
+        def blob(path):
+            data=(root/path).read_bytes()
+            return hashlib.sha1(b"blob "+str(len(data)).encode()+bytes(1)+data).hexdigest()
+        coordinator_paths=("sistema-maestro/stem/implementation_audit.py",
+                           "sistema-maestro/tests/test_stem_implementation_audit.py")
+        trees={"AP":{path:blob(path) for path in coordinator_paths},
+               "UNI":{"sistema-maestro/stem/uni_receipts.py":"a"*40}}
+        review=a.uni_coordinator_integration(trees,"c"*40,"d"*40)
+        self.assertFalse(review["integrated"])
+        self.assertFalse(review["consumer_reader"]["integrated"])
+        self.assertFalse(review["consumer_reader"]["files"]["sistema-maestro/tests/test_stem_uni_receipts.py"]["present"])
+
+    def test_coordinator_blob_mismatch_fails_closed(self):
+        import hashlib
+        from pathlib import Path
+        a, head, tree, contract = self.fixture()
+        root=Path(a.__file__).resolve().parents[2]
+        def blob(path):
+            data=(root/path).read_bytes()
+            return hashlib.sha1(b"blob "+str(len(data)).encode()+bytes(1)+data).hexdigest()
+        coordinator_paths=("sistema-maestro/stem/implementation_audit.py",
+                           "sistema-maestro/tests/test_stem_implementation_audit.py")
+        consumer_paths=("sistema-maestro/stem/uni_receipts.py",
+                        "sistema-maestro/tests/test_stem_uni_receipts.py")
+        coordinator={path:blob(path) for path in coordinator_paths}
+        coordinator[coordinator_paths[0]]="f"*40
+        trees={"AP":coordinator,"UNI":{path:"a"*40 for path in consumer_paths}}
+        review=a.uni_coordinator_integration(trees,"c"*40,"d"*40)
+        self.assertFalse(review["integrated"])
+        self.assertTrue(review["consumer_reader"]["integrated"])
+
 
 
 class UniContinuityCurrentClosureTests(unittest.TestCase):
@@ -3912,3 +3971,162 @@ class UniH25CellReviewTests(unittest.TestCase):
         base_broken = dict(tree["UNI"])
         base_broken["sistema-maestro/scripts/mm110_closure_inventory.py"] = "c" * 40
         self.assertFalse(a.reviewed_uni_base_closure(4, {"UNI": base_broken})["closure_authorized"])
+
+
+class UniStem05DependencyReceiptTests(unittest.TestCase):
+    def valid_receipt(self):
+        import implementation_audit as a
+        checkout="a"*40
+        manifest="b"*40
+        inventory="c"*40
+        provenance={"contracts":{"run_id":101,"attempt":1},"browser":{"run_id":102,"attempt":1}}
+        file_ref={"path":"sistema-maestro/scripts/oracle.py","sha256":"c"*64,"git_blob_sha":"d"*40}
+        families=[]
+        for i in range(1,68):
+            oid=f"mm110-f{i:02d}"
+            refs={"contract":{"objective_id":oid,"module_id":f"M{i//7}",
+                              "activity_id":f"A{i:02d}","route_id":f"R{i:02d}",
+                              "objective_contract_sha256":"a"*64,"module_contract_sha256":"b"*64,
+                              "trace_contract_sha256":"c"*64,"activity_contract_sha256":"d"*64,
+                              "route_contract_sha256":"e"*64,"acceptance_test_ids":[f"T{i:02d}"],
+                              "implementation_files":[file_ref]},
+                  "oracle":{"oracle_id":f"O{i:02d}","diagnostic_oracle_id":f"DO{i:02d}",
+                            "oracle_contract_sha256":"a"*64,"diagnostic_oracle_contract_sha256":"b"*64,
+                            "files":[file_ref],"independent_test_files":[file_ref] if i==1 else []},
+                  "fixtures":{"fixture_ids":[f"FX{i:02d}"],"scenario_ids":[f"S{i:02d}"],
+                              "item_ids":[f"I{i:02d}"],"acceptance_test_ids":[f"T{i:02d}"],
+                              "files":[file_ref]},
+                  "components":{"component_ids":[f"C{i:02d}"],"files":[file_ref]},
+                  "route":{"route_id":f"R{i:02d}","route_path":f"routes/R{i:02d}.json",
+                           "files":[file_ref]},
+                  "design":{"design_reference_sha256":"a"*64,"files":[file_ref]},
+                  "lab":{"family_sha256":"b"*64,"scenario_ids":[f"S{i:02d}"],
+                         "analytical_modules":[file_ref],"analytical_oracle_files":[file_ref],
+                         "applicability":{"course_oracle_id":f"CO{i:02d}",
+                                          "formative_oracle":"lab.exact/check",
+                                          "scenario_test":"test_lab.Scenario.test_case",
+                                          "status":"REVIEW_REQUIRED","external_lab":"NOT_PROPOSED",
+                                          "certification_transfer":False}},
+                  "math_adapter":{"files":[],"equivalence_test_files":[],
+                                  "oracle_files":[file_ref],"oracle_equivalence_test_files":[file_ref],
+                                  "receipt_projection_files":[file_ref],"receipt_projection_test_files":[file_ref],
+                                  "scope_files":[],"projection_function":"mm110_acceptance_receipts.project_amsmath"},
+                  "probe":{"group_sha256":"c"*64},
+                  "support":{"support_links":[]},"guide":{"supplements_sha256":"d"*64},
+                  "source":{"source_refs":[f"SRC{i:02d}"],"source_refs_sha256":"d"*64},
+                  "prerequisites":{"prerequisite_ids":[],"module_dependencies":[],
+                                   "module_objective_ids":[oid]}}
+            families.append({"family":f"F{i:02d}","objective_id":oid,
+                             "module_id":f"M{i//7}","prerequisite_ids":[],
+                             "module_dependencies":[],"module_objective_ids":[oid],
+                             "fingerprint_sha256":f"{i:064x}",
+                             "dependency_refs":refs,
+                             "suite_fingerprints":{"contracts":f"{i+100:064x}",
+                                                   "browser":f"{i+200:064x}"},
+                             "suite_environment_fingerprints":{"contracts":f"{i+300:064x}",
+                                                               "browser":f"{i+400:064x}"},
+                             "complete":True,"missing":[]})
+        dependency={"schema":"stem-05-dependency-fingerprint/v2",
+                    "aggregation":"SUITE_SPECIFIC_TYPED_DEPENDENCIES_V2",
+                    "authority":"DEPENDENCY_FINGERPRINT_DIAGNOSTIC_ONLY_NO_PASS",
+                    "graph_complete":True,
+                    "baseline":{"last_verified_checkpoint_sha":checkout},
+                    "head":{"checkout_sha":checkout},
+                    "candidate":{"checkout_sha":checkout},
+                    "suite_environments":{"contracts":{"image_os":"ubuntu26","python_version":"3.12.16"},
+                                           "browser":{"image_os":"ubuntu24","python_version":"3.12.16"}},
+                    "suite_shared_fingerprints":{"contracts":"d"*64,"browser":"e"*64},
+                    "shared_fingerprint_sha256":"f"*64,
+                    "shared_dependencies":[{"path":"sistema-maestro/requirements-dev.txt",
+                                            "sha256":"f"*64,"git_blob_sha":"1"*40}],
+                    "families":families,
+                    "comparison":{"complete":False,"status":"FIRST_NATIVE_TRACKED_BASELINE",
+                                  "family_impacts":[]}}
+        receipt={"schema_version":"stem-uni-receipts/v2","status":"OBSERVED",
+                 "authority":"DIAGNOSTIC_ONLY_NO_PASS",
+                 "selection":"PINNED_PRIOR_VERIFIED_CHECKPOINT",
+                 "checkout":checkout,"manifest_blob":manifest,
+                 "provenance":provenance,
+                 "raw_receipt_schemas":{"baseline":"mm110-suite-receipt/v2",
+                                        "head":"mm110-suite-receipt/v2"},
+                 "suite_observations":{"contracts":"COMPLETE","browser":"COMPLETE"},
+                 "registered_modules_observed":10,"registered_modules_total":10,
+                 "lab":{"authority":"DIAGNOSTIC_ONLY_NO_PASS","checkout":checkout,
+                        "inventory_blob":inventory,"families_total":67,
+                        "families_all_scenarios_observed_ok":67,"scenarios_total":162,
+                        "scenarios_observed_ok":162,"browser_receipt_complete":True},
+                 "dependency_fingerprints":dependency}
+        live={"verified":True,"checkout":checkout,"provenance":provenance}
+        spec=deepcopy(a.UNI_RECEIPT_REVIEW)
+        spec.update({"manifest_blob":manifest,"lab_inventory_blob":inventory,
+                     "modules":10,"families":67,"scenarios":162})
+        return receipt,live,spec
+
+    def test_complete_first_baseline_verifies_implementation_not_reuse(self):
+        import implementation_audit as a
+        receipt,live,spec=self.valid_receipt()
+        with patch.object(a,"UNI_RECEIPT_REVIEW",spec):
+            result=a.reviewed_uni_receipt_closure(receipt,live)
+        self.assertTrue(result["closure_authorized"])
+        self.assertEqual("IMPLEMENTATION_SCOPE_VERIFIED",result["status"])
+        self.assertEqual(67,result["dependency_fingerprints"]["families"])
+        self.assertEqual("FIRST_NATIVE_TRACKED_BASELINE",
+                         result["dependency_fingerprints"]["comparison_status"])
+        self.assertEqual(1,result["dependency_fingerprints"]["independent_oracle_test_refs"])
+        self.assertEqual(1,result["dependency_fingerprints"]["lab_module_refs"])
+        self.assertEqual(1,result["dependency_fingerprints"]["lab_analytical_test_refs"])
+        self.assertEqual(0,result["dependency_fingerprints"]["math_adapter_implementation_refs"])
+        self.assertEqual(0,result["dependency_fingerprints"]["math_adapter_equivalence_test_refs"])
+        self.assertEqual(1,result["dependency_fingerprints"]["math_oracle_refs"])
+        self.assertEqual(1,result["dependency_fingerprints"]["math_oracle_equivalence_test_refs"])
+        self.assertEqual(1,result["dependency_fingerprints"]["math_projection_refs"])
+        self.assertEqual(1,result["dependency_fingerprints"]["math_projection_test_refs"])
+        self.assertEqual(0,result["dependency_fingerprints"]["math_scope_refs"])
+        self.assertFalse(result["reuse_authorized"])
+        self.assertFalse(result["certification_transfer"])
+
+    def test_missing_or_mismatched_dependency_evidence_fails_closed(self):
+        import implementation_audit as a
+        cases=[]
+        receipt,live,spec=self.valid_receipt()
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["graph_complete"]=False
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["families"].pop()
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["families"][1]["objective_id"]="mm110-f01"
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["suite_environments"].pop("browser")
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["families"][0]["suite_fingerprints"].pop("browser")
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["candidate"]["checkout_sha"]="d"*40
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["comparison"]["status"]="UNKNOWN"
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["schema_version"]="stem-uni-receipts/v1"
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["raw_receipt_schemas"]["head"]="mm110-suite-receipt/v1"
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["shared_dependencies"][0].pop("git_blob_sha")
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["families"][0]["dependency_refs"]["contract"]["implementation_files"]=[]
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["families"][0]["dependency_refs"]["math_adapter"].pop("equivalence_test_files")
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["families"][0]["suite_environment_fingerprints"].pop("browser")
+        cases.append(broken)
+        for broken in cases:
+            with patch.object(a,"UNI_RECEIPT_REVIEW",spec):
+                result=a.reviewed_uni_receipt_closure(broken,live)
+            self.assertFalse(result["closure_authorized"],result)
+
+    def test_apply_does_not_promote_cell_when_dependency_graph_is_incomplete(self):
+        import implementation_audit as a
+        receipt,live,spec=self.valid_receipt()
+        receipt["dependency_fingerprints"]["families"].pop()
+        cell={"state":"PARCIAL"}
+        with patch.object(a,"UNI_RECEIPT_REVIEW",spec):
+            result=a.apply_uni_receipt_closure(cell,receipt,live)
+        self.assertFalse(result["closure_authorized"])
+        self.assertEqual("PARCIAL",cell["state"])
+        self.assertFalse(cell.get("closure_authorized",False))

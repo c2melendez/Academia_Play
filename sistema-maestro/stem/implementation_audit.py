@@ -1926,6 +1926,189 @@ def verify_uni_receipt_provenance(get,payload):
         return out|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
 
 
+def reviewed_uni_dependency_fingerprints(receipt):
+    """Validate the native STEM-05 graph without granting impact reuse or PASS."""
+    need(isinstance(receipt,dict) and receipt.get("schema_version")=="stem-uni-receipts/v2",
+         "STEM-05 dependency receipt schema is not v2")
+    need((receipt.get("raw_receipt_schemas") or {}).get("head")=="mm110-suite-receipt/v2",
+         "STEM-05 raw suite receipts are not v2")
+    dependency=receipt.get("dependency_fingerprints") or {}
+    need(dependency.get("schema")=="stem-05-dependency-fingerprint/v2"
+         and dependency.get("aggregation")=="SUITE_SPECIFIC_TYPED_DEPENDENCIES_V2"
+         and dependency.get("authority")=="DEPENDENCY_FINGERPRINT_DIAGNOSTIC_ONLY_NO_PASS"
+         and dependency.get("graph_complete") is True,
+         "STEM-05 typed dependency graph is incomplete or uses an unreviewed aggregation")
+    checkout=receipt.get("checkout")
+    need(isinstance(checkout,str) and SHA.fullmatch(checkout),
+         "STEM-05 receipt checkout is invalid")
+    baseline=(dependency.get("baseline") or {}).get("last_verified_checkpoint_sha")
+    need(isinstance(baseline,str) and SHA.fullmatch(baseline),
+         "STEM-05 baseline pin is invalid")
+    need((dependency.get("head") or {}).get("checkout_sha")==checkout
+         and (dependency.get("candidate") or {}).get("checkout_sha")==checkout,
+         "STEM-05 dependency graph is not bound to the receipt checkout")
+    suites={"contracts","browser"}
+    environments=dependency.get("suite_environments")
+    shared_hashes=dependency.get("suite_shared_fingerprints")
+    need(isinstance(environments,dict) and set(environments)==suites
+         and all(isinstance(value,dict) and value for value in environments.values()),
+         "STEM-05 suite environments are missing or ambiguous")
+    need(isinstance(shared_hashes,dict) and set(shared_hashes)==suites
+         and all(isinstance(value,str) and re.fullmatch(r"[0-9a-f]{64}",value)
+                 for value in shared_hashes.values()),
+         "STEM-05 shared fingerprints are missing or invalid")
+    need(re.fullmatch(r"[0-9a-f]{64}",str(dependency.get("shared_fingerprint_sha256",""))) is not None,
+         "STEM-05 aggregate shared fingerprint is invalid")
+    shared=dependency.get("shared_dependencies")
+    def valid_file_refs(items,required=True):
+        if not isinstance(items,list) or (required and not items):
+            return False
+        return all(isinstance(item,dict) and isinstance(item.get("path"),str) and item.get("path")
+                   and re.fullmatch(r"[0-9a-f]{64}",str(item.get("sha256","")))
+                   and SHA.fullmatch(str(item.get("git_blob_sha",""))) for item in items)
+    need(valid_file_refs(shared),"STEM-05 shared dependency inventory is incomplete")
+    families=dependency.get("families")
+    need(isinstance(families,list) and len(families)==67,
+         "STEM-05 must contain exactly 67 dependency families")
+    seen=set()
+    lab_module_paths=set()
+    lab_analytical_paths=set()
+    math_adapter_paths=set()
+    math_adapter_equivalence_paths=set()
+    math_oracle_paths=set()
+    math_oracle_test_paths=set()
+    math_projection_paths=set()
+    math_projection_test_paths=set()
+    math_scope_paths=set()
+    independent_oracle_test_paths=set()
+    required_refs={"contract","oracle","fixtures","components","route","design","lab",
+                   "math_adapter","probe","support","guide","source","prerequisites"}
+    for family in families:
+        need(isinstance(family,dict) and family.get("complete") is True and not family.get("missing"),
+             "STEM-05 family dependency is incomplete")
+        objective=family.get("objective_id")
+        need(isinstance(objective,str) and objective and objective not in seen,
+             "STEM-05 family identity is missing or duplicated")
+        seen.add(objective)
+        need(re.fullmatch(r"[0-9a-f]{64}",str(family.get("fingerprint_sha256",""))) is not None,
+             "STEM-05 composite family fingerprint is invalid")
+        suite_fingerprints=family.get("suite_fingerprints")
+        suite_environment_fingerprints=family.get("suite_environment_fingerprints")
+        need(isinstance(suite_fingerprints,dict) and set(suite_fingerprints)==suites
+             and all(re.fullmatch(r"[0-9a-f]{64}",str(value)) for value in suite_fingerprints.values()),
+             "STEM-05 per-suite family fingerprints are incomplete")
+        need(isinstance(suite_environment_fingerprints,dict)
+             and set(suite_environment_fingerprints)==suites
+             and all(re.fullmatch(r"[0-9a-f]{64}",str(value))
+                     for value in suite_environment_fingerprints.values()),
+             "STEM-05 per-suite environment fingerprints are incomplete")
+        refs=family.get("dependency_refs")
+        need(isinstance(refs,dict) and required_refs<=set(refs),
+             "STEM-05 typed dependency categories are incomplete")
+        for key in required_refs:
+            need(isinstance(refs.get(key),dict),"STEM-05 typed dependency category is invalid: "+key)
+        contract=refs["contract"]
+        contract_hashes=("objective_contract_sha256","module_contract_sha256",
+                         "trace_contract_sha256","activity_contract_sha256","route_contract_sha256")
+        need(contract.get("objective_id")==objective
+             and isinstance(contract.get("module_id"),str)
+             and isinstance(contract.get("activity_id"),str)
+             and isinstance(contract.get("route_id"),str)
+             and all(re.fullmatch(r"[0-9a-f]{64}",str(contract.get(key,""))) for key in contract_hashes)
+             and isinstance(contract.get("acceptance_test_ids"),list)
+             and valid_file_refs(contract.get("implementation_files")),
+             "STEM-05 contract/module implementation references are incomplete")
+        oracle=refs["oracle"]
+        need(isinstance(oracle.get("oracle_id"),str) and oracle.get("oracle_id")
+             and isinstance(oracle.get("diagnostic_oracle_id"),str) and oracle.get("diagnostic_oracle_id")
+             and re.fullmatch(r"[0-9a-f]{64}",str(oracle.get("oracle_contract_sha256","")))
+             and re.fullmatch(r"[0-9a-f]{64}",str(oracle.get("diagnostic_oracle_contract_sha256","")))
+             and valid_file_refs(oracle.get("files"))
+             and valid_file_refs(oracle.get("independent_test_files"),required=False),
+             "STEM-05 oracle references are incomplete")
+        fixtures=refs["fixtures"]
+        need(isinstance(fixtures.get("fixture_ids"),list) and fixtures.get("fixture_ids")
+             and isinstance(fixtures.get("scenario_ids"),list) and fixtures.get("scenario_ids")
+             and isinstance(fixtures.get("item_ids"),list)
+             and isinstance(fixtures.get("acceptance_test_ids"),list)
+             and valid_file_refs(fixtures.get("files")),
+             "STEM-05 fixture/scenario references are incomplete")
+        need(isinstance(refs["components"].get("component_ids"),list)
+             and refs["components"].get("component_ids")
+             and valid_file_refs(refs["components"].get("files")),
+             "STEM-05 component references are incomplete")
+        need(isinstance(refs["route"].get("route_id"),str) and refs["route"].get("route_id")
+             and isinstance(refs["route"].get("route_path"),str) and refs["route"].get("route_path")
+             and valid_file_refs(refs["route"].get("files")),
+             "STEM-05 route references are incomplete")
+        need(re.fullmatch(r"[0-9a-f]{64}",str(refs["design"].get("design_reference_sha256","")))
+             and valid_file_refs(refs["design"].get("files")),
+             "STEM-05 design references are incomplete")
+        lab=refs["lab"]
+        applicability=lab.get("applicability")
+        need(re.fullmatch(r"[0-9a-f]{64}",str(lab.get("family_sha256","")))
+             and isinstance(lab.get("scenario_ids"),list) and lab.get("scenario_ids")
+             and valid_file_refs(lab.get("analytical_modules"))
+             and valid_file_refs(lab.get("analytical_oracle_files"))
+             and isinstance(applicability,dict)
+             and all(applicability.get(key) for key in
+                     ("course_oracle_id","formative_oracle","scenario_test","status","external_lab"))
+             and type(applicability.get("certification_transfer")) is bool,
+             "STEM-05 lab family/applicability references are incomplete")
+        adapter=refs["math_adapter"]
+        need(valid_file_refs(adapter.get("files"),required=False)
+             and valid_file_refs(adapter.get("equivalence_test_files"),required=False)
+             and valid_file_refs(adapter.get("oracle_files"))
+             and valid_file_refs(adapter.get("oracle_equivalence_test_files"))
+             and valid_file_refs(adapter.get("receipt_projection_files"))
+             and valid_file_refs(adapter.get("receipt_projection_test_files"))
+             and valid_file_refs(adapter.get("scope_files"),required=False)
+             and adapter.get("projection_function")=="mm110_acceptance_receipts.project_amsmath",
+             "STEM-05 mathematical oracle/projection reference fields are incomplete")
+        need(re.fullmatch(r"[0-9a-f]{64}",str(refs["probe"].get("group_sha256",""))),
+             "STEM-05 probe group fingerprint is invalid")
+        need(isinstance(refs["source"].get("source_refs"),list)
+             and refs["source"].get("source_refs")
+             and re.fullmatch(r"[0-9a-f]{64}",str(refs["source"].get("source_refs_sha256","")))
+             and isinstance(refs["support"].get("support_links"),list)
+             and re.fullmatch(r"[0-9a-f]{64}",str(refs["guide"].get("supplements_sha256","")))
+             and isinstance(refs["prerequisites"].get("prerequisite_ids"),list)
+             and isinstance(refs["prerequisites"].get("module_dependencies"),list)
+             and isinstance(refs["prerequisites"].get("module_objective_ids"),list),
+             "STEM-05 source/support/guide/prerequisite references are incomplete")
+        lab_module_paths.update(item["path"] for item in lab.get("analytical_modules",[]))
+        lab_analytical_paths.update(item["path"] for item in lab.get("analytical_oracle_files",[]))
+        math_adapter_paths.update(item["path"] for item in adapter.get("files",[]))
+        math_adapter_equivalence_paths.update(item["path"] for item in adapter.get("equivalence_test_files",[]))
+        math_oracle_paths.update(item["path"] for item in adapter.get("oracle_files",[]))
+        math_oracle_test_paths.update(item["path"] for item in adapter.get("oracle_equivalence_test_files",[]))
+        math_projection_paths.update(item["path"] for item in adapter.get("receipt_projection_files",[]))
+        math_projection_test_paths.update(item["path"] for item in adapter.get("receipt_projection_test_files",[]))
+        math_scope_paths.update(item["path"] for item in adapter.get("scope_files",[]))
+        independent_oracle_test_paths.update(item["path"] for item in oracle.get("independent_test_files",[]))
+    comparison=dependency.get("comparison") or {}
+    comparison_status=comparison.get("status")
+    if comparison_status=="FIRST_NATIVE_TRACKED_BASELINE":
+        need(comparison.get("complete") is False and not comparison.get("family_impacts"),
+             "STEM-05 first baseline must not imply an impact comparison")
+    else:
+        need(comparison.get("complete") is True,
+             "STEM-05 impact comparison is not complete")
+    return {"schema":dependency["schema"],"aggregation":dependency["aggregation"],
+            "graph_complete":True,"families":len(families),
+            "baseline_sha":baseline,"comparison_status":comparison_status,
+            "suite_environments":dict(environments),
+            "lab_module_refs":len(lab_module_paths),
+            "lab_analytical_test_refs":len(lab_analytical_paths),
+            "math_adapter_implementation_refs":len(math_adapter_paths),
+            "math_adapter_equivalence_test_refs":len(math_adapter_equivalence_paths),
+            "math_oracle_refs":len(math_oracle_paths),
+            "math_oracle_equivalence_test_refs":len(math_oracle_test_paths),
+            "math_projection_refs":len(math_projection_paths),
+            "math_projection_test_refs":len(math_projection_test_paths),
+            "math_scope_refs":len(math_scope_paths),
+            "independent_oracle_test_refs":len(independent_oracle_test_paths),
+            "reuse_authorized":False}
 def reviewed_uni_receipt_closure(receipt,live=None):
     base={"authority":"REVIEWED_STEM_05_IMPLEMENTATION_ONLY",
           "scope":"UNI_INCREMENTAL_RECEIPT_OBSERVATION_PINNED_PRIOR_CHECKPOINT",
@@ -1936,6 +2119,7 @@ def reviewed_uni_receipt_closure(receipt,live=None):
              and receipt.get("authority")=="DIAGNOSTIC_ONLY_NO_PASS"
              and receipt.get("selection")=="PINNED_PRIOR_VERIFIED_CHECKPOINT",
              "receipt status or authority mismatch")
+        dependency_review=reviewed_uni_dependency_fingerprints(receipt)
         # A live provenance read replaces the per-checkpoint pin; blobs stay pinned.
         live_ok=(isinstance(live,dict) and live.get("verified") is True
                  and live.get("checkout")==receipt.get("checkout")
@@ -1962,8 +2146,9 @@ def reviewed_uni_receipt_closure(receipt,live=None):
              "lab observation changed")
         return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
                      "reviewed_provenance":dict(receipt["provenance"]),
+                     "dependency_fingerprints":dependency_review,
                      "provenance_source":"LIVE_PROVIDER_READ" if live_ok else "REVIEWED_PIN",
-                     "limits":"Observation of pinned prior verified checkpoint. Not product PASS, curriculum acceptance, publication, academic or empirical review. Revalidate on checkpoint, receipt or mechanism change."}
+                     "limits":"Native STEM-05 dependency graph verified on the exact consumer checkout. FIRST_NATIVE_TRACKED_BASELINE establishes measurement only; no before/after impact, REUSE, product PASS, curriculum acceptance, publication, academic or empirical review. Revalidate on checkpoint, receipt, environment, family or mechanism change."}
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
@@ -2585,7 +2770,12 @@ def apply_uni_base_closure(cell,index,trees,contract_review=None,coordinator_rev
     if index==1 and review["closure_authorized"]:
         coordinator=coordinator_review if isinstance(coordinator_review,dict) else {}
         if not (coordinator.get("integrated") is True
-                and isinstance(coordinator.get("head"),str) and SHA.fullmatch(coordinator["head"])):
+                and coordinator.get("coordinator_branch")=="main"
+                and coordinator.get("consumer_branch")=="curriculum/mm110"
+                and isinstance(coordinator.get("head"),str) and SHA.fullmatch(coordinator["head"])
+                and isinstance(coordinator.get("consumer_head"),str)
+                and SHA.fullmatch(coordinator["consumer_head"])
+                and coordinator.get("consumer_reader",{}).get("integrated") is True):
             review={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE",
                     "status":"REVIEW_REQUIRED","closure_authorized":False,
                     "candidate_scope_review":review,"coordinator":coordinator,
@@ -5782,24 +5972,42 @@ def prioritize_transversal(cells,dominant=None):
             "limits":"Ordering of observed transversal obligations only; native eligibility, safety, regression, active campaigns and authority govern execution. No inferred product acceptance or closure."}
 
 
-def uni_coordinator_integration(trees,head):
-    # A PR checkout can run the candidate auditor. Its results do not establish
-    # that the same instrument and tests are integrated in the coordinator.
-    paths=("sistema-maestro/stem/implementation_audit.py",
-           "sistema-maestro/tests/test_stem_implementation_audit.py")
+def uni_coordinator_integration(trees,head,consumer_head=None):
+    # The coordinator and the curricular consumer deliberately own different
+    # readers. Verify the coordinator against main and the native receipt reader
+    # against curriculum/mm110; never require their same-named local copies to
+    # be byte-identical.
+    coordinator_paths=("sistema-maestro/stem/implementation_audit.py",
+                       "sistema-maestro/tests/test_stem_implementation_audit.py")
+    consumer_paths=("sistema-maestro/stem/uni_receipts.py",
+                    "sistema-maestro/tests/test_stem_uni_receipts.py")
     root=Path(__file__).resolve().parents[2]
     observed={}
-    for path in paths:
+    for path in coordinator_paths:
         try:
             data=(root/path).read_bytes()
             blob=hashlib.sha1(b"blob "+str(len(data)).encode()+bytes(1)+data).hexdigest()
         except OSError:
             blob=None
         observed[path]={"checkout_blob":blob,"coordinator_blob":trees.get("AP",{}).get(path)}
-    integrated=(isinstance(head,str) and bool(SHA.fullmatch(head))
-                and all(r["checkout_blob"] and r["checkout_blob"]==r["coordinator_blob"]
-                        for r in observed.values()))
-    return {"head":head,"integrated":bool(integrated),"files":observed}
+    coordinator_integrated=(isinstance(head,str) and bool(SHA.fullmatch(head))
+                            and all(r["checkout_blob"] and r["checkout_blob"]==r["coordinator_blob"]
+                                    for r in observed.values()))
+    consumer_tree=trees.get("UNI",{}) if isinstance(trees,dict) else {}
+    consumer_observed={}
+    for path in consumer_paths:
+        blob=consumer_tree.get(path) if isinstance(consumer_tree,dict) else None
+        consumer_observed[path]={"consumer_blob":blob,
+                                 "present":isinstance(blob,str) and bool(SHA.fullmatch(blob))}
+    consumer_integrated=(isinstance(consumer_head,str) and bool(SHA.fullmatch(consumer_head))
+                         and all(row["present"] for row in consumer_observed.values()))
+    integrated=bool(coordinator_integrated and consumer_integrated)
+    return {"authority":"DISTINCT_COORDINATOR_MAIN_AND_CONSUMER_READER_NO_PASS",
+            "head":head,"coordinator_branch":"main",
+            "consumer_head":consumer_head,"consumer_branch":"curriculum/mm110",
+            "integrated":integrated,"files":observed,
+            "consumer_reader":{"integrated":bool(consumer_integrated),
+                               "files":consumer_observed}}
 
 def validate_consumer_matrix_identity(cells, heads, branches):
     """Require the Academia_Play row to identify curriculum/mm110, never coordinator main."""
@@ -6047,7 +6255,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
                                         if (index==1 and contracts.get("AP",{}).get("status")=="INTEROPERABILITY_VERIFIED")
                                            or index==6
                                         else None,
-                                       uni_coordinator_integration(trees,heads.get("AP")) if index==1 else None)
+                                       uni_coordinator_integration(trees,heads.get("AP"),heads.get("UNI")) if index==1 else None)
             if member=="AP" and index==7:
                 apply_uni_stem07_closure(cell,trees.get("UNI",{}),contracts.get("UNI"))
             if member=="AP" and index>8:
