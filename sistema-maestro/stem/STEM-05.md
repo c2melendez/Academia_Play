@@ -129,3 +129,9 @@ Lectura documental. Contrastar con la revisión actual. No otorga aceptación, P
 - **Estado separado:** implementación histórica STEM-05 sigue sin promoción; huella de dependencia observada en los dos recibos E1 está completa; agregado coordinador y adaptador nativo de vigencia siguen pendientes. El auditor de la rama curricular no sustituye al coordinador `main`; su artefacto `18446879424` no transfiere vigencia. El último artefacto coordinador `18448080134` corresponde a `main@f3cd409`, no al HEAD actual `main@6a918f5`; `closure_vigence.py` aún declara pendientes los adaptadores nativos de STEM-05 y el resto del alcance pendiente. No se adjudica PASS, REUSE, aceptación curricular ni publicación.
 - **Próxima acción:** verificar CI positiva/negativa de esta corrección; tras integrar, recuperar el agregado `stem-uni-receipts` v2 con 67 familias y `FIRST_NATIVE_TRACKED_BASELINE`, y después adaptar en `main` el lector de vigencia para consumirlo sin duplicar el escritor ni cambiar los estados legacy.
 
+
+
+### H-29 — lector de dependencias del coordinador · 2027-01-02T16:02Z
+
+El coordinador `main:sistema-maestro/stem/implementation_audit.py` llamaba `reviewed_uni_receipt_closure()` sin exigir `dependency_fingerprints`; por tanto, la lectura podía validar el recibo histórico aunque el grafo estuviera ausente. La corrección candidata está en [PR #435](https://github.com/c2melendez/Academia_Play/pull/435), con comprobaciones de v2, 67 familias, fingerprints de Contracts/Chromium, entornos y dependencias compartidas, más pruebas negativas de no-promoción. `closure_vigence.py` sigue sin adaptador nativo STEM-05. PR #435 abierto, sin CI observable; no hay integración ni cambio de vigencia. El recibo raw del consumidor y la corrección de agregación de PR #434 no transfieren certificación al coordinador.
+
