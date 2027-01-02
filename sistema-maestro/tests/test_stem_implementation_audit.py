@@ -3912,3 +3912,108 @@ class UniH25CellReviewTests(unittest.TestCase):
         base_broken = dict(tree["UNI"])
         base_broken["sistema-maestro/scripts/mm110_closure_inventory.py"] = "c" * 40
         self.assertFalse(a.reviewed_uni_base_closure(4, {"UNI": base_broken})["closure_authorized"])
+
+
+class UniStem05DependencyReceiptTests(unittest.TestCase):
+    def valid_receipt(self):
+        import implementation_audit as a
+        checkout="a"*40
+        manifest="b"*40
+        inventory="c"*40
+        provenance={"contracts":{"run_id":101,"attempt":1},"browser":{"run_id":102,"attempt":1}}
+        families=[]
+        for i in range(1,68):
+            families.append({"family":f"F{i:02d}","objective_id":f"mm110-f{i:02d}",
+                             "module_id":f"M{i//7}","prerequisite_ids":[],
+                             "module_dependencies":[],"module_objective_ids":[f"mm110-f{i:02d}"],
+                             "fingerprint_sha256":f"{i:064x}",
+                             "suite_fingerprints":{"contracts":f"{i+100:064x}",
+                                                   "browser":f"{i+200:064x}"},
+                             "complete":True,"missing":[]})
+        dependency={"schema":"stem-05-dependency-fingerprint/v1",
+                    "aggregation":"SUITE_SPECIFIC_ENVIRONMENT_PRESERVED_V1",
+                    "authority":"DEPENDENCY_FINGERPRINT_DIAGNOSTIC_ONLY_NO_PASS",
+                    "graph_complete":True,
+                    "baseline":{"last_verified_checkpoint_sha":checkout},
+                    "head":{"checkout_sha":checkout},
+                    "candidate":{"checkout_sha":checkout},
+                    "suite_environments":{"contracts":{"image_os":"ubuntu26","python_version":"3.12.16"},
+                                           "browser":{"image_os":"ubuntu24","python_version":"3.12.16"}},
+                    "suite_shared_fingerprints":{"contracts":"d"*64,"browser":"e"*64},
+                    "shared_dependencies":[{"path":"sistema-maestro/requirements-dev.txt",
+                                            "sha256":"f"*64,"git_blob_sha":"1"*40}],
+                    "families":families,
+                    "comparison":{"complete":False,"status":"FIRST_NATIVE_TRACKED_BASELINE",
+                                  "family_impacts":[]}}
+        receipt={"schema_version":"stem-uni-receipts/v2","status":"OBSERVED",
+                 "authority":"DIAGNOSTIC_ONLY_NO_PASS",
+                 "selection":"PINNED_PRIOR_VERIFIED_CHECKPOINT",
+                 "checkout":checkout,"manifest_blob":manifest,
+                 "provenance":provenance,
+                 "raw_receipt_schemas":{"baseline":"mm110-suite-receipt/v2",
+                                        "head":"mm110-suite-receipt/v2"},
+                 "suite_observations":{"contracts":"COMPLETE","browser":"COMPLETE"},
+                 "registered_modules_observed":10,"registered_modules_total":10,
+                 "lab":{"authority":"DIAGNOSTIC_ONLY_NO_PASS","checkout":checkout,
+                        "inventory_blob":inventory,"families_total":67,
+                        "families_all_scenarios_observed_ok":67,"scenarios_total":162,
+                        "scenarios_observed_ok":162,"browser_receipt_complete":True},
+                 "dependency_fingerprints":dependency}
+        live={"verified":True,"checkout":checkout,"provenance":provenance}
+        spec=deepcopy(a.UNI_RECEIPT_REVIEW)
+        spec.update({"manifest_blob":manifest,"lab_inventory_blob":inventory,
+                     "modules":10,"families":67,"scenarios":162})
+        return receipt,live,spec
+
+    def test_complete_first_baseline_verifies_implementation_not_reuse(self):
+        import implementation_audit as a
+        receipt,live,spec=self.valid_receipt()
+        with patch.object(a,"UNI_RECEIPT_REVIEW",spec):
+            result=a.reviewed_uni_receipt_closure(receipt,live)
+        self.assertTrue(result["closure_authorized"])
+        self.assertEqual("IMPLEMENTATION_SCOPE_VERIFIED",result["status"])
+        self.assertEqual(67,result["dependency_fingerprints"]["families"])
+        self.assertEqual("FIRST_NATIVE_TRACKED_BASELINE",
+                         result["dependency_fingerprints"]["comparison_status"])
+        self.assertFalse(result["reuse_authorized"])
+        self.assertFalse(result["certification_transfer"])
+
+    def test_missing_or_mismatched_dependency_evidence_fails_closed(self):
+        import implementation_audit as a
+        cases=[]
+        receipt,live,spec=self.valid_receipt()
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["graph_complete"]=False
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["families"].pop()
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["families"][1]["objective_id"]="mm110-f01"
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["suite_environments"].pop("browser")
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["families"][0]["suite_fingerprints"].pop("browser")
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["candidate"]["checkout_sha"]="d"*40
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["comparison"]["status"]="UNKNOWN"
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["schema_version"]="stem-uni-receipts/v1"
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["raw_receipt_schemas"]["head"]="mm110-suite-receipt/v1"
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["shared_dependencies"][0].pop("git_blob_sha")
+        cases.append(broken)
+        for broken in cases:
+            with patch.object(a,"UNI_RECEIPT_REVIEW",spec):
+                result=a.reviewed_uni_receipt_closure(broken,live)
+            self.assertFalse(result["closure_authorized"],result)
+
+    def test_apply_does_not_promote_cell_when_dependency_graph_is_incomplete(self):
+        import implementation_audit as a
+        receipt,live,spec=self.valid_receipt()
+        receipt["dependency_fingerprints"]["families"].pop()
+        cell={"state":"PARCIAL"}
+        with patch.object(a,"UNI_RECEIPT_REVIEW",spec):
+            result=a.apply_uni_receipt_closure(cell,receipt,live)
+        self.assertFalse(result["closure_authorized"])
+        self.assertEqual("PARCIAL",cell["state"])
+        self.assertFalse(cell.get("closure_authorized",False))
