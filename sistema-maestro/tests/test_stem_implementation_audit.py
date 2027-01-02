@@ -1,4 +1,5 @@
 import base64
+from copy import deepcopy
 import hashlib
 from unittest.mock import patch
 import sys
