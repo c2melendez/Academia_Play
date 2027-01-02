@@ -13,6 +13,7 @@ from mm110_acceptance_receipts import project, project_lab, SHA
 from mm110_closure_inventory import DEPTH_NAMES, project_depth_receipts, compare_dependency_fingerprints
 from branch_continuity import read_pinned_json
 from adm_evidence import get_json, get_bytes, read_archive, need
+from mm110_inventory import summarize as summarize_mm110_inventory
 
 REPO = "c2melendez/Academia_Play"
 BRANCH = "curriculum/mm110"
@@ -75,6 +76,73 @@ def observe_receipt(suite, sha, run_id, get=get_json, fetch=get_bytes, logs=None
     return receipt, {"run_id": run_id, "attempt": attempt, "job_id": jid, "artifact_id": aid,
                      "digest": digest, "tests_run": receipt.get("tests_run")}
 
+
+CAPABILITY_CONTRACT_PREFIXES = {
+    "inventory_validator": "test_stem_mm110_inventory",
+    "pilot_page": "test_stem_pilot_page",
+    "guided_bridges": "test_mm110_guided_bridges",
+    "lab_unit_tests": "test_mm110_lab_",
+    "teacher_local": "test_mm110_teacher_local",
+}
+CAPABILITY_BROWSER_PREFIXES = {
+    "f01_area_grid": "test_f01_browser",
+    "m1_area_grid": "test_m1_browser",
+    "math_input_keyboard": "test_mm110_math_input_browser",
+    "retry_feedback": "test_mm110_retry_feedback_browser",
+    "visual_labs": "test_mm110_visual_labs_browser",
+    "family_labs": "test_mm110_family_lab_browser",
+    "individual_lab_pages": "test_mm110_lab_",
+}
+
+def _capability_test_provenance(receipts, provenance, checkout, reuse_inventory):
+    by_suite = {receipt.get("suite"): receipt for receipt in receipts}
+    def counts(suite, prefixes):
+        tests = by_suite.get(suite, {}).get("tests", {})
+        if not isinstance(tests, dict):
+            return {key: 0 for key in prefixes}
+        return {key: sum(1 for name in tests if prefix in str(name))
+                for key, prefix in prefixes.items()}
+    contract_counts = counts("contracts", CAPABILITY_CONTRACT_PREFIXES)
+    browser_counts = counts("browser", CAPABILITY_BROWSER_PREFIXES)
+    inventory_names = sorted(
+        name for name in by_suite.get("contracts", {}).get("tests", {})
+        if "test_stem_mm110_inventory" in str(name)
+    )
+    required_contract = {
+        "inventory_validator": 33, "pilot_page": 3, "guided_bridges": 40,
+        "lab_unit_tests": 32, "teacher_local": 1,
+    }
+    required_browser = {
+        "f01_area_grid": 21, "m1_area_grid": 21, "math_input_keyboard": 7,
+        "retry_feedback": 2, "visual_labs": 1, "family_labs": 162,
+        "individual_lab_pages": 7,
+    }
+    matched = (
+        reuse_inventory.get("schema_version") == 2
+        and reuse_inventory.get("consumer_head_sha") == checkout
+        and all(contract_counts.get(key, 0) >= count for key, count in required_contract.items())
+        and all(browser_counts.get(key, 0) >= count for key, count in required_browser.items())
+        and len(inventory_names) >= 33
+        and all(receipt.get("checkout") == checkout for receipt in by_suite.values())
+    )
+    return {
+        "status": "CURRENT_CONSUMER_E1_MATCHED" if matched else "BASELINE_ONLY_OR_INCOMPLETE",
+        "checkout": checkout,
+        "contracts": dict(provenance.get("contracts", {}), test_prefix_counts=contract_counts,
+                          inventory_test_names=inventory_names),
+        "browser": dict(provenance.get("browser", {}), test_prefix_counts=browser_counts),
+        "required_contract_test_counts": required_contract,
+        "required_browser_test_counts": required_browser,
+        "inventory_test_count": len(inventory_names),
+        "current_consumer_e1_matched": matched,
+    }
+
+def _pinned_blob(get, sha, path):
+    payload = get(REPO, "contents/" + path + "?ref=" + sha)
+    blob = payload.get("sha") if isinstance(payload, dict) else None
+    need(isinstance(blob, str) and SHA.fullmatch(blob), "missing pinned blob: " + path)
+    return blob
+
 def observe(sha, contracts, browser, get=get_json, fetch=get_bytes, allow_in_progress_contract=False):
     need(isinstance(sha, str) and SHA.fullmatch(sha), "invalid checkout")
     manifest, blob = read_pinned_json(lambda path: get(REPO, path), sha, MANIFEST)
@@ -109,6 +177,22 @@ def observe(sha, contracts, browser, get=get_json, fetch=get_bytes, allow_in_pro
                          "accepted_curricular_units":None}
     result["manifest_blob"] = blob
     result["provenance"] = provenance
+    try:
+        reuse_data, reuse_blob = read_pinned_json(
+            lambda path: get(REPO, path), sha, "sistema-maestro/stem/mm110-reuse-inventory.json")
+        validator_blob = _pinned_blob(get, sha, "sistema-maestro/stem/mm110_inventory.py")
+        result["reuse_inventory"] = summarize_mm110_inventory(
+            reuse_data, inventory_blob=reuse_blob, validator_blob=validator_blob)
+        result["reuse_inventory"]["tested_checkout"] = sha
+    except Exception as exc:
+        result["reuse_inventory"] = {
+            "schema_version": None, "inventory_status": "INCONCLUSIVE",
+            "tested_checkout": sha, "capability_count": 0,
+            "reason": str(exc) if isinstance(exc, ValueError) else type(exc).__name__,
+            "pass": False, "product_acceptance": False, "reuse_authorized": False,
+        }
+    result["capability_test_provenance"] = _capability_test_provenance(
+        receipts, provenance, sha, result["reuse_inventory"])
     result["registered_modules_observed"] = sum(m["observation"] == "ALL_REQUIRED_OBSERVED" for m in result["modules"])
     result["registered_modules_total"] = len(result["modules"])
     result["accepted_curricular_units"] = None
