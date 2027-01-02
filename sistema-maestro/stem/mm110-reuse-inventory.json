@@ -1,11 +1,11 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "course": "unah-mm110",
-  "scope": "M0/F01 y M1/F02-F07",
-  "status": "STATIC_INVENTORY_REVIEW",
+  "scope": "MM110 shared capability library across observed pilot consumers M0-M9; inventory and contract evidence only, not product acceptance.",
+  "status": "STATIC_SHARED_CAPABILITY_INVENTORY_REVIEW",
   "license_review": {
-    "checked_at": "2026-12-17",
-    "source": "GITHUB_PROVIDER_METADATA",
+    "checked_at": "2027-01-02",
+    "source": "GITHUB_PROVIDER_METADATA_AND_PINNED_TREE",
     "scope": "NO_NEW_REDISTRIBUTION_WITHOUT_ASSET_RIGHTS_REVIEW",
     "repositories": {
       "c2melendez/Academia_Play": {
@@ -21,12 +21,22 @@
       "c2melendez/precision-lab-lite": {
         "provider_spdx": null,
         "status": "UNDECLARED_RESTRICTED",
-        "redistribution_authorized": false
+        "redistribution_authorized": false,
+        "license_evidence": {
+          "root_license_found": false,
+          "package_private": true,
+          "package_license": null
+        }
       },
       "c2melendez/precision-lab-plus": {
         "provider_spdx": null,
         "status": "UNDECLARED_RESTRICTED",
-        "redistribution_authorized": false
+        "redistribution_authorized": false,
+        "license_evidence": {
+          "root_license_found": false,
+          "package_private": true,
+          "package_license": null
+        }
       }
     }
   },
@@ -38,13 +48,33 @@
         "commit": "d736f14b7e7be622185bb62135a93a3df28fdb6f",
         "status": "PINNED_PUBLIC_SOURCE_REVIEWED",
         "license_status": "UNDECLARED_RESTRICTED",
-        "usage": "ADAPT_REFERENCE_ONLY"
+        "usage": "ADAPT_REFERENCE_ONLY",
+        "allowed_commits": [
+          "d736f14b7e7be622185bb62135a93a3df28fdb6f",
+          "17aac53d01fd9e30888f825192488defa3fc1544"
+        ],
+        "license_evidence": {
+          "root_license_found": false,
+          "package_private": true,
+          "package_license": null,
+          "disposition": "UNDECLARED_RESTRICTED_NO_REDISTRIBUTION"
+        }
       },
       "c2melendez/precision-lab-plus": {
         "commit": "c5d4e8527934c9d0da9fa7936313b4de72ad824a",
         "status": "PINNED_PUBLIC_SOURCE_REVIEWED",
         "license_status": "UNDECLARED_RESTRICTED",
-        "usage": "ADAPT_REFERENCE_ONLY"
+        "usage": "ADAPT_REFERENCE_ONLY",
+        "allowed_commits": [
+          "c5d4e8527934c9d0da9fa7936313b4de72ad824a",
+          "32bf9554f27e2ec2b31275289351a4f8735ac990"
+        ],
+        "license_evidence": {
+          "root_license_found": false,
+          "package_private": true,
+          "package_license": null,
+          "disposition": "UNDECLARED_RESTRICTED_NO_REDISTRIBUTION"
+        }
       }
     }
   },
@@ -139,6 +169,494 @@
       "commit": "c5d4e8527934c9d0da9fa7936313b4de72ad824a",
       "path": "backend/tests/test_algebra114_as_div01.py",
       "blob": "a43fbaa79265410008c988837241fdb578658dce"
+    },
+    {
+      "id": "uni-area-grid-js",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/stem_area_grid.js",
+      "blob": "8214decbc99043702ac337b05fe95c514526c455",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-learner-graph-js",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_learner_graph.js",
+      "blob": "e007aa039c4fbd293ae71d121e0734e8ba03b489",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-m6-graph-js",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_m6_graph.js",
+      "blob": "a11cf0e3cc820edb4190de61882b6cf0aed18382",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-m7-graph-js",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_m7_graph.js",
+      "blob": "dcb57a653376abc06520bbe53f4390a68817a8e0",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-m8-graph-js",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_m8_graph.js",
+      "blob": "9deeaa83c9595ec17e84439f049a0a4589b4c0f5",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-m9-graph-js",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_m9_graph.js",
+      "blob": "e7795579d082e3071da3a0f776427f16153d8820",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-math-input-js",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_math_input.js",
+      "blob": "1bb4af093786c812a2986131da0b42a2e0f2aa85",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-natural-input-js",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_natural_input.js",
+      "blob": "412ef73c2f3002a73b8cf4e8d46623c8584f25ea",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-natural-exclusions-js",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_natural_exclusions.js",
+      "blob": "ceb9c86e2309f11e9c9ca9fcdb7ccd4b7320f660",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-natural-factors-js",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_natural_factors.js",
+      "blob": "3dd01067caf9f3add4400295e765c00e350e05b0",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-natural-sets-js",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_natural_sets.js",
+      "blob": "7325355171ae6a45e8c794561f9dae3c4037a476",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-m9-log-input-js",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_m9_log_input.js",
+      "blob": "5a304c98bfa7eaf10d55d5d092cf080e8ed224b0",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-lab-algebra-html",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_lab_algebra.html",
+      "blob": "9894d2a2d08ae253f92e2b2c9bf3d2c0f3d75b1f",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-lab-equations-html",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_lab_equations.html",
+      "blob": "6bfd2f160e99cafcded0c1e2713043ffc4200945",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-lab-inequalities-html",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_lab_inequalities.html",
+      "blob": "d27a35d8f2aff45fd5d273eaa95e0e801b77e0f5",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-lab-p19-html",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_lab_p19.html",
+      "blob": "d11b7bc417efbeb1859a919b5f49423f622ea099",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-lab-rationals-html",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_lab_rationals.html",
+      "blob": "cfd1dc080e90e0a578809cd387b89f5cc141f69f",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-f01-page",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_f01.html",
+      "blob": "d3ceaa1bf1c06ed0af4507a2666508a4e8b18817",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-m1-page",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_m1.html",
+      "blob": "179693280c9ce38e301b4e10be38cd041a1a4557",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-m2-page",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_m2_f08.html",
+      "blob": "4f67cd86729150f1b6250a917a3a24c6b77e8f5b",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-m4-page",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_m4_f22.html",
+      "blob": "b316ab38286e0563c57c7ecd1d2c638d9512025a",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-m5-page",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_m5.html",
+      "blob": "2bfad1e7291e45fc8e01447bc63e2f0bd8800c7d",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-m6-page",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_m6.html",
+      "blob": "6bf4939500407d6ac133f745ad713e1f9e7ec0c0",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-m7-page",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_m7.html",
+      "blob": "d4c4781ad43f5fc99109eee1bd15420ebbbb867b",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-m8-page",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_m8.html",
+      "blob": "8d6c6dd8de93ca280adfb47303da7bfa70032e8b",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-m9-page",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_m9.html",
+      "blob": "af37c4762c132e49d0bfd378fb66c8ef28d98537",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-pilot-page",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/scripts/mm110_pilot_page.py",
+      "blob": "0ba3b10d030cc83690dd73a174170c30b2ef2a59",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-course-http",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/scripts/mm110_course_http.py",
+      "blob": "64e719ab774e1a61dbac85f0a0109bb1a77b353a",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-guided-bridges",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/scripts/mm110_guided_bridges.py",
+      "blob": "f8102d114996eb4aa47ef9fdf4f177647a0c0480",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-teacher-gateway",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/scripts/mm110_teacher_gateway.py",
+      "blob": "b5003f8ccc6942af72feac485f85790ec226f73f",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-lab-algebra-py",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/scripts/mm110_lab_algebra.py",
+      "blob": "02d32b057f11a3d20c3d13f288ff47d4e286658c",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-lab-equations-py",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/scripts/mm110_lab_equations.py",
+      "blob": "43a3ef0ee8a6ca1ad9983b57e9af69a1f58ba087",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-lab-inequalities-py",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/scripts/mm110_lab_inequalities.py",
+      "blob": "6f1f02e626c28e9dd6059c00e9bcee1226dd0b6b",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-lab-p19-py",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/scripts/mm110_lab_p19.py",
+      "blob": "cbabbdff690cd4b0c29d2fa30c71ef556faaf0f4",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-lab-rationals-py",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/scripts/mm110_lab_rationals.py",
+      "blob": "b964d9e9e3fc6d5314a9bc38f7f107117b9866ae",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-prerequisite-support",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/scripts/mm110_prerequisite_support.py",
+      "blob": "2a6369d4f6b7974db324d35934825c496cccdae4",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-transfer-inventory",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/scripts/mm110_transfer_inventory.py",
+      "blob": "7133f89dbee640082df68838107318c1da501558",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-manifest",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/docs/mm110/MM110_MANIFEST.json",
+      "blob": "c0c5b016f4893ba487d0b6fda0f0f677d06bdb0b",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-lab-applicability",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/docs/mm110/MM110_LAB_APPLICABILITY.json",
+      "blob": "d733b08b68e18eb719da4d2546d8d106d5a7db4d",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-stem-inventory",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/tests/test_stem_mm110_inventory.py",
+      "blob": "81f2d31cf144fd7db80c8cd7e9a236f4d72cc660",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-stem-pilot-page",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/tests/test_stem_pilot_page.py",
+      "blob": "65d30bd0e4bce78c4547acc441ff32bcbe714508",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-guided-bridges",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/tests/test_mm110_guided_bridges.py",
+      "blob": "d163c4a2731185b5530e914b082c7eb8396483b5",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-lab-applicability",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/tests/test_mm110_lab_applicability.py",
+      "blob": "6802975c9b380064c1c0d7a2c803f8acd1a87233",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-teacher-local",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/tests/test_mm110_teacher_local.py",
+      "blob": "b231a4daa77e8ab173405c764f8190c1849fb645",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-f01-browser",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/test_f01_browser.py",
+      "blob": "43f28aa150797db865c7f1ec325ca41ec816e376",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-m1-browser",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/test_m1_browser.py",
+      "blob": "b6b03e0283bc51dde6d5fd9aba7da64151757b35",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-math-input-browser",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/test_mm110_math_input_browser.py",
+      "blob": "99252475856821a33cad31065eeb06f3630677d0",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-retry-feedback-browser",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/test_mm110_retry_feedback_browser.py",
+      "blob": "4acf89537e5cd46467500611d15a7f3f4fa0166d",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-visual-labs-browser",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/test_mm110_visual_labs_browser.py",
+      "blob": "d2b4311abd7cad8fc03f309fe636d12499a6a42d",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-family-lab-browser",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/test_mm110_family_lab_browser.py",
+      "blob": "938d49c58baf61b437199f16868c309e68414ec3",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-lab-algebra-browser",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/test_mm110_lab_algebra_browser.py",
+      "blob": "750798550b95a5b33f2aff2726efcfa60dda261a",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-lab-equations-browser",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/test_mm110_lab_equations_browser.py",
+      "blob": "6da9e0d672c7e639ee6cfbb80767c240acd845d9",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-lab-inequalities-browser",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/test_mm110_lab_inequalities_browser.py",
+      "blob": "afe638b353e669d5fbe326f9298a21b37222af34",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-lab-p19-browser",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/test_mm110_lab_p19_browser.py",
+      "blob": "0cff2b18ffd6eb1853db4ebab9401a398ac5b2b7",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-lab-rationals-browser",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/test_mm110_lab_rationals_browser.py",
+      "blob": "a60fcc027113b5893d5822893c5b2fb276cecfee",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "test-pages-review",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/test_mm110_pages_review.py",
+      "blob": "c653fee0334156a95119fe5461e0cac84ca926e3",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "uni-svg-contrast",
+      "repository": "c2melendez/Academia_Play",
+      "commit": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+      "path": "sistema-maestro/pilot/mm110_svg_contrast.py",
+      "blob": "5cfec0a69e201d76354e7bb97c73b0ea2aae50ff",
+      "usage": "REUSE_LOCAL"
+    },
+    {
+      "id": "pl-plus-natural-math-field",
+      "repository": "c2melendez/precision-lab-plus",
+      "commit": "32bf9554f27e2ec2b31275289351a4f8735ac990",
+      "path": "frontend/src/components/NaturalMathField.tsx",
+      "blob": "6c27dc4733d7036d2cc6945333a16bfbd01091ce",
+      "usage": "ADAPT_REFERENCE_ONLY"
+    },
+    {
+      "id": "pl-plus-natural-math-keyboard",
+      "repository": "c2melendez/precision-lab-plus",
+      "commit": "32bf9554f27e2ec2b31275289351a4f8735ac990",
+      "path": "frontend/src/components/NaturalMathKeyboard.tsx",
+      "blob": "13a71a4723b48e29a4134b0d8b96c90e153173df",
+      "usage": "ADAPT_REFERENCE_ONLY"
+    },
+    {
+      "id": "pl-lite-keyboard-dock",
+      "repository": "c2melendez/precision-lab-lite",
+      "commit": "17aac53d01fd9e30888f825192488defa3fc1544",
+      "path": "src/components/KeyboardDock.tsx",
+      "blob": "bd76e4252e629f3fb0a89ae653913455fe224fbb",
+      "usage": "ADAPT_REFERENCE_ONLY"
+    },
+    {
+      "id": "pl-lite-math-keyboard",
+      "repository": "c2melendez/precision-lab-lite",
+      "commit": "17aac53d01fd9e30888f825192488defa3fc1544",
+      "path": "src/components/MathKeyboard.tsx",
+      "blob": "4efee68273f844a0a7c793ddf38c4c4b00887b72",
+      "usage": "ADAPT_REFERENCE_ONLY"
     }
   ],
   "entries": [
@@ -285,5 +803,447 @@
     "No copiar motores, ni declarar equivalencia de productos por coincidencia de casos.",
     "No incorporar actividades reservadas ni exámenes.",
     "No desplegar persistencia dinámica."
-  ]
+  ],
+  "consumer_head_sha": "85e9c7786107f89b2d9874b035fce7515fb2066b",
+  "capabilities": [
+    {
+      "id": "area-grid-renderer",
+      "kind": "renderer",
+      "interface": {
+        "id": "mm110-area-grid-renderer",
+        "version": "1.0.0",
+        "versioning_basis": "STEM07_INVENTORY_CONTRACT"
+      },
+      "status": "OBSERVED_IN_PILOT",
+      "source_ids": [
+        "uni-area-grid-js",
+        "uni-pilot-page",
+        "uni-f01-page",
+        "uni-m1-page",
+        "test-f01-browser",
+        "test-m1-browser",
+        "test-stem-pilot-page"
+      ],
+      "consumer_ids": [
+        "uni-pilot-page",
+        "uni-f01-page",
+        "uni-m1-page"
+      ],
+      "test_ids": [
+        "test-f01-browser",
+        "test-m1-browser",
+        "test-stem-pilot-page"
+      ],
+      "external_reference_ids": [],
+      "depends_on": [
+        "local-course-runtime"
+      ],
+      "consumer_modules": [
+        "M0/F01",
+        "M1"
+      ],
+      "contract": {
+        "visual_only": true,
+        "assessment_oracle": false,
+        "accessible_equivalent_required": true,
+        "aria_hidden_visual_layer": true
+      },
+      "limitations": [
+        "La cuadrícula es una capa visual esquemática; la equivalencia accesible permanece en la página consumidora.",
+        "No adjudica dominio ni califica respuestas."
+      ]
+    },
+    {
+      "id": "learner-graph-renderers",
+      "kind": "renderer",
+      "interface": {
+        "id": "mm110-learner-graph-renderers",
+        "version": "1.0.0",
+        "versioning_basis": "STEM07_INVENTORY_CONTRACT"
+      },
+      "status": "OBSERVED_IN_PILOT",
+      "source_ids": [
+        "uni-learner-graph-js",
+        "uni-m6-graph-js",
+        "uni-m7-graph-js",
+        "uni-m8-graph-js",
+        "uni-m9-graph-js",
+        "uni-pilot-page",
+        "uni-m5-page",
+        "uni-m6-page",
+        "uni-m7-page",
+        "uni-m8-page",
+        "uni-m9-page",
+        "test-stem-pilot-page",
+        "test-pages-review",
+        "uni-svg-contrast"
+      ],
+      "consumer_ids": [
+        "uni-pilot-page",
+        "uni-m5-page",
+        "uni-m6-page",
+        "uni-m7-page",
+        "uni-m8-page",
+        "uni-m9-page"
+      ],
+      "test_ids": [
+        "test-stem-pilot-page",
+        "test-pages-review",
+        "uni-svg-contrast"
+      ],
+      "external_reference_ids": [],
+      "depends_on": [
+        "local-course-runtime"
+      ],
+      "consumer_modules": [
+        "M5",
+        "M6",
+        "M7",
+        "M8",
+        "M9"
+      ],
+      "contract": {
+        "visual_only": true,
+        "assessment_oracle": false,
+        "accessibility_review_required": true
+      },
+      "limitations": [
+        "Renderizadores de representación; no sustituyen oráculo ni evaluación.",
+        "No se extrapola a módulos no enumerados."
+      ]
+    },
+    {
+      "id": "math-input-editor",
+      "kind": "editor",
+      "interface": {
+        "id": "mm110-math-input-editor",
+        "version": "1.0.0",
+        "versioning_basis": "STEM07_INVENTORY_CONTRACT"
+      },
+      "status": "OBSERVED_IN_PILOT",
+      "source_ids": [
+        "uni-math-input-js",
+        "uni-natural-input-js",
+        "uni-natural-exclusions-js",
+        "uni-natural-factors-js",
+        "uni-natural-sets-js",
+        "uni-m9-log-input-js",
+        "uni-pilot-page",
+        "uni-m2-page",
+        "uni-m4-page",
+        "uni-m9-page",
+        "test-math-input-browser",
+        "test-stem-pilot-page",
+        "pl-plus-natural-math-field",
+        "pl-plus-natural-math-keyboard",
+        "pl-lite-keyboard-dock",
+        "pl-lite-math-keyboard"
+      ],
+      "consumer_ids": [
+        "uni-pilot-page",
+        "uni-m2-page",
+        "uni-m4-page",
+        "uni-m9-page"
+      ],
+      "test_ids": [
+        "test-math-input-browser",
+        "test-stem-pilot-page"
+      ],
+      "external_reference_ids": [
+        "pl-plus-natural-math-field",
+        "pl-plus-natural-math-keyboard",
+        "pl-lite-keyboard-dock",
+        "pl-lite-math-keyboard"
+      ],
+      "depends_on": [
+        "local-course-runtime"
+      ],
+      "consumer_modules": [
+        "M0/F01",
+        "M2",
+        "M4",
+        "M9"
+      ],
+      "contract": {
+        "literal_insertion_only": true,
+        "latex_conversion": false,
+        "parser": false,
+        "solver": false,
+        "grading": false,
+        "external_usage": "ADAPT_REFERENCE_ONLY",
+        "redistribution_authorized": false,
+        "certification_transfer": false
+      },
+      "limitations": [
+        "La implementación local inserta símbolos y estructuras; no implementa MathLive, conversión LaTeX, CAS ni resolución.",
+        "Las referencias Precision Lab son patrones, no código incorporado; licencia no declarada y sin redistribución."
+      ]
+    },
+    {
+      "id": "contextual-keyboard",
+      "kind": "contextual_keyboard",
+      "interface": {
+        "id": "mm110-contextual-keyboard",
+        "version": "1.0.0",
+        "versioning_basis": "STEM07_INVENTORY_CONTRACT"
+      },
+      "status": "OBSERVED_IN_PILOT",
+      "source_ids": [
+        "uni-math-input-js",
+        "uni-natural-input-js",
+        "uni-pilot-page",
+        "uni-m2-page",
+        "uni-m4-page",
+        "test-math-input-browser",
+        "pl-plus-natural-math-field",
+        "pl-plus-natural-math-keyboard",
+        "pl-lite-keyboard-dock",
+        "pl-lite-math-keyboard"
+      ],
+      "consumer_ids": [
+        "uni-pilot-page",
+        "uni-m2-page",
+        "uni-m4-page"
+      ],
+      "test_ids": [
+        "test-math-input-browser"
+      ],
+      "external_reference_ids": [
+        "pl-plus-natural-math-field",
+        "pl-plus-natural-math-keyboard",
+        "pl-lite-keyboard-dock",
+        "pl-lite-math-keyboard"
+      ],
+      "depends_on": [
+        "math-input-editor"
+      ],
+      "consumer_modules": [
+        "M2",
+        "M4"
+      ],
+      "contract": {
+        "contextual_literal_insertion": true,
+        "keyboard_navigation": true,
+        "solver": false,
+        "license_status": "UNDECLARED_RESTRICTED",
+        "external_usage": "ADAPT_REFERENCE_ONLY"
+      },
+      "limitations": [
+        "Referencia externa no concede licencia ni autoriza copia o redistribución.",
+        "Prueba de teclado no acredita corrección matemática ni aceptación docente."
+      ]
+    },
+    {
+      "id": "visual-labs",
+      "kind": "lab",
+      "interface": {
+        "id": "mm110-visual-labs",
+        "version": "1.0.0",
+        "versioning_basis": "STEM07_INVENTORY_CONTRACT"
+      },
+      "status": "PILOT_ONLY_UNREGISTERED",
+      "source_ids": [
+        "uni-lab-algebra-html",
+        "uni-lab-equations-html",
+        "uni-lab-inequalities-html",
+        "uni-lab-p19-html",
+        "uni-lab-rationals-html",
+        "uni-lab-algebra-py",
+        "uni-lab-equations-py",
+        "uni-lab-inequalities-py",
+        "uni-lab-p19-py",
+        "uni-lab-rationals-py",
+        "uni-course-http",
+        "uni-guided-bridges",
+        "uni-lab-applicability",
+        "uni-manifest",
+        "test-guided-bridges",
+        "test-lab-applicability",
+        "test-family-lab-browser",
+        "test-visual-labs-browser",
+        "test-lab-algebra-browser",
+        "test-lab-equations-browser",
+        "test-lab-inequalities-browser",
+        "test-lab-p19-browser",
+        "test-lab-rationals-browser"
+      ],
+      "consumer_ids": [
+        "uni-course-http",
+        "uni-lab-algebra-html",
+        "uni-lab-equations-html",
+        "uni-lab-inequalities-html",
+        "uni-lab-p19-html",
+        "uni-lab-rationals-html"
+      ],
+      "test_ids": [
+        "test-guided-bridges",
+        "test-lab-applicability",
+        "test-family-lab-browser",
+        "test-visual-labs-browser",
+        "test-lab-algebra-browser",
+        "test-lab-equations-browser",
+        "test-lab-inequalities-browser",
+        "test-lab-p19-browser",
+        "test-lab-rationals-browser"
+      ],
+      "external_reference_ids": [],
+      "depends_on": [
+        "local-course-runtime"
+      ],
+      "consumer_modules": [
+        "PILOT_LABS",
+        "67_CORE_FAMILIES",
+        "95_SUPPLEMENTARY_SCENARIOS"
+      ],
+      "contract": {
+        "training_only": true,
+        "manifest_labs_registered": false,
+        "external_lab": "NOT_PROPOSED",
+        "academic_acceptance": false,
+        "certification_transfer": false,
+        "attempts_or_credit": false
+      },
+      "limitations": [
+        "MM110_MANIFEST.labs está vacío; 67 familias siguen REVIEW_REQUIRED y external_lab=NOT_PROPOSED.",
+        "Las 162 pruebas del piloto no constituyen cierre curricular ni aceptación académica."
+      ]
+    },
+    {
+      "id": "retry-feedback",
+      "kind": "feedback",
+      "interface": {
+        "id": "mm110-retry-feedback",
+        "version": "1.0.0",
+        "versioning_basis": "STEM07_INVENTORY_CONTRACT"
+      },
+      "status": "TRAINING_ONLY",
+      "source_ids": [
+        "uni-guided-bridges",
+        "uni-course-http",
+        "uni-teacher-gateway",
+        "uni-prerequisite-support",
+        "uni-transfer-inventory",
+        "test-retry-feedback-browser",
+        "test-family-lab-browser",
+        "test-guided-bridges",
+        "test-teacher-local"
+      ],
+      "consumer_ids": [
+        "uni-guided-bridges",
+        "uni-course-http",
+        "uni-teacher-gateway"
+      ],
+      "test_ids": [
+        "test-retry-feedback-browser",
+        "test-family-lab-browser",
+        "test-guided-bridges",
+        "test-teacher-local"
+      ],
+      "external_reference_ids": [],
+      "depends_on": [
+        "visual-labs",
+        "local-course-runtime"
+      ],
+      "consumer_modules": [
+        "PILOT_LABS",
+        "TRAINING_ONLY"
+      ],
+      "contract": {
+        "training_only": true,
+        "exam_help": false,
+        "feedback_does_not_certify": true,
+        "certification_transfer": false
+      },
+      "limitations": [
+        "Feedback/reintento se limitan a entrenamiento; no se exponen ayudas durante Examen.",
+        "No equivale a PASS ni cierre académico."
+      ]
+    },
+    {
+      "id": "local-course-runtime",
+      "kind": "runtime",
+      "interface": {
+        "id": "mm110-local-course-runtime",
+        "version": "1.0.0",
+        "versioning_basis": "STEM07_INVENTORY_CONTRACT"
+      },
+      "status": "LOCAL_LOOPBACK_ONLY",
+      "source_ids": [
+        "uni-course-http",
+        "uni-pilot-page",
+        "uni-guided-bridges",
+        "uni-teacher-gateway",
+        "test-stem-pilot-page",
+        "test-teacher-local",
+        "test-visual-labs-browser"
+      ],
+      "consumer_ids": [
+        "uni-course-http",
+        "uni-pilot-page"
+      ],
+      "test_ids": [
+        "test-stem-pilot-page",
+        "test-teacher-local",
+        "test-visual-labs-browser"
+      ],
+      "external_reference_ids": [],
+      "depends_on": [],
+      "consumer_modules": [
+        "M0",
+        "M1",
+        "M2",
+        "M4",
+        "M5",
+        "M6",
+        "M7",
+        "M8",
+        "M9",
+        "PILOT_LABS"
+      ],
+      "contract": {
+        "loopback_only": true,
+        "sqlite_disposable": true,
+        "production_changes": false,
+        "supabase_paused": true,
+        "automatic_deployment": false
+      },
+      "limitations": [
+        "Servicio local de piloto; no es motor matemático independiente.",
+        "SQLite desechable y Supabase aplazado."
+      ]
+    },
+    {
+      "id": "engine-registry",
+      "kind": "engine",
+      "interface": null,
+      "status": "NOT_REGISTERED",
+      "source_ids": [],
+      "consumer_ids": [],
+      "test_ids": [],
+      "external_reference_ids": [],
+      "depends_on": [],
+      "consumer_modules": [],
+      "contract": {
+        "manifest_engine_count": 0
+      },
+      "limitations": [
+        "MM110_MANIFEST.engines está vacío; no se localizó motor autónomo registrado; no se promueve el runtime HTTP a motor."
+      ]
+    }
+  ],
+  "registry_test_ids": [
+    "test-stem-inventory"
+  ],
+  "capability_evidence_status": "CANDIDATE_INVENTORY_ONLY_RAW_E1_BASELINE_85E9C_NOT_BOUND_TO_V2",
+  "constraints": {
+    "product_acceptance": false,
+    "pass": false,
+    "reuse_authorized": false,
+    "redistribution_authorized": false,
+    "certification_transfer": false,
+    "production": false,
+    "security_changes": false,
+    "sqlite_disposable": true,
+    "supabase_paused": true
+  }
 }
