@@ -2330,28 +2330,44 @@ UNI_STEM06_CURRENT = {
 # H-27 UNI 2027-01-02: consumer cut notes are also written as "Corte STEM UNI".
 UNI_STEM_RECORD_NOTE=re.compile(r"(?:STEM-(0[1-9]|1[0-5]) UNI|Corte STEM UNI)\b")
 
+def _uni_record_sections(text):
+    """Split a fiche into its preamble and "## " sections, marking sync placement."""
+    chunks=[[[],False]]; in_sync=False
+    for line in text.splitlines(keepends=True):
+        if line.startswith("## "):
+            chunks.append([[],in_sync])
+        chunks[-1][0].append(line)
+        if line.startswith("<!-- stem-sync:v1"): in_sync=True
+        elif line.startswith("<!-- /stem-sync:v1"): in_sync=False
+    return [("".join(lines).rstrip(),sync) for lines,sync in chunks]
+
+
 def uni_record_sections_added(old,new):
-    """Only whole "## " sections were added, in one block, with old text intact.
+    """Only whole "## " sections were added; every previous section is intact.
 
     H-27 UNI 2027-01-02: writers append at the end or insert new cuts above the
-    standing policy sections; both keep every previous byte in place.
+    standing policy sections, and cumulative successors combine both. Each
+    previous section must survive byte for byte (trailing blank lines aside)
+    and in order; each added section must be whole, outside stem-sync:v1 and
+    free of sync markers.
     """
     if not (isinstance(old,str) and isinstance(new,str)) or len(new)<=len(old):
         return False
-    if new.startswith(old):
-        return new[len(old):].lstrip().startswith("## ")
-    extra=len(new)-len(old)
-    prefix=next((i for i,(x,y) in enumerate(zip(old,new)) if x!=y),len(old))
-    suffix=next((i for i,(x,y) in enumerate(zip(reversed(old),reversed(new))) if x!=y),len(old))
-    for k in range(max(0,len(old)-suffix),min(prefix,len(old))+1):
-        block=new[k:k+extra]
-        if (new[:k]==old[:k] and new[k+extra:]==old[k:]
-                and (k==0 or old[k-1]=="\n") and old[k:].lstrip("\r\n").startswith("## ")
-                and block.startswith("## ") and block.endswith("\n")
-                # never inside the projected stem-sync:v1 block
-                and old[:k].count("<!-- stem-sync:v1")==old[:k].count("<!-- /stem-sync:v1")):
-            return True
-    return False
+    before,after=_uni_record_sections(old),_uni_record_sections(new)
+    if before[0]!=after[0]:
+        return False
+    pos=1; added=0
+    for section in before[1:]:
+        while pos<len(after) and after[pos][0]!=section[0]:
+            text,sync=after[pos]
+            if sync or "<!-- stem-sync:v1" in text or "<!-- /stem-sync:v1" in text: return False
+            pos+=1; added+=1
+        if pos==len(after): return False
+        pos+=1
+    for text,sync in after[pos:]:
+        if sync or "<!-- stem-sync:v1" in text or "<!-- /stem-sync:v1" in text: return False
+        added+=1
+    return added>0
 
 
 def uni_stem01_record_equivalence(get, baseline, head, tree):
