@@ -1933,11 +1933,11 @@ def reviewed_uni_dependency_fingerprints(receipt):
     need((receipt.get("raw_receipt_schemas") or {}).get("head")=="mm110-suite-receipt/v2",
          "STEM-05 raw suite receipts are not v2")
     dependency=receipt.get("dependency_fingerprints") or {}
-    need(dependency.get("schema")=="stem-05-dependency-fingerprint/v1"
-         and dependency.get("aggregation")=="SUITE_SPECIFIC_ENVIRONMENT_PRESERVED_V1"
+    need(dependency.get("schema")=="stem-05-dependency-fingerprint/v2"
+         and dependency.get("aggregation")=="SUITE_SPECIFIC_TYPED_DEPENDENCIES_V2"
          and dependency.get("authority")=="DEPENDENCY_FINGERPRINT_DIAGNOSTIC_ONLY_NO_PASS"
          and dependency.get("graph_complete") is True,
-         "STEM-05 dependency graph is incomplete or uses an unreviewed aggregation")
+         "STEM-05 typed dependency graph is incomplete or uses an unreviewed aggregation")
     checkout=receipt.get("checkout")
     need(isinstance(checkout,str) and SHA.fullmatch(checkout),
          "STEM-05 receipt checkout is invalid")
@@ -1947,9 +1947,9 @@ def reviewed_uni_dependency_fingerprints(receipt):
     need((dependency.get("head") or {}).get("checkout_sha")==checkout
          and (dependency.get("candidate") or {}).get("checkout_sha")==checkout,
          "STEM-05 dependency graph is not bound to the receipt checkout")
+    suites={"contracts","browser"}
     environments=dependency.get("suite_environments")
     shared_hashes=dependency.get("suite_shared_fingerprints")
-    suites={"contracts","browser"}
     need(isinstance(environments,dict) and set(environments)==suites
          and all(isinstance(value,dict) and value for value in environments.values()),
          "STEM-05 suite environments are missing or ambiguous")
@@ -1957,29 +1957,92 @@ def reviewed_uni_dependency_fingerprints(receipt):
          and all(isinstance(value,str) and re.fullmatch(r"[0-9a-f]{64}",value)
                  for value in shared_hashes.values()),
          "STEM-05 shared fingerprints are missing or invalid")
+    need(re.fullmatch(r"[0-9a-f]{64}",str(dependency.get("shared_fingerprint_sha256",""))) is not None,
+         "STEM-05 aggregate shared fingerprint is invalid")
     shared=dependency.get("shared_dependencies")
-    need(isinstance(shared,list) and bool(shared)
-         and all(isinstance(item,dict) and isinstance(item.get("path"),str)
-                 and re.fullmatch(r"[0-9a-f]{64}",str(item.get("sha256","")))
-                 and SHA.fullmatch(str(item.get("git_blob_sha",""))) for item in shared),
-         "STEM-05 shared dependency inventory is incomplete")
+    def valid_file_refs(items,required=True):
+        if not isinstance(items,list) or (required and not items):
+            return False
+        return all(isinstance(item,dict) and isinstance(item.get("path"),str) and item.get("path")
+                   and re.fullmatch(r"[0-9a-f]{64}",str(item.get("sha256","")))
+                   and SHA.fullmatch(str(item.get("git_blob_sha",""))) for item in items)
+    need(valid_file_refs(shared),"STEM-05 shared dependency inventory is incomplete")
     families=dependency.get("families")
     need(isinstance(families,list) and len(families)==67,
          "STEM-05 must contain exactly 67 dependency families")
     seen=set()
+    lab_analytical_refs=0
+    math_adapter_refs=0
+    independent_oracle_test_refs=0
+    required_refs={"contract","oracle","fixtures","components","route","design","lab",
+                   "math_adapter","probe","support","guide","source","prerequisites"}
     for family in families:
-        need(isinstance(family,dict) and family.get("complete") is True
-             and not family.get("missing"),"STEM-05 family dependency is incomplete")
+        need(isinstance(family,dict) and family.get("complete") is True and not family.get("missing"),
+             "STEM-05 family dependency is incomplete")
         objective=family.get("objective_id")
         need(isinstance(objective,str) and objective and objective not in seen,
              "STEM-05 family identity is missing or duplicated")
         seen.add(objective)
-        need(isinstance(family.get("suite_fingerprints"),dict)
-             and set(family["suite_fingerprints"])==suites
-             and all(isinstance(value,str) and re.fullmatch(r"[0-9a-f]{64}",value)
-                     for value in family["suite_fingerprints"].values())
-             and re.fullmatch(r"[0-9a-f]{64}",str(family.get("fingerprint_sha256",""))),
-             "STEM-05 family suite fingerprints are incomplete")
+        need(re.fullmatch(r"[0-9a-f]{64}",str(family.get("fingerprint_sha256",""))) is not None,
+             "STEM-05 composite family fingerprint is invalid")
+        suite_fingerprints=family.get("suite_fingerprints")
+        suite_environment_fingerprints=family.get("suite_environment_fingerprints")
+        need(isinstance(suite_fingerprints,dict) and set(suite_fingerprints)==suites
+             and all(re.fullmatch(r"[0-9a-f]{64}",str(value)) for value in suite_fingerprints.values()),
+             "STEM-05 per-suite family fingerprints are incomplete")
+        need(isinstance(suite_environment_fingerprints,dict)
+             and set(suite_environment_fingerprints)==suites
+             and all(re.fullmatch(r"[0-9a-f]{64}",str(value))
+                     for value in suite_environment_fingerprints.values()),
+             "STEM-05 per-suite environment fingerprints are incomplete")
+        refs=family.get("dependency_refs")
+        need(isinstance(refs,dict) and required_refs<=set(refs),
+             "STEM-05 typed dependency categories are incomplete")
+        for key in required_refs:
+            need(isinstance(refs.get(key),dict),"STEM-05 typed dependency category is invalid: "+key)
+        contract=refs["contract"]
+        need(contract.get("objective_id")==objective
+             and isinstance(contract.get("module_id"),str)
+             and valid_file_refs(contract.get("implementation_files")),
+             "STEM-05 contract/module implementation references are incomplete")
+        oracle=refs["oracle"]
+        need(isinstance(oracle.get("oracle_id"),str) and oracle.get("oracle_id")
+             and valid_file_refs(oracle.get("files"))
+             and valid_file_refs(oracle.get("independent_test_files"),required=False),
+             "STEM-05 oracle references are incomplete")
+        fixtures=refs["fixtures"]
+        need(isinstance(fixtures.get("fixture_ids"),list) and fixtures.get("fixture_ids")
+             and isinstance(fixtures.get("scenario_ids"),list) and fixtures.get("scenario_ids")
+             and valid_file_refs(fixtures.get("files")),
+             "STEM-05 fixture/scenario references are incomplete")
+        need(isinstance(refs["components"].get("component_ids"),list)
+             and refs["components"].get("component_ids")
+             and valid_file_refs(refs["components"].get("files")),
+             "STEM-05 component references are incomplete")
+        need(isinstance(refs["route"].get("route_id"),str) and refs["route"].get("route_id")
+             and valid_file_refs(refs["route"].get("files")),
+             "STEM-05 route references are incomplete")
+        need(re.fullmatch(r"[0-9a-f]{64}",str(refs["design"].get("design_reference_sha256","")))
+             and valid_file_refs(refs["design"].get("files")),
+             "STEM-05 design references are incomplete")
+        lab=refs["lab"]
+        need(re.fullmatch(r"[0-9a-f]{64}",str(lab.get("family_sha256","")))
+             and isinstance(lab.get("scenario_ids"),list) and lab.get("scenario_ids")
+             and valid_file_refs(lab.get("analytical_oracle_files"),required=False),
+             "STEM-05 lab family references are incomplete")
+        adapter=refs["math_adapter"]
+        need(valid_file_refs(adapter.get("files"),required=False)
+             and valid_file_refs(adapter.get("equivalence_test_files"),required=False),
+             "STEM-05 mathematical adapter reference fields are invalid")
+        need(re.fullmatch(r"[0-9a-f]{64}",str(refs["probe"].get("group_sha256",""))),
+             "STEM-05 probe group fingerprint is invalid")
+        need(isinstance(refs["source"].get("source_refs"),list)
+             and refs["source"].get("source_refs")
+             and re.fullmatch(r"[0-9a-f]{64}",str(refs["source"].get("source_refs_sha256",""))),
+             "STEM-05 source references are incomplete")
+        lab_analytical_refs+=len(lab.get("analytical_oracle_files",[]))
+        math_adapter_refs+=len(adapter.get("files",[]))+len(adapter.get("equivalence_test_files",[]))
+        independent_oracle_test_refs+=len(oracle.get("independent_test_files",[]))
     comparison=dependency.get("comparison") or {}
     comparison_status=comparison.get("status")
     if comparison_status=="FIRST_NATIVE_TRACKED_BASELINE":
@@ -1991,9 +2054,11 @@ def reviewed_uni_dependency_fingerprints(receipt):
     return {"schema":dependency["schema"],"aggregation":dependency["aggregation"],
             "graph_complete":True,"families":len(families),
             "baseline_sha":baseline,"comparison_status":comparison_status,
-            "suite_environments":dict(environments),"reuse_authorized":False}
-
-
+            "suite_environments":dict(environments),
+            "lab_analytical_test_refs":lab_analytical_refs,
+            "math_adapter_refs":math_adapter_refs,
+            "independent_oracle_test_refs":independent_oracle_test_refs,
+            "reuse_authorized":False}
 def reviewed_uni_receipt_closure(receipt,live=None):
     base={"authority":"REVIEWED_STEM_05_IMPLEMENTATION_ONLY",
           "scope":"UNI_INCREMENTAL_RECEIPT_OBSERVATION_PINNED_PRIOR_CHECKPOINT",
