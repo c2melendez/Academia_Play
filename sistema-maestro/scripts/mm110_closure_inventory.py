@@ -1001,7 +1001,7 @@ def compare_dependency_fingerprints(baseline,candidate):
                 if not isinstance(refs,dict):
                     return False
                 required={"contract","oracle","fixtures","components","route","design",
-                          "lab","probe","support","guide","source","prerequisites"}
+                          "lab","math_adapter","probe","support","guide","source","prerequisites"}
                 if not required<=set(refs):
                     return False
                 if not re.fullmatch(r"[0-9a-f]{64}",str(row.get("environment_fingerprint_sha256",""))):
@@ -1015,7 +1015,11 @@ def compare_dependency_fingerprints(baseline,candidate):
                         or not refs["components"].get("files") or not refs["route"].get("files")
                         or not refs["design"].get("files") or not refs["source"].get("source_refs")):
                     return False
-                if not refs["lab"].get("family_sha256") or not refs["lab"].get("scenario_ids"):
+                if (not refs["lab"].get("family_sha256") or not refs["lab"].get("scenario_ids")
+                        or not isinstance(refs["lab"].get("analytical_oracle_files"),list)):
+                    return False
+                if (not isinstance(refs["math_adapter"].get("files"),list)
+                        or not isinstance(refs["math_adapter"].get("equivalence_test_files"),list)):
                     return False
                 if not refs["probe"].get("group_sha256"):
                     return False
