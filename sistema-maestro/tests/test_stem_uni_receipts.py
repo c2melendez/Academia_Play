@@ -285,11 +285,16 @@ class SuiteSpecificDependencyMapTests(unittest.TestCase):
             "prerequisites":{"prerequisite_ids":[],"module_dependencies":[],"module_objective_ids":["mm110-f01"]}}
         rows=[]
         for i in range(1,68):
-            rows.append({"family":f"F{i:02d}","objective_id":f"mm110-f{i:02d}",
+            oid=f"mm110-f{i:02d}"
+            refs=copy.deepcopy(dependency_refs)
+            refs["contract"]["objective_id"]=oid
+            refs["contract"]["module_id"]=f"M{i//7}"
+            refs["prerequisites"]["module_objective_ids"]=[oid]
+            rows.append({"family":f"F{i:02d}","objective_id":oid,
                          "module_id":f"M{i//7}","prerequisite_ids":[],
-                         "module_dependencies":[],"module_objective_ids":[f"mm110-f{i:02d}"],
+                         "module_dependencies":[],"module_objective_ids":[oid],
                          "fingerprint_sha256":f"{i+offset:064x}",
-                         "dependency_refs":dependency_refs,
+                         "dependency_refs":refs,
                          "environment_fingerprint_sha256":f"{i+offset+500:064x}",
                          "complete":True,"missing":[]})
         dependency={"schema":"stem-05-dependency-fingerprint/v2","graph_complete":True,
