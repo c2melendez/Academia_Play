@@ -61,7 +61,7 @@ def _precision_provenance(data, sources):
         if (not isinstance(row, dict) or row.get("status") != "PINNED_PUBLIC_SOURCE_REVIEWED"
                 or row.get("license_status") != licenses[repo]["status"]
                 or row.get("usage") != "ADAPT_REFERENCE_ONLY"
-                or not isinstance(allowed, list) or not allowed
+                or not isinstance(allowed, list) or not allowed or row.get("commit") not in allowed
                 or any(not isinstance(x, str) or not SHA40.fullmatch(x) for x in allowed)):
             raise ValueError("incomplete Precision Lab provenance")
         if licenses[repo]["status"] != "UNDECLARED_RESTRICTED" or licenses[repo]["redistribution_authorized"] is not False:
@@ -291,6 +291,7 @@ def summarize(data, inventory_blob=None, validator_blob=None):
         "scope": data.get("scope"),
         "consumer_head_sha": data.get("consumer_head_sha"),
         "families": families,
+        "interface_versions": _interfaces(data),
         "entry_count": len(data["entries"]),
         "source_count": len(data["sources"]),
         "capability_count": len(capabilities),
