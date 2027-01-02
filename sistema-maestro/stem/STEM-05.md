@@ -33,6 +33,14 @@ Usar `python sistema-maestro/stem/frontend_evidence.py`. Captura de cuatro jobs 
 - Runs post-merge equivalentes: contract 53177165276, PostgreSQL 53177165202 y browser 53177165135 sobre e0bb3cd; no relanzar.
 - Próxima acción: mantener H-27 DETECTADA/ABIERTA, recuperar pruebas completas y corregir solo el instrumento/recepción responsable.
 
+## H-27 corregida y verificada en alcance · 2027-01-02T04:55Z · UN-05
+
+- Causa: no hubo regresión. Los sucesores de registro `3cfbe3f..e0bb3cd` de `curriculum/mm110` siguieron dos convenciones de escritor: notas al principio y al final de la continuidad, prefijo «Corte STEM UNI», y secciones de STEM-05 insertadas sobre la política. La equivalencia de solo registro falló cerrada y STEM-01/06/07 bajaron a PARCIAL.
+- La lectura «de 12 a 3» de la sección anterior procede del recibo 18415068132, generado con la CI exacta del consumidor aún en curso (`CURRENT_RUN_PENDING`); la [CI de este PR](https://github.com/c2melendez/Academia_Play/actions/runs/53179069317) ya mostraba 12 implementadas y 3 PARCIAL.
+- Corrección [PR #431](https://github.com/c2melendez/Academia_Play/pull/431), integrada como `main@f5f7a318cc33eba58002da0a0383a8314061ba0c`: notas STEM antes y/o después del bloque anterior intacto, prefijo `Corte STEM UNI`, y un solo bloque de secciones completas fuera de `stem-sync:v1`; negativos conservados. 718 pruebas OK, `doc_lint` PASS.
+- E1: [QA main 53249794520](https://github.com/c2melendez/Academia_Play/actions/runs/53249794520) job 164904194249, artefacto 18446630951 `sha256:4d2b93cb…`, 75 pares, consumidor `e0bb3cd`: 15 celdas UNI IMPLEMENTADO; vigentes 01/06/07; 02–05 y 08–15 con REVALIDACIÓN PENDIENTE (`LEGACY_CLOSURE_REQUIRES_NATIVE_ADAPTER`). `errors` trae solo `SIM_HEAD` (otro consumidor).
+- Registro curricular `039fd30`. Estado de H-27: causa identificada, corrección integrada, verificada en alcance. Consolidado `desafio-gramatical` pendiente (muestra `ed43668`). Sin PASS, REUSE, despacho ni publicación.
+
 ## Evolución aprobada 2026-12-14
 Extender observadores, planificadores e índices existentes conforme [VIGENCIA-STEM-001](v2.2/PROMPT_MAESTRO.md) y [corte](CORTE_2026-12-14.md). Dos dimensiones de implementación y vigencia; grafo transitivo, baseline y HEAD separados, recibo auténtico y autoridad, CAS, invalidación selectiva y pruebas de transiciones iguales para los cinco repositorios. No emitir REUSE ni nuevos estados en enums anteriores sin migración probada. Política aprobada, mecanismo pendiente de integración y validación.
 
