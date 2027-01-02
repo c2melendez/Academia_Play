@@ -501,7 +501,7 @@ class DependencyFingerprintTests(unittest.TestCase):
     def test_current_packet_has_67_unique_families_and_separate_pins(self):
         packet=native_active_review_packet()
         deps=packet["dependency_fingerprints"]
-        self.assertEqual("stem-05-dependency-fingerprint/v1",deps["schema"])
+        self.assertEqual("stem-05-dependency-fingerprint/v2",deps["schema"])
         self.assertEqual(67,len(deps["families"]))
         self.assertEqual(67,len({f["objective_id"] for f in deps["families"]}))
         self.assertEqual(packet["checkout"],deps["head"]["checkout_sha"])
@@ -518,6 +518,25 @@ class DependencyFingerprintTests(unittest.TestCase):
             self.assertTrue(comparison["complete"],comparison.get("reason"))
             self.assertEqual([],comparison["invalidated_objectives"])
         self.assertIn("missing",deps["families"][0])
+        required_refs={"contract","oracle","fixtures","components","route","design",
+                       "lab","probe","support","guide","source","prerequisites"}
+        for family in deps["families"]:
+            refs=family["dependency_refs"]
+            self.assertEqual(required_refs,set(refs))
+            self.assertRegex(family["environment_fingerprint_sha256"],r"^[0-9a-f]{64}$")
+            self.assertTrue(refs["oracle"]["files"])
+            self.assertTrue(refs["fixtures"]["files"])
+            self.assertTrue(refs["components"]["files"])
+            self.assertTrue(refs["route"]["files"])
+            self.assertTrue(refs["design"]["files"])
+            self.assertTrue(refs["source"]["source_refs"])
+            self.assertTrue(refs["lab"]["family_sha256"])
+            self.assertTrue(refs["lab"]["scenario_ids"])
+            self.assertTrue(refs["probe"]["group_sha256"])
+        independent=[ref["path"] for family in deps["families"]
+                     for ref in family["dependency_refs"]["oracle"]["independent_test_files"]]
+        self.assertTrue(any(path.endswith("test_mm110_f01_oracle_independent.py")
+                            for path in independent),independent)
         print("STEM05_DEPENDENCY_PACKET "+json.dumps({
             "graph_complete":deps["graph_complete"],
             "complete_families":sum(f["complete"] for f in deps["families"]),
@@ -566,6 +585,21 @@ class DependencyFingerprintTests(unittest.TestCase):
         self.assertEqual("UNKNOWN",result["status"])
         self.assertEqual([],result["family_impacts"])
 
+
+
+    def test_typed_oracle_and_component_references_are_required_for_comparison(self):
+        packet=native_active_review_packet()
+        baseline=deepcopy(packet["dependency_fingerprints"])
+        candidate=deepcopy(packet["dependency_fingerprints"])
+        candidate["families"][0]["dependency_refs"]["oracle"]["files"]=[]
+        result=compare_dependency_fingerprints(baseline,candidate)
+        self.assertFalse(result["complete"])
+        self.assertEqual("UNKNOWN",result["status"])
+        candidate=deepcopy(packet["dependency_fingerprints"])
+        candidate["families"][0]["dependency_refs"]["components"]["files"]=[]
+        result=compare_dependency_fingerprints(baseline,candidate)
+        self.assertFalse(result["complete"])
+        self.assertEqual("UNKNOWN",result["status"])
 
 
 class ModuleDependencyPropagationTests(unittest.TestCase):
