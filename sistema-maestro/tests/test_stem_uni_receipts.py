@@ -11,7 +11,7 @@ import zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "stem"))
-from uni_receipts import observe_receipt, checkpoint_sha, select_push_runs, select_suite_run, combine_suite_dependency_maps, REPO, BRANCH, SPECS
+from uni_receipts import observe_receipt, checkpoint_sha, select_push_runs, select_suite_run, combine_suite_dependency_maps, _capability_test_provenance, REPO, BRANCH, SPECS
 
 class UniReceiptTests(unittest.TestCase):
     def fixture(self):
@@ -372,3 +372,47 @@ class SuiteSpecificDependencyMapTests(unittest.TestCase):
         self.assertEqual("FIRST_NATIVE_TRACKED_BASELINE",result["comparison"]["status"])
         self.assertFalse(result["comparison"]["complete"])
 
+
+    def test_capability_test_provenance_is_baseline_when_inventory_is_v1(self):
+        checkout="a"*40
+        contract_tests={f"test_stem_mm110_inventory.case_{i}":1 for i in range(19)}
+        browser_tests={"test_f01_browser.case":1,"test_m1_browser.case":1}
+        receipts=[{"suite":"contracts","checkout":checkout,"tests":contract_tests},
+                  {"suite":"browser","checkout":checkout,"tests":browser_tests}]
+        provenance={"contracts":{"run_id":1,"artifact_id":11},"browser":{"run_id":2,"artifact_id":22}}
+        result=_capability_test_provenance(receipts,provenance,checkout,{"schema_version":1})
+        self.assertEqual("BASELINE_ONLY_OR_INCOMPLETE",result["status"])
+        self.assertEqual(19,result["inventory_test_count"])
+        self.assertFalse(result["current_consumer_e1_matched"])
+
+    def test_capability_test_provenance_requires_inventory_and_both_suite_coverage(self):
+        checkout="b"*40
+        contract_tests={}
+        for prefix,count in (("test_stem_mm110_inventory",33),("test_stem_pilot_page",3),
+                             ("test_mm110_guided_bridges",40),("test_mm110_lab_unit_",32),
+                             ("test_mm110_teacher_local",1)):
+            for i in range(count): contract_tests[f"{prefix}.case_{i}"]=1
+        browser_tests={}
+        for prefix,count in (("test_f01_browser",21),("test_m1_browser",21),
+                             ("test_mm110_math_input_browser",7),("test_mm110_retry_feedback_browser",2),
+                             ("test_mm110_visual_labs_browser",1),("test_mm110_family_lab_browser",162),
+                             ("test_mm110_lab_page_browser",7)):
+            for i in range(count): browser_tests[f"{prefix}.case_{i}"]=1
+        receipts=[{"suite":"contracts","checkout":checkout,"tests":contract_tests},
+                  {"suite":"browser","checkout":checkout,"tests":browser_tests}]
+        provenance={"contracts":{"run_id":10,"artifact_id":110,"job_id":20},
+                    "browser":{"run_id":11,"artifact_id":111,"job_id":21}}
+        inventory={"schema_version":2,"consumer_head_sha":checkout}
+        result=_capability_test_provenance(receipts,provenance,checkout,inventory)
+        self.assertEqual("CURRENT_CONSUMER_E1_MATCHED",result["status"])
+        self.assertTrue(result["current_consumer_e1_matched"])
+        self.assertEqual(33,result["inventory_test_count"])
+        self.assertEqual(162,result["browser"]["test_prefix_counts"]["family_labs"])
+
+    def test_capability_test_provenance_rejects_mixed_checkout(self):
+        checkout="c"*40
+        receipts=[{"suite":"contracts","checkout":checkout,"tests":{}},
+                  {"suite":"browser","checkout":"d"*40,"tests":{}}]
+        result=_capability_test_provenance(receipts,{},checkout,{"schema_version":2,"consumer_head_sha":checkout})
+        self.assertEqual("BASELINE_ONLY_OR_INCOMPLETE",result["status"])
+        self.assertFalse(result["current_consumer_e1_matched"])
