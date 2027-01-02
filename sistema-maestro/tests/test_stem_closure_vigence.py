@@ -1072,3 +1072,99 @@ class UniContinuityScopeTests(unittest.TestCase):
         self.assertFalse(audit.reviewed_uni_stem06_current({"UNI":tree},C)["closure_authorized"])
         changed=dict(tree);changed[next(iter(changed))]=C
         self.assertFalse(audit.reviewed_uni_stem06_current(changed,head)["closure_authorized"])
+
+class UniStem07CapabilityClosureTests(unittest.TestCase):
+    def fixture(self):
+        head=B
+        pins={"sistema-maestro/stem/mm110-reuse-inventory.json":"1"*40,
+              "sistema-maestro/stem/mm110_inventory.py":"2"*40,
+              "continuity.json":"3"*40}
+        nodes=[]
+        for i in range(30):
+            path=f"sistema-maestro/pilot/capability_source_{i:02d}.py"
+            blob=f"{i+10:040x}"
+            pins[path]=blob
+            nodes.append({"id":f"source:local-{i}","kind":"source",
+                "repository":AP,"path":path,"commit":head,"blob":blob,"usage":"REUSE_LOCAL"})
+        plus="32bf9554f27e2ec2b31275289351a4f8735ac990"
+        lite="17aac53d01fd9e30888f825192488defa3fc1544"
+        for i,(repo,commit) in enumerate((( "c2melendez/precision-lab-plus",plus),
+                                           ("c2melendez/precision-lab-plus",plus),
+                                           ("c2melendez/precision-lab-lite",lite),
+                                           ("c2melendez/precision-lab-lite",lite))):
+            nodes.append({"id":f"source:external-{i}","kind":"source","repository":repo,
+                "path":f"reference/{i}.tsx","commit":commit,"blob":f"{i+50:040x}",
+                "usage":"ADAPT_REFERENCE_ONLY"})
+        for i in range(8):
+            nodes.append({"id":f"capability:{i}","kind":"capability"})
+        edges=[{"from":f"capability:{i%8}","to":f"source:{i%34}","relation":"uses"} for i in range(80)]
+        graph={"complete":True,"status":"CANDIDATE_GRAPH_COMPLETE","nodes":nodes,"edges":edges,
+               "node_count":len(nodes),"edge_count":len(edges),"sha256":"a"*64}
+        plus_row={"allowed_commits":[plus],"license_status":"UNDECLARED_RESTRICTED"}
+        lite_row={"allowed_commits":[lite],"license_status":"UNDECLARED_RESTRICTED"}
+        reuse={"schema_version":2,"tested_checkout":head,"consumer_head_sha":head,
+            "inventory_blob":pins["sistema-maestro/stem/mm110-reuse-inventory.json"],
+            "validator_blob":pins["sistema-maestro/stem/mm110_inventory.py"],
+            "capability_count":8,"pass":False,"product_acceptance":False,
+            "reuse_authorized":False,"redistribution_authorized":False,"certification_transfer":False,
+            "precision_lab_provenance":{"authority":"PROVENANCE_ONLY_NO_PASS_NO_REDISTRIBUTION",
+                "certification_transfer":False,"repositories":{
+                    "c2melendez/precision-lab-plus":plus_row,
+                    "c2melendez/precision-lab-lite":lite_row}},
+            "license_statuses":{"c2melendez/precision-lab-plus":"UNDECLARED_RESTRICTED",
+                                "c2melendez/precision-lab-lite":"UNDECLARED_RESTRICTED"}}
+        tests=["test_stem_mm110_inventory.MM110ReuseInventoryTests.test_"+str(i) for i in range(33)]
+        contracts={"run_id":1,"attempt":1,"job_id":2,"artifact_id":3,"tests_run":1520,
+                   "digest":"sha256:"+"b"*64}
+        browser={"run_id":4,"attempt":1,"job_id":5,"artifact_id":6,"tests_run":324,
+                 "digest":"sha256:"+"c"*64}
+        evidence={"status":"IMPLEMENTATION_SCOPE_VERIFIED",
+            "authority":"REVIEWED_STEM_07_IMPLEMENTATION_ONLY",
+            "scope":"UNI_STATIC_REUSE_INVENTORY_LICENSE_INTERFACES_PRECISION_LAB_PROVENANCE",
+            "checkout":head,"reviewed_checkout":head,"current_receipt_verified":True,
+            "closure_authorized":True,"reuse_authorized":False,"certification_transfer":False,
+            "redistribution_authorized":False,"publication_authorized":False,
+            "reviewed_blobs":pins,"reviewed_tests":tests,"reviewed_provenance":{
+                "contracts":contracts,"browser":browser,
+                "receipt_import_verification":{"verified":True,"checkout":head}},
+            "reuse_inventory":reuse,"capability_graph":graph,
+            "capability_test_provenance":{"status":"CURRENT_CONSUMER_E1_MATCHED",
+                "current_consumer_e1_matched":True,"checkout":head,"inventory_test_count":33},
+            "coverage_equivalence":{"baseline":{"contracts_tests_run":1516,"browser_tests_run":324},
+                "current":{"contracts_tests_run":1520,"browser_tests_run":324},"preserved":True},
+            "external_reference_review":[{"repository":"precision"} for _ in range(4)],
+            "continuity_reconciliation":{"status":"ALIGNED","repo_head_sha":head,"head":head}}
+        c=cell(AP,"STEM-07","Recursos MM110",head)
+        c.update(state=IMPLEMENTED,closure_authorized=True,branch="curriculum/mm110",
+                 observed_blobs={"UNI:"+path:blob for path,blob in pins.items()},evidence=evidence)
+        return c,pins,{"AP":A,"UNI":head}
+
+    def test_exact_head_capability_receipt_satisfies_common_contract(self):
+        c,pins,heads=self.fixture()
+        proof=native_record(c,A,heads)
+        self.assertIsNotNone(proof)
+        result=common_scope_review(c,proof,heads,{"UNI":pins},"AP",{})
+        self.assertTrue(result["uniform_contract_verified"])
+        for name in ("authority","integration","native_execution","positive_negative",
+                     "coverage_equivalence","authentic_receipt","publication",
+                     "transitive_impact","review","continuity"):
+            self.assertIn(result["checks"][name]["status"],("VERIFIED","NOT_APPLICABLE"),name)
+        self.assertEqual("VERIFIED",result["checks"]["continuity"]["status"])
+        self.assertFalse(result["product_pass"])
+        self.assertFalse(result["reuse_authorized"])
+        self.assertFalse(result["dispatch_authorized"])
+
+    def test_stale_continuity_blocks_stem07_closure(self):
+        c,pins,heads=self.fixture()
+        c["evidence"]["continuity_reconciliation"]={"status":"STALE_REPO_HEAD_SHA","repo_head_sha":C,"head":B}
+        self.assertIsNone(native_record(c,A,heads))
+
+    def test_local_graph_blob_mismatch_blocks_stem07_closure(self):
+        c,pins,heads=self.fixture()
+        c["evidence"]["capability_graph"]["nodes"][0]["blob"]="f"*40
+        self.assertIsNone(native_record(c,A,heads))
+
+    def test_external_license_change_blocks_stem07_closure(self):
+        c,pins,heads=self.fixture()
+        c["evidence"]["capability_graph"]["nodes"][30]["usage"]="REUSE_LOCAL"
+        self.assertIsNone(native_record(c,A,heads))
