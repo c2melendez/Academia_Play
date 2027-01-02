@@ -4083,7 +4083,8 @@ class UniStem07CapabilityReceiptTests(unittest.TestCase):
         validator_path="sistema-maestro/stem/mm110_inventory.py"
         inventory_blob="a"*40
         validator_blob="b"*40
-        tree={inventory_path:inventory_blob,validator_path:validator_blob}
+        continuity_blob="9"*40
+        tree={inventory_path:inventory_blob,validator_path:validator_blob,"continuity.json":continuity_blob}
         nodes=[]
         for i in range(30):
             path=f"sistema-maestro/pilot/capability_source_{i:02d}.py"
@@ -4144,7 +4145,14 @@ class UniStem07CapabilityReceiptTests(unittest.TestCase):
           "redistribution_authorized":False,"certification_transfer":False}
         captests={"status":"CURRENT_CONSUMER_E1_MATCHED","current_consumer_e1_matched":True,
                   "checkout":head,"inventory_test_count":33,"contracts":contracts,"browser":browser}
-        receipt={"checkout":head,"reuse_inventory":reuse,"capability_test_provenance":captests}
+        receipt={"checkout":head,"reuse_inventory":reuse,"capability_test_provenance":captests,
+                 "continuity_record":{"repo_head_sha":head,"qa_ci_verified_sha":head,
+                    "active_branch":"curriculum/mm110","next_action":"Continue STEM-02","blob":continuity_blob},
+                 "continuity_alignment":"ALIGNED",
+                 "continuity":{"repo_head_sha":head,"actual_branch_head_sha":head,
+                    "qa_ci_verified_sha":head,"branch":"curriculum/mm110","alignment":"ALIGNED",
+                    "stale_next_action_ignored":False,"next_action":"Continue STEM-02",
+                    "continuity_blob":continuity_blob}}
         live={"verified":True,"checkout":head}
         return head,tree,receipt,live
 
@@ -4189,4 +4197,26 @@ class UniStem07CapabilityReceiptTests(unittest.TestCase):
             t for t in receipt["capability_test_provenance"]["contracts"]["inventory_test_names"]
             if "test_capability_dependency_cycle_is_rejected" not in t]
         result=audit.reviewed_uni_stem07_current_receipt(tree,head,receipt,live)
+        self.assertFalse(result["closure_authorized"])
+
+    def test_stale_continuity_requires_exact_record_only_reconciliation(self):
+        head,tree,receipt,live=self.fixture()
+        receipt["continuity_record"]["repo_head_sha"]="e"*40
+        receipt["continuity_alignment"]="STALE_REPO_HEAD_SHA"
+        receipt["continuity"].update({"repo_head_sha":"e"*40,"alignment":"STALE_REPO_HEAD_SHA",
+                                      "stale_next_action_ignored":True,"next_action":None})
+        result=audit.reviewed_uni_stem07_current_receipt(tree,head,receipt,live)
+        self.assertFalse(result["closure_authorized"])
+        contract={"stem07_record_equivalence":{"verified":True,"baseline":"e"*40,"head":head,
+            "authority":"STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE"}}
+        result=audit.reviewed_uni_stem07_current_receipt(tree,head,receipt,live,contract)
+        self.assertTrue(result["closure_authorized"])
+        self.assertEqual("RECONCILED",result["continuity_reconciliation"]["status"])
+
+    def test_stale_continuity_does_not_expose_next_action(self):
+        head,tree,receipt,live=self.fixture()
+        receipt["continuity_alignment"]="STALE_REPO_HEAD_SHA"
+        receipt["continuity"].update({"repo_head_sha":"e"*40,"alignment":"STALE_REPO_HEAD_SHA",
+                                      "stale_next_action_ignored":True,"next_action":"stale action"})
+        result=audit.reviewed_uni_stem07_current_receipt(tree,head,receipt,live,{})
         self.assertFalse(result["closure_authorized"])
