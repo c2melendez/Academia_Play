@@ -888,8 +888,7 @@
       ],
       "test_ids": [
         "test-stem-pilot-page",
-        "test-pages-review",
-        "uni-svg-contrast"
+        "test-pages-review"
       ],
       "external_reference_ids": [],
       "depends_on": [
