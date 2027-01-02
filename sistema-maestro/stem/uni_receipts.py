@@ -329,7 +329,8 @@ def compose_dependency_comparison(baseline_result,candidate_result,baseline_sha,
         comparison=compare_dependency_fingerprints(baseline_map,candidate_map)
         graph_complete=comparison.get("complete") is True
     families=candidate_map.get("families",[]) if graph_complete else []
-    return {"schema":"stem-05-dependency-fingerprint/v2","graph_complete":graph_complete,
+    return {"schema":candidate_map.get("schema") if isinstance(candidate_map,dict) else "stem-05-dependency-fingerprint/v2",
+            "graph_complete":graph_complete,
             "aggregation":candidate_map.get("aggregation") if graph_complete else None,
             "authority":"DEPENDENCY_FINGERPRINT_DIAGNOSTIC_ONLY_NO_PASS",
             "baseline":{"last_verified_checkpoint_sha":baseline_sha,"checkout_sha":baseline_sha,
