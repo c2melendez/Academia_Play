@@ -2001,18 +2001,29 @@ def reviewed_uni_dependency_fingerprints(receipt):
         for key in required_refs:
             need(isinstance(refs.get(key),dict),"STEM-05 typed dependency category is invalid: "+key)
         contract=refs["contract"]
+        contract_hashes=("objective_contract_sha256","module_contract_sha256",
+                         "trace_contract_sha256","activity_contract_sha256","route_contract_sha256")
         need(contract.get("objective_id")==objective
              and isinstance(contract.get("module_id"),str)
+             and isinstance(contract.get("activity_id"),str)
+             and isinstance(contract.get("route_id"),str)
+             and all(re.fullmatch(r"[0-9a-f]{64}",str(contract.get(key,""))) for key in contract_hashes)
+             and isinstance(contract.get("acceptance_test_ids"),list)
              and valid_file_refs(contract.get("implementation_files")),
              "STEM-05 contract/module implementation references are incomplete")
         oracle=refs["oracle"]
         need(isinstance(oracle.get("oracle_id"),str) and oracle.get("oracle_id")
+             and isinstance(oracle.get("diagnostic_oracle_id"),str) and oracle.get("diagnostic_oracle_id")
+             and re.fullmatch(r"[0-9a-f]{64}",str(oracle.get("oracle_contract_sha256","")))
+             and re.fullmatch(r"[0-9a-f]{64}",str(oracle.get("diagnostic_oracle_contract_sha256","")))
              and valid_file_refs(oracle.get("files"))
              and valid_file_refs(oracle.get("independent_test_files"),required=False),
              "STEM-05 oracle references are incomplete")
         fixtures=refs["fixtures"]
         need(isinstance(fixtures.get("fixture_ids"),list) and fixtures.get("fixture_ids")
              and isinstance(fixtures.get("scenario_ids"),list) and fixtures.get("scenario_ids")
+             and isinstance(fixtures.get("item_ids"),list)
+             and isinstance(fixtures.get("acceptance_test_ids"),list)
              and valid_file_refs(fixtures.get("files")),
              "STEM-05 fixture/scenario references are incomplete")
         need(isinstance(refs["components"].get("component_ids"),list)
@@ -2020,6 +2031,7 @@ def reviewed_uni_dependency_fingerprints(receipt):
              and valid_file_refs(refs["components"].get("files")),
              "STEM-05 component references are incomplete")
         need(isinstance(refs["route"].get("route_id"),str) and refs["route"].get("route_id")
+             and isinstance(refs["route"].get("route_path"),str) and refs["route"].get("route_path")
              and valid_file_refs(refs["route"].get("files")),
              "STEM-05 route references are incomplete")
         need(re.fullmatch(r"[0-9a-f]{64}",str(refs["design"].get("design_reference_sha256","")))
@@ -2038,8 +2050,13 @@ def reviewed_uni_dependency_fingerprints(receipt):
              "STEM-05 probe group fingerprint is invalid")
         need(isinstance(refs["source"].get("source_refs"),list)
              and refs["source"].get("source_refs")
-             and re.fullmatch(r"[0-9a-f]{64}",str(refs["source"].get("source_refs_sha256",""))),
-             "STEM-05 source references are incomplete")
+             and re.fullmatch(r"[0-9a-f]{64}",str(refs["source"].get("source_refs_sha256","")))
+             and isinstance(refs["support"].get("support_links"),list)
+             and re.fullmatch(r"[0-9a-f]{64}",str(refs["guide"].get("supplements_sha256","")))
+             and isinstance(refs["prerequisites"].get("prerequisite_ids"),list)
+             and isinstance(refs["prerequisites"].get("module_dependencies"),list)
+             and isinstance(refs["prerequisites"].get("module_objective_ids"),list),
+             "STEM-05 source/support/guide/prerequisite references are incomplete")
         lab_analytical_refs+=len(lab.get("analytical_oracle_files",[]))
         math_adapter_refs+=len(adapter.get("files",[]))+len(adapter.get("equivalence_test_files",[]))
         independent_oracle_test_refs+=len(oracle.get("independent_test_files",[]))
