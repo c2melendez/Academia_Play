@@ -1,5 +1,6 @@
 """Read authentic existing UNI push receipts; never rerun tests or grant gates."""
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -84,15 +85,10 @@ def observe(sha, contracts, browser, get=get_json, fetch=get_bytes, allow_in_pro
         receipts.append(receipt)
         provenance[suite] = meta
     result = project(manifest, receipts, sha)
-    raw_maps=[r.get("dependency_fingerprints") for r in receipts]
-    raw_schema=all(r.get("schema_version")=="mm110-suite-receipt/v2" for r in receipts)
-    raw_map=raw_maps[0] if raw_schema and len(raw_maps)==2 and isinstance(raw_maps[0],dict) and raw_maps[0]==raw_maps[1] else None
-    if raw_map is not None:
-        need(raw_map.get("schema")=="stem-05-dependency-fingerprint/v1"
-             and raw_map.get("head",{}).get("checkout_sha")==sha
-             and raw_map.get("candidate",{}).get("checkout_sha")==sha,
-             "raw dependency fingerprint checkout mismatch")
+    raw_map=combine_suite_dependency_maps(receipts,sha)
     result["raw_dependency_fingerprints"]=raw_map
+    result["raw_dependency_fingerprint_status"]=(
+        "COMPLETE_SUITE_SPECIFIC_ENVIRONMENTS" if raw_map is not None else "INCOMPLETE_OR_MISMATCHED")
     result["raw_receipt_schema"]="mm110-suite-receipt/v2" if raw_map is not None else "mm110-suite-receipt/v1"
     lab, lab_blob = read_pinned_json(lambda path: get(REPO,path),sha,LAB)
     result["lab"] = project_lab(lab,receipts,sha)
@@ -164,22 +160,266 @@ def select_suite_run(suite,sha,get=get_json):
     return run_id
 
 
+
+def _valid_dependency_map(value):
+    if (not isinstance(value,dict)
+            or value.get("schema") not in ("stem-05-dependency-fingerprint/v1","stem-05-dependency-fingerprint/v2")
+            or value.get("graph_complete") is not True):
+        return False
+    rows=value.get("families")
+    if not isinstance(rows,list) or len(rows)!=67:
+        return False
+    def valid_file_refs(items,required=True):
+        if not isinstance(items,list) or (required and not items):
+            return False
+        return all(isinstance(item,dict) and isinstance(item.get("path"),str) and item.get("path")
+                   and isinstance(item.get("sha256"),str) and len(item["sha256"])==64
+                   and all(ch in "0123456789abcdef" for ch in item["sha256"])
+                   and SHA.fullmatch(str(item.get("git_blob_sha",""))) for item in items)
+    seen=set()
+    for row in rows:
+        if not isinstance(row,dict) or row.get("complete") is not True or row.get("missing"):
+            return False
+        oid=row.get("objective_id")
+        fingerprint=row.get("fingerprint_sha256")
+        if (not isinstance(oid,str) or not oid or oid in seen
+                or not isinstance(fingerprint,str) or len(fingerprint)!=64
+                or any(ch not in "0123456789abcdef" for ch in fingerprint)):
+            return False
+        seen.add(oid)
+        if value.get("schema")=="stem-05-dependency-fingerprint/v2":
+            refs=row.get("dependency_refs")
+            required={"contract","oracle","fixtures","components","route","design","lab",
+                      "math_adapter","probe","support","guide","source","prerequisites"}
+            if not isinstance(refs,dict) or not required<=set(refs):
+                return False
+            contract=refs["contract"]
+            contract_hashes=("objective_contract_sha256","module_contract_sha256",
+                             "trace_contract_sha256","activity_contract_sha256","route_contract_sha256")
+            if (not isinstance(contract,dict) or contract.get("objective_id")!=oid
+                    or contract.get("module_id")!=row.get("module_id")
+                    or not isinstance(contract.get("activity_id"),str)
+                    or not isinstance(contract.get("route_id"),str)
+                    or not all(isinstance(contract.get(key),str) and len(contract[key])==64
+                               and all(ch in "0123456789abcdef" for ch in contract[key]) for key in contract_hashes)
+                    or not isinstance(contract.get("acceptance_test_ids"),list)
+                    or not valid_file_refs(contract.get("implementation_files"))):
+                return False
+            oracle=refs["oracle"]
+            if (not isinstance(oracle,dict) or not oracle.get("oracle_id") or not oracle.get("diagnostic_oracle_id")
+                    or not all(isinstance(oracle.get(key),str) and len(oracle[key])==64
+                               and all(ch in "0123456789abcdef" for ch in oracle[key])
+                               for key in ("oracle_contract_sha256","diagnostic_oracle_contract_sha256"))
+                    or not valid_file_refs(oracle.get("files"))
+                    or not valid_file_refs(oracle.get("independent_test_files"),required=False)):
+                return False
+            fixtures=refs["fixtures"]
+            if (not isinstance(fixtures,dict) or not fixtures.get("fixture_ids")
+                    or not fixtures.get("scenario_ids") or not isinstance(fixtures.get("item_ids"),list)
+                    or not isinstance(fixtures.get("acceptance_test_ids"),list)
+                    or not valid_file_refs(fixtures.get("files"))):
+                return False
+            if (not isinstance(refs["components"],dict) or not refs["components"].get("component_ids")
+                    or not valid_file_refs(refs["components"].get("files"))):
+                return False
+            if (not isinstance(refs["route"],dict) or not refs["route"].get("route_id")
+                    or not refs["route"].get("route_path")
+                    or not valid_file_refs(refs["route"].get("files"))):
+                return False
+            if (not isinstance(refs["design"],dict)
+                    or not isinstance(refs["design"].get("design_reference_sha256"),str)
+                    or len(refs["design"]["design_reference_sha256"])!=64
+                    or not valid_file_refs(refs["design"].get("files"))):
+                return False
+            lab=refs["lab"]
+            applicability=lab.get("applicability")
+            if (not isinstance(lab,dict) or not lab.get("family_sha256")
+                    or not lab.get("scenario_ids")
+                    or not valid_file_refs(lab.get("analytical_modules"))
+                    or not valid_file_refs(lab.get("analytical_oracle_files"))
+                    or not isinstance(applicability,dict)
+                    or not all(applicability.get(key) for key in
+                               ("course_oracle_id","formative_oracle","scenario_test","status","external_lab"))
+                    or type(applicability.get("certification_transfer")) is not bool):
+                return False
+            adapter=refs["math_adapter"]
+            if (not isinstance(adapter,dict)
+                    or not valid_file_refs(adapter.get("files"),required=False)
+                    or not valid_file_refs(adapter.get("equivalence_test_files"),required=False)
+                    or not valid_file_refs(adapter.get("oracle_files"))
+                    or not valid_file_refs(adapter.get("oracle_equivalence_test_files"))
+                    or not valid_file_refs(adapter.get("receipt_projection_files"))
+                    or not valid_file_refs(adapter.get("receipt_projection_test_files"))
+                    or not valid_file_refs(adapter.get("scope_files"),required=False)
+                    or adapter.get("projection_function")!="mm110_acceptance_receipts.project_amsmath"):
+                return False
+            if not isinstance(refs["probe"],dict) or not refs["probe"].get("group_sha256"):
+                return False
+            if (not isinstance(refs["source"],dict) or not refs["source"].get("source_refs")
+                    or not isinstance(refs["source"].get("source_refs_sha256"),str)
+                    or len(refs["source"]["source_refs_sha256"])!=64):
+                return False
+            if (not isinstance(refs.get("support"),dict)
+                    or not isinstance(refs["support"].get("support_links"),list)
+                    or not isinstance(refs.get("guide"),dict)
+                    or not isinstance(refs["guide"].get("supplements_sha256"),str)
+                    or len(refs["guide"]["supplements_sha256"])!=64
+                    or not isinstance(refs.get("prerequisites"),dict)
+                    or not isinstance(refs["prerequisites"].get("prerequisite_ids"),list)
+                    or not isinstance(refs["prerequisites"].get("module_dependencies"),list)
+                    or not isinstance(refs["prerequisites"].get("module_objective_ids"),list)):
+                return False
+            if "environment_fingerprint_sha256" in row:
+                env_hash=row.get("environment_fingerprint_sha256")
+                if not isinstance(env_hash,str) or len(env_hash)!=64 or any(ch not in "0123456789abcdef" for ch in env_hash):
+                    return False
+            else:
+                suite_env=row.get("suite_environment_fingerprints")
+                suite_hash=row.get("suite_fingerprints")
+                if (not isinstance(suite_env,dict) or set(suite_env)!={"contracts","browser"}
+                        or not isinstance(suite_hash,dict) or set(suite_hash)!={"contracts","browser"}
+                        or any(not isinstance(v,str) or len(v)!=64 or any(ch not in "0123456789abcdef" for ch in v)
+                               for v in list(suite_env.values())+list(suite_hash.values()))):
+                    return False
+    if len(seen)!=67:
+        return False
+    shared=value.get("shared_dependencies")
+    if not valid_file_refs(shared):
+        return False
+    if value.get("aggregation")=="SUITE_SPECIFIC_TYPED_DEPENDENCIES_V2":
+        suites={"contracts","browser"}
+        environments=value.get("suite_environments")
+        shared_hashes=value.get("suite_shared_fingerprints")
+        if (not isinstance(environments,dict) or set(environments)!=suites
+                or any(not isinstance(v,dict) or not v for v in environments.values())
+                or not isinstance(shared_hashes,dict) or set(shared_hashes)!=suites
+                or any(not isinstance(v,str) or len(v)!=64 or any(ch not in "0123456789abcdef" for ch in v)
+                       for v in shared_hashes.values())
+                or not isinstance(value.get("shared_fingerprint_sha256"),str)
+                or len(value["shared_fingerprint_sha256"])!=64):
+            return False
+    else:
+        if (not isinstance(value.get("environment"),dict) or not value["environment"]
+                or value.get("shared_missing")):
+            return False
+    return True
+def combine_suite_dependency_maps(receipts,checkout):
+    """Combine per-suite maps without erasing typed dependency references or runner context."""
+    if not isinstance(receipts,list) or len(receipts)!=len(SPECS):
+        return None
+    suite_maps={}
+    for receipt in receipts:
+        if not isinstance(receipt,dict):
+            return None
+        suite=receipt.get("suite")
+        dependency=receipt.get("dependency_fingerprints")
+        if (suite not in SPECS or suite in suite_maps
+                or receipt.get("checkout")!=checkout
+                or receipt.get("schema_version")!="mm110-suite-receipt/v2"
+                or not _valid_dependency_map(dependency)
+                or dependency.get("schema")!="stem-05-dependency-fingerprint/v2"
+                or dependency.get("head",{}).get("checkout_sha")!=checkout
+                or dependency.get("candidate",{}).get("checkout_sha")!=checkout):
+            return None
+        baseline=dependency.get("baseline")
+        if not isinstance(baseline,dict) or not SHA.fullmatch(str(baseline.get("last_verified_checkpoint_sha",""))):
+            return None
+        suite_maps[suite]=dependency
+    if set(suite_maps)!=set(SPECS):
+        return None
+    pins={m["baseline"]["last_verified_checkpoint_sha"] for m in suite_maps.values()}
+    if len(pins)!=1:
+        return None
+    shared=suite_maps["contracts"].get("shared_dependencies")
+    browser_shared=suite_maps["browser"].get("shared_dependencies")
+    missing=suite_maps["contracts"].get("shared_missing")
+    browser_missing=suite_maps["browser"].get("shared_missing")
+    if shared!=browser_shared or missing!=browser_missing or not isinstance(missing,list) or missing:
+        return None
+    family_maps={}
+    for suite,dependency in suite_maps.items():
+        indexed_rows={row["objective_id"]:row for row in dependency["families"]}
+        family_maps[suite]=indexed_rows
+    identities=set(family_maps["contracts"])
+    if identities!=set(family_maps["browser"]):
+        return None
+    identity_fields=("family","objective_id","module_id","prerequisite_ids",
+                     "module_dependencies","module_objective_ids")
+    families=[]
+    for oid in sorted(identities):
+        rows={suite:family_maps[suite][oid] for suite in SPECS}
+        first=rows["contracts"]
+        if any(any(row.get(field)!=first.get(field) for field in identity_fields)
+               or row.get("dependency_refs")!=first.get("dependency_refs")
+               for row in rows.values()):
+            return None
+        suite_fingerprints={suite:rows[suite]["fingerprint_sha256"] for suite in SPECS}
+        suite_environment_fingerprints={suite:rows[suite]["environment_fingerprint_sha256"] for suite in SPECS}
+        combined=hashlib.sha256(json.dumps(suite_fingerprints,sort_keys=True,
+                              separators=(",",":")).encode("utf8")).hexdigest()
+        families.append({**{field:first.get(field) for field in identity_fields},
+                         "dependency_refs":first["dependency_refs"],
+                         "fingerprint_sha256":combined,
+                         "suite_fingerprints":suite_fingerprints,
+                         "suite_environment_fingerprints":suite_environment_fingerprints,
+                         "complete":True,"missing":[]})
+    environments={suite:dependency.get("environment") for suite,dependency in suite_maps.items()}
+    shared_hashes={suite:dependency.get("shared_fingerprint_sha256") for suite,dependency in suite_maps.items()}
+    return {"schema":"stem-05-dependency-fingerprint/v2",
+            "aggregation":"SUITE_SPECIFIC_TYPED_DEPENDENCIES_V2",
+            "authority":"DEPENDENCY_FINGERPRINT_DIAGNOSTIC_ONLY_NO_PASS",
+            "graph_complete":True,
+            "baseline":{"last_verified_checkpoint_sha":next(iter(pins)),
+                        "source":"continuity.qa_ci_verified_sha"},
+            "head":{"checkout_sha":checkout,"source":"same-checkout-contract-and-browser-receipts"},
+            "candidate":{"checkout_sha":checkout,"branch":suite_maps["contracts"].get("candidate",{}).get("branch")},
+            "suite_environments":environments,
+            "suite_shared_fingerprints":shared_hashes,
+            "shared_fingerprint_sha256":hashlib.sha256(json.dumps(shared_hashes,sort_keys=True,
+                                        separators=(",",":")).encode("utf8")).hexdigest(),
+            "shared_dependencies":shared,
+            "families":families,
+            "limitations":"Per-family contract/oracle/fixture/component/route/design/lab/probe/source references are retained. Contract and browser environments remain distinct. A first complete map establishes a diagnostic baseline, not REUSE or product acceptance."}
+
+
 def compose_dependency_comparison(baseline_result,candidate_result,baseline_sha,head_sha):
     baseline_map=baseline_result.get("raw_dependency_fingerprints")
     candidate_map=candidate_result.get("raw_dependency_fingerprints")
     candidate_pin=(candidate_map.get("baseline") or {}).get("last_verified_checkpoint_sha") if isinstance(candidate_map,dict) else None
-    if candidate_pin!=baseline_sha:
+    candidate_complete=_valid_dependency_map(candidate_map)
+    if not candidate_complete:
+        comparison={"complete":False,"status":"UNKNOWN","family_impacts":[],
+                    "reason":"candidate dependency map is incomplete"}
+        graph_complete=False
+    elif head_sha==baseline_sha:
+        comparison={"complete":False,"status":"FIRST_NATIVE_TRACKED_BASELINE","family_impacts":[],
+                    "reason":"the verified checkpoint is the first complete native dependency baseline; no before/after impact is inferred"}
+        graph_complete=True
+    elif candidate_pin!=baseline_sha:
         comparison={"complete":False,"status":"UNKNOWN","family_impacts":[],
                     "reason":"candidate dependency map is bound to a different baseline pin"}
+        graph_complete=False
+    elif (not _valid_dependency_map(baseline_map)
+          or baseline_map.get("aggregation")!=candidate_map.get("aggregation")):
+        comparison={"complete":False,"status":"FIRST_NATIVE_TRACKED_BASELINE","family_impacts":[],
+                    "reason":"no compatible prior dependency map; retain the complete candidate as the first native baseline"}
+        graph_complete=True
     else:
         comparison=compare_dependency_fingerprints(baseline_map,candidate_map)
-    families=candidate_map.get("families",[]) if isinstance(candidate_map,dict) else []
-    complete=comparison.get("complete") is True and len(families)==67
-    return {"schema":"stem-05-dependency-fingerprint/v1","graph_complete":complete,
+        graph_complete=comparison.get("complete") is True
+    families=candidate_map.get("families",[]) if graph_complete else []
+    return {"schema":candidate_map.get("schema") if isinstance(candidate_map,dict) else "stem-05-dependency-fingerprint/v2",
+            "graph_complete":graph_complete,
+            "aggregation":candidate_map.get("aggregation") if graph_complete else None,
+            "authority":"DEPENDENCY_FINGERPRINT_DIAGNOSTIC_ONLY_NO_PASS",
             "baseline":{"last_verified_checkpoint_sha":baseline_sha,"checkout_sha":baseline_sha,
                         "raw_schema":baseline_result.get("raw_receipt_schema")},
             "head":{"checkout_sha":head_sha,"raw_schema":candidate_result.get("raw_receipt_schema")},
             "candidate":{"checkout_sha":head_sha},
+            "suite_environments":candidate_map.get("suite_environments",{}) if graph_complete else {},
+            "suite_shared_fingerprints":candidate_map.get("suite_shared_fingerprints",{}) if graph_complete else {},
+            "shared_fingerprint_sha256":candidate_map.get("shared_fingerprint_sha256") if graph_complete else None,
+            "shared_dependencies":candidate_map.get("shared_dependencies",[]) if graph_complete else [],
             "families":families,"comparison":comparison}
 
 
