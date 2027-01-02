@@ -550,8 +550,14 @@ def common_scope_review(cell, native, heads, trees, member, lifecycle):
             verified("native_execution", {"checkout": evidence["checkout"], "scope": evidence["scope"]})
             verified("authentic_receipt", evidence["reviewed_provenance"])
             verified("positive_negative", {"tests": evidence["reviewed_tests"],
-                                           "receipt": evidence["reviewed_provenance"]})
-            not_applicable("publication", "Static inventory review does not publish or redistribute assets.",
+                                           "receipt": evidence["reviewed_provenance"],
+                                           "test_provenance": evidence.get("capability_test_provenance")})
+            if evidence.get("current_receipt_verified") is True:
+                verified("coverage_equivalence", evidence["coverage_equivalence"])
+                verified("transitive_impact", {"graph": evidence["capability_graph"],
+                                               "reviewed_blobs": evidence["reviewed_blobs"],
+                                               "external_references": evidence["external_reference_review"]})
+            not_applicable("publication", "Static capability inventory review does not publish or redistribute assets.",
                            {"scope": evidence["scope"], "authority": evidence["authority"]})
         elif cell["stem"] == "STEM-06" and cell["repository"] == AP:
             verified("native_execution", {"checkout": evidence["checkout"], "scope": evidence["scope"]})
@@ -1521,6 +1527,10 @@ def annotate(report, trees, repos, get=None, fetch=None, *, reviewed_adm=False):
         result["regression_adapter"] = False
         result["common_contract"] = common_scope_review(
             cell, native, report["heads"], trees, members[cell["repository"]], result)
+        if (cell["stem"] == "STEM-07" and cell["repository"] == AP
+                and result["common_contract"]["uniform_contract_verified"]
+                and (cell.get("evidence") or {}).get("current_receipt_verified") is True):
+            result["complete_graph_adapter"] = True
         cell["vigence"] = result
     counts = Counter(c["vigence"]["status"] for c in report["cells"])
     report["vigence"] = {"schema": SCHEMA, "authority": AUTHORITY, "counts": dict(sorted(counts.items())),
@@ -1535,7 +1545,7 @@ def annotate(report, trees, repos, get=None, fetch=None, *, reviewed_adm=False):
         "runtime_impact_counts": dict(sorted(Counter(c["vigence"]["runtime_impact"]["status"] for c in report["cells"]).items())),
         "legacy_counts_unchanged": True, "product_pass": False, "reuse_authorized": False,
         "dispatch_authorized": False,
-        "limits": "Native legacy closure adapters STEM-01/02/04; tracked reader and receipt-bound setup impact are diagnostic; complete graph and native material regression adapters pending. History from reviewed seed and same-producer main artifacts, including authenticated durable main checkpoints; candidate receipts remain observation only. Expiry or unreviewed producer changes require REVIEW."}
+        "limits": "Native legacy closure adapters STEM-01/02/04 plus exact-head STEM-07 capability graph; tracked reader and receipt-bound setup impact remain diagnostic; native material regression adapters pending. History from reviewed seed and same-producer main artifacts, including authenticated durable main checkpoints; candidate receipts remain observation only. Expiry or unreviewed producer changes require REVIEW."}
     adm=[c for c in report["cells"] if c["repository"] in (PLAY,SIM)]
     report["vigence"]["adm"]={"total":len(adm),"verified":sum(c["vigence"]["current_scope_verified"] for c in adm),
         "by_status":dict(Counter(c["vigence"]["status"] for c in adm)),
