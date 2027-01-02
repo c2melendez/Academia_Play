@@ -133,42 +133,48 @@
       "repository": "c2melendez/precision-lab-lite",
       "commit": "d736f14b7e7be622185bb62135a93a3df28fdb6f",
       "path": "tests/algebra114AsExp01.audit.test.ts",
-      "blob": "373593e7216e1d3e710963bb7431cc96a208eca9"
+      "blob": "373593e7216e1d3e710963bb7431cc96a208eca9",
+      "usage": "ADAPT_REFERENCE_ONLY"
     },
     {
       "id": "lite-factor",
       "repository": "c2melendez/precision-lab-lite",
       "commit": "d736f14b7e7be622185bb62135a93a3df28fdb6f",
       "path": "tests/algebra114AsFac01.audit.test.ts",
-      "blob": "a6f6ebfe43b7e131dfc80ef960b1f542dac4d2f9"
+      "blob": "a6f6ebfe43b7e131dfc80ef960b1f542dac4d2f9",
+      "usage": "ADAPT_REFERENCE_ONLY"
     },
     {
       "id": "lite-division",
       "repository": "c2melendez/precision-lab-lite",
       "commit": "d736f14b7e7be622185bb62135a93a3df28fdb6f",
       "path": "tests/algebra114AsDiv01.audit.test.ts",
-      "blob": "f189b6ed5909fccbb72ac8d6de6a6a949e677e61"
+      "blob": "f189b6ed5909fccbb72ac8d6de6a6a949e677e61",
+      "usage": "ADAPT_REFERENCE_ONLY"
     },
     {
       "id": "plus-expand",
       "repository": "c2melendez/precision-lab-plus",
       "commit": "c5d4e8527934c9d0da9fa7936313b4de72ad824a",
       "path": "backend/tests/test_algebra114_as_exp01.py",
-      "blob": "2e5d576303a5a5b780ba8e87d89b2a84908e3e53"
+      "blob": "2e5d576303a5a5b780ba8e87d89b2a84908e3e53",
+      "usage": "ADAPT_REFERENCE_ONLY"
     },
     {
       "id": "plus-factor",
       "repository": "c2melendez/precision-lab-plus",
       "commit": "c5d4e8527934c9d0da9fa7936313b4de72ad824a",
       "path": "backend/tests/test_algebra114_as_fac01.py",
-      "blob": "bed07271026b7d8b36251246ca70abd5572e2fba"
+      "blob": "bed07271026b7d8b36251246ca70abd5572e2fba",
+      "usage": "ADAPT_REFERENCE_ONLY"
     },
     {
       "id": "plus-division",
       "repository": "c2melendez/precision-lab-plus",
       "commit": "c5d4e8527934c9d0da9fa7936313b4de72ad824a",
       "path": "backend/tests/test_algebra114_as_div01.py",
-      "blob": "a43fbaa79265410008c988837241fdb578658dce"
+      "blob": "a43fbaa79265410008c988837241fdb578658dce",
+      "usage": "ADAPT_REFERENCE_ONLY"
     },
     {
       "id": "uni-area-grid-js",
