@@ -3922,17 +3922,39 @@ class UniStem05DependencyReceiptTests(unittest.TestCase):
         manifest="b"*40
         inventory="c"*40
         provenance={"contracts":{"run_id":101,"attempt":1},"browser":{"run_id":102,"attempt":1}}
+        file_ref={"path":"sistema-maestro/scripts/oracle.py","sha256":"c"*64,"git_blob_sha":"d"*40}
         families=[]
         for i in range(1,68):
-            families.append({"family":f"F{i:02d}","objective_id":f"mm110-f{i:02d}",
+            oid=f"mm110-f{i:02d}"
+            refs={"contract":{"objective_id":oid,"module_id":f"M{i//7}",
+                              "implementation_files":[file_ref]},
+                  "oracle":{"oracle_id":f"O{i:02d}","files":[file_ref],
+                            "independent_test_files":[file_ref] if i==1 else []},
+                  "fixtures":{"fixture_ids":[f"FX{i:02d}"],"scenario_ids":[f"S{i:02d}"],
+                              "files":[file_ref]},
+                  "components":{"component_ids":[f"C{i:02d}"],"files":[file_ref]},
+                  "route":{"route_id":f"R{i:02d}","files":[file_ref]},
+                  "design":{"design_reference_sha256":"a"*64,"files":[file_ref]},
+                  "lab":{"family_sha256":"b"*64,"scenario_ids":[f"S{i:02d}"],
+                         "analytical_oracle_files":[]},
+                  "math_adapter":{"files":[],"equivalence_test_files":[]},
+                  "probe":{"group_sha256":"c"*64},
+                  "support":{},"guide":{},
+                  "source":{"source_refs":[f"SRC{i:02d}"],"source_refs_sha256":"d"*64},
+                  "prerequisites":{"prerequisite_ids":[],"module_dependencies":[],
+                                   "module_objective_ids":[oid]}}
+            families.append({"family":f"F{i:02d}","objective_id":oid,
                              "module_id":f"M{i//7}","prerequisite_ids":[],
-                             "module_dependencies":[],"module_objective_ids":[f"mm110-f{i:02d}"],
+                             "module_dependencies":[],"module_objective_ids":[oid],
                              "fingerprint_sha256":f"{i:064x}",
+                             "dependency_refs":refs,
                              "suite_fingerprints":{"contracts":f"{i+100:064x}",
                                                    "browser":f"{i+200:064x}"},
+                             "suite_environment_fingerprints":{"contracts":f"{i+300:064x}",
+                                                               "browser":f"{i+400:064x}"},
                              "complete":True,"missing":[]})
-        dependency={"schema":"stem-05-dependency-fingerprint/v1",
-                    "aggregation":"SUITE_SPECIFIC_ENVIRONMENT_PRESERVED_V1",
+        dependency={"schema":"stem-05-dependency-fingerprint/v2",
+                    "aggregation":"SUITE_SPECIFIC_TYPED_DEPENDENCIES_V2",
                     "authority":"DEPENDENCY_FINGERPRINT_DIAGNOSTIC_ONLY_NO_PASS",
                     "graph_complete":True,
                     "baseline":{"last_verified_checkpoint_sha":checkout},
@@ -3941,6 +3963,7 @@ class UniStem05DependencyReceiptTests(unittest.TestCase):
                     "suite_environments":{"contracts":{"image_os":"ubuntu26","python_version":"3.12.16"},
                                            "browser":{"image_os":"ubuntu24","python_version":"3.12.16"}},
                     "suite_shared_fingerprints":{"contracts":"d"*64,"browser":"e"*64},
+                    "shared_fingerprint_sha256":"f"*64,
                     "shared_dependencies":[{"path":"sistema-maestro/requirements-dev.txt",
                                             "sha256":"f"*64,"git_blob_sha":"1"*40}],
                     "families":families,
@@ -3976,6 +3999,9 @@ class UniStem05DependencyReceiptTests(unittest.TestCase):
         self.assertEqual(67,result["dependency_fingerprints"]["families"])
         self.assertEqual("FIRST_NATIVE_TRACKED_BASELINE",
                          result["dependency_fingerprints"]["comparison_status"])
+        self.assertEqual(1,result["dependency_fingerprints"]["independent_oracle_test_refs"])
+        self.assertEqual(0,result["dependency_fingerprints"]["lab_analytical_test_refs"])
+        self.assertEqual(0,result["dependency_fingerprints"]["math_adapter_refs"])
         self.assertFalse(result["reuse_authorized"])
         self.assertFalse(result["certification_transfer"])
 
