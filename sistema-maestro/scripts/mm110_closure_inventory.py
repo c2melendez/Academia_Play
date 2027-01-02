@@ -1012,7 +1012,8 @@ def compare_dependency_fingerprints(baseline,candidate):
                             "probe","support","guide","source","prerequisites"):
                     if not isinstance(refs.get(key),dict):
                         return False
-                if (not refs["oracle"].get("files") or not refs["fixtures"].get("files")
+                if (not refs["contract"].get("implementation_files")
+                        or not refs["oracle"].get("files") or not refs["fixtures"].get("files")
                         or not refs["components"].get("files") or not refs["route"].get("files")
                         or not refs["design"].get("files") or not refs["source"].get("source_refs")):
                     return False
