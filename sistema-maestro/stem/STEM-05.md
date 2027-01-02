@@ -143,3 +143,9 @@ El paquete previo `stem-05-dependency-fingerprint/v1` declaraba 67/67 familias c
 
 El test del paquete exige localizar la implementación consumidora F01 y `test_mm110_f01_oracle_independent.py`; el mapa también debe dejar visible si hay referencias analíticas de lab o equivalencias de adaptador. Esto es trazabilidad de STEM-05, no aceptación de STEM-02. El lector coordinador candidato está en [PR #435](https://github.com/c2melendez/Academia_Play/pull/435), head `8c916200e0459ddb11e966427cff35573177023d`; sin CI ni integración. No se adjudica PASS, REUSE ni vigencia.
 
+
+#### Observación adicional H-30 · 2027-01-02T16:20Z
+
+La inspección de archivos confirma cinco módulos mm110_lab_* y cinco tests test_mm110_lab_*; el manifiesto registra 24 oráculos, pero engines=[] y labs=[]. Las 67 familias de MM110_LAB_APPLICABILITY permanecen REVIEW_REQUIRED, external_lab=NOT_PROPOSED y certification_transfer=false: los tests analíticos son evidencia de prueba, no laboratorios aprobados. También existen mm110_expansion_oracle.py y test_mm110_expansion_oracle.py (oráculo matemático exacto de siete familias), además de mm110_acceptance_receipts.project_amsmath y test_uni_amsmath.py (proyector y test sintético del proyector). No se encontró scope AMSMath ni pruebas de equivalencia propias del adaptador en las rutas inspeccionadas; el workflow no pasa --amsmath y los recibos raw 85e9c no contienen tests U09/U10. Adaptador real y equivalencias propias = NO_VERIFICADO.
+
+La versión candidata v2 ahora incorpora estos grupos de referencias y pruebas de existencia; todavía no se han ejecutado. PR #434 código previo d40a7ec y PR #435 código previo 4156601; ambos abiertos, sin CI nuevo ni integración. Los recibos E1 previos son v1 y no verifican el cambio.
