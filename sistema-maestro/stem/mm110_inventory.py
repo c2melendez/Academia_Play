@@ -123,7 +123,7 @@ def _capabilities(data, refs):
             raise ValueError("missing capability observation status")
         interface = cap.get("interface")
         if interface is None:
-            if not (cap["kind"] == "engine" and cap["status"] == "NOT_REGISTERED" and not cap.get("source_ids")):
+            if not (cap["kind"] == "engine" and not cap.get("source_ids")):
                 raise ValueError("unversioned capability interface")
         else:
             if (not isinstance(interface, dict) or not isinstance(interface.get("id"), str)
