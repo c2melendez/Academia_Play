@@ -214,9 +214,11 @@ def combine_suite_dependency_maps(receipts,checkout):
     pins={m["baseline"]["last_verified_checkpoint_sha"] for m in suite_maps.values()}
     if len(pins)!=1:
         return None
-    shared=[m.get("shared_dependencies") for m in suite_maps.values()]
-    missing=[m.get("shared_missing") for m in suite_maps.values()]
-    if shared[0]!=shared[1] or missing[0]!=missing[1] or missing[0]:
+    shared=suite_maps["contracts"].get("shared_dependencies")
+    browser_shared=suite_maps["browser"].get("shared_dependencies")
+    missing=suite_maps["contracts"].get("shared_missing")
+    browser_missing=suite_maps["browser"].get("shared_missing")
+    if shared!=browser_shared or missing!=browser_missing or missing:
         return None
     family_maps={}
     for suite,dependency in suite_maps.items():
@@ -255,7 +257,7 @@ def combine_suite_dependency_maps(receipts,checkout):
             "suite_shared_fingerprints":shared_hashes,
             "shared_fingerprint_sha256":hashlib.sha256(json.dumps(shared_hashes,sort_keys=True,
                                         separators=(",",":")).encode("utf8")).hexdigest(),
-            "shared_dependencies":shared[0],
+            "shared_dependencies":shared,
             "families":families,
             "limitations":"Contract and browser environments are retained separately; each suite is compared only with its own compatible baseline. A first complete map establishes a diagnostic baseline, not REUSE or product acceptance."}
 
