@@ -273,7 +273,7 @@ def capability_graph(data):
             source = next(s for s in data["sources"] if s["id"] == source_id)
             source_node = "source:" + source_id
             if not any(n["id"] == source_node for n in nodes):
-                nodes.append({"id": source_node, "kind": "source", "repository": source["repository"], "path": source["path"], "commit": source["commit"], "blob": source["blob"]})
+                nodes.append({"id": source_node, "kind": "source", "repository": source["repository"], "path": source["path"], "commit": source["commit"], "blob": source["blob"], "usage": source.get("usage")})
             edges.append({"from": cap_node, "to": source_node, "relation": "uses"})
         for dependency in cap["depends_on"]:
             edges.append({"from": cap_node, "to": "capability:" + dependency, "relation": "depends_on"})
