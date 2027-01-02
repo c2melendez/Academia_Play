@@ -262,14 +262,37 @@ class CheckpointHeadObservationTests(unittest.TestCase):
 
 class SuiteSpecificDependencyMapTests(unittest.TestCase):
     def suite_receipt(self,suite,environment,offset,checkout="b"*40):
+        file_ref={"path":"sistema-maestro/scripts/oracle.py","sha256":"c"*64,"git_blob_sha":"d"*40}
+        dependency_refs={
+            "contract":{"objective_id":"mm110-f01","module_id":"M1","activity_id":"A1",
+                        "route_id":"R1","objective_contract_sha256":"a"*64,
+                        "module_contract_sha256":"b"*64,"trace_contract_sha256":"c"*64,
+                        "activity_contract_sha256":"d"*64,"route_contract_sha256":"e"*64,
+                        "acceptance_test_ids":["T1"],"implementation_files":[file_ref]},
+            "oracle":{"oracle_id":"O1","diagnostic_oracle_id":"O2",
+                      "oracle_contract_sha256":"a"*64,"diagnostic_oracle_contract_sha256":"b"*64,
+                      "files":[file_ref],"independent_test_files":[file_ref]},
+            "fixtures":{"fixture_ids":["FX1"],"scenario_ids":["S1"],"item_ids":["I1"],
+                        "acceptance_test_ids":["T1"],"files":[file_ref]},
+            "components":{"component_ids":["C1"],"files":[file_ref]},
+            "route":{"route_id":"R1","route_path":"route.json","files":[file_ref]},
+            "design":{"design_reference_sha256":"a"*64,"files":[file_ref]},
+            "lab":{"family_sha256":"b"*64,"scenario_ids":["S1"],"analytical_oracle_files":[]},
+            "math_adapter":{"files":[],"equivalence_test_files":[]},
+            "probe":{"group_sha256":"c"*64,"group_id":"P1"},
+            "support":{},"guide":{},
+            "source":{"source_refs":["SRC1"],"source_refs_sha256":"d"*64},
+            "prerequisites":{"prerequisite_ids":[],"module_dependencies":[],"module_objective_ids":["mm110-f01"]}}
         rows=[]
         for i in range(1,68):
             rows.append({"family":f"F{i:02d}","objective_id":f"mm110-f{i:02d}",
                          "module_id":f"M{i//7}","prerequisite_ids":[],
                          "module_dependencies":[],"module_objective_ids":[f"mm110-f{i:02d}"],
                          "fingerprint_sha256":f"{i+offset:064x}",
+                         "dependency_refs":dependency_refs,
+                         "environment_fingerprint_sha256":f"{i+offset+500:064x}",
                          "complete":True,"missing":[]})
-        dependency={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
+        dependency={"schema":"stem-05-dependency-fingerprint/v2","graph_complete":True,
                     "baseline":{"last_verified_checkpoint_sha":"a"*40},
                     "head":{"checkout_sha":checkout},
                     "candidate":{"checkout_sha":checkout,"branch":BRANCH},
@@ -293,6 +316,8 @@ class SuiteSpecificDependencyMapTests(unittest.TestCase):
         self.assertNotEqual(combined["families"][0]["suite_fingerprints"]["contracts"],
                             combined["families"][0]["suite_fingerprints"]["browser"])
         self.assertEqual(2,len(combined["families"][0]["suite_fingerprints"]))
+        self.assertEqual(2,len(combined["families"][0]["suite_environment_fingerprints"]))
+        self.assertIn("implementation_files",combined["families"][0]["dependency_refs"]["contract"])
 
     def test_missing_suite_duplicate_suite_and_mismatched_family_fail_closed(self):
         contracts=self.suite_receipt("contracts",{"image_os":"ubuntu26"},1)
@@ -304,6 +329,9 @@ class SuiteSpecificDependencyMapTests(unittest.TestCase):
         self.assertIsNone(combine_suite_dependency_maps([contracts,bad],"b"*40))
         wrong=copy.deepcopy(browser);wrong["checkout"]="c"*40
         self.assertIsNone(combine_suite_dependency_maps([contracts,wrong],"b"*40))
+        missing_typed=copy.deepcopy(browser)
+        missing_typed["dependency_fingerprints"]["families"][0]["dependency_refs"]["oracle"]["files"]=[]
+        self.assertIsNone(combine_suite_dependency_maps([contracts,missing_typed],"b"*40))
 
     def test_composite_map_is_first_baseline_when_prior_checkpoint_has_no_map(self):
         from uni_receipts import compose_dependency_comparison
