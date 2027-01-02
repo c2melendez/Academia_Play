@@ -107,3 +107,11 @@ En cambio, los recibos raw actuales de 85e9c sí existen: contracts run 53253388
 El último índice transversal disponible es artifact 18446879424 (run 53253388938): matrix_75 contiene 75 pares únicos (40 base + 35 extendidas). Para UNI, STEM-05 y STEM-07 están PARCIAL; STEM-02, STEM-03 y STEM-12 conservan implementación histórica IMPLEMENTADO pero vigencia REVALIDACIÓN PENDIENTE. No se transfiere estado entre consumidores. La vigencia nativa STEM-05 sigue pendiente en closure_vigence.py; PR #435 solo propone el lector coordinador del mapa v2 y no tiene CI.
 
 El consolidado único c2melendez/desafio-gramatical/qa/stem/Auditoria-STEM-UNI-ADM-SCI.html queda PENDIENTE: el alcance de escritura autorizado aquí es solo Academia_Play y ese repositorio permanece de solo lectura. No se modificó. Acción pendiente cuando exista autorización de escritura: usar su escritor stem_sync.py y verificar SINCRONIZACION.md; mantener este recibo enlazado hasta confirmar la proyección. Sin PASS, REUSE, aceptación curricular ni publicación.
+
+
+### Revalidación del lector coordinador · 2027-01-02 · H-31
+
+- Coordinador candidato `main@6a918f5f25be8de185ac1ab7a7545989fd85ca16`; consumidor observado `curriculum/mm110@85e9c7786107f89b2d9874b035fce7515fb2066b`. [PR #435](https://github.com/c2melendez/Academia_Play/pull/435), head `e98e0f13cc5059fe95d7080e33eab27faa977a6b` (aún no integrado).
+- [Contract QA 53339932735](https://github.com/c2melendez/Academia_Play/actions/runs/53339932735), job `165189830502`, SUCCESS. Artefacto `stem-implementation-audit` `18482308843`, digest `sha256:0e6fd906f5d6c351ade31bfc76d80cee751a83154df122ea565829af1ab512d5`, observed_at `2027-01-02T18:34:49Z`, 75 pares únicos.
+- El auditor aún observa STEM-05 PARCIAL porque el recibo nativo de la rama base `85e9c` es v1; el productor v2 y el lector v2 están en PR #434/#435 y no se han integrado. STEM-01 también PARCIAL por discrepancia de integración del instrumento coordinador. STEM-06/07 IMPLEMENTADO y vigencia IMPLEMENTADO. STEM-02/03/04 y STEM-08–15 conservan implementación observada, con vigencia REVALIDACIÓN PENDIENTE por adaptadores nativos.
+- No se concede PASS, REUSE, aceptación curricular, despacho ni publicación. La comparación de dependencias sigue pendiente hasta recibir el artefacto v2 del consumidor exacto.
