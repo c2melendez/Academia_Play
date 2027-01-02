@@ -3470,7 +3470,7 @@ class UniAuthorityCurrentClosureTests(unittest.TestCase):
     def test_exact_scoped_receipt_without_global_reuse(self):
         a, head, tree, contract = self.fixture()
         cell = {"state": "PARCIAL", "head": head, "closure_authorized": False}
-        review = a.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract, {"integrated": True, "head": "c" * 40})
+        review = a.apply_uni_base_closure(cell, 1, {"UNI": tree}, contract, {"integrated": True, "head": "c" * 40, "coordinator_branch": "main", "consumer_head": head, "consumer_branch": "curriculum/mm110", "consumer_reader": {"integrated": True}})
         self.assertTrue(cell["closure_authorized"])
         self.assertEqual(cell["state"], "IMPLEMENTADO")
         self.assertEqual(head, "3cfbe3ff85795bfda1677f3506905eeaa901b604")
