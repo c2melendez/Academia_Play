@@ -2241,7 +2241,139 @@ UNI_STEM07_CURRENT={
     'test_stem_mm110_inventory.MM110ReuseInventoryTests.test_unpinned_source'],
 }
 
-def reviewed_uni_stem07_current(tree,head,contract=None):
+
+def reviewed_uni_stem07_current_receipt(tree,head,receipt,live):
+    base={"authority":"REVIEWED_STEM_07_IMPLEMENTATION_ONLY",
+          "scope":"UNI_STATIC_REUSE_INVENTORY_LICENSE_INTERFACES_PRECISION_LAB_PROVENANCE",
+          "certification_transfer":False,"reuse_authorized":False,
+          "redistribution_authorized":False,"publication_authorized":False,
+          "closure_authorized":False}
+    try:
+        need(isinstance(tree,dict) and isinstance(receipt,dict),"missing UNI tree or receipt")
+        need(valid_sha(head) and receipt.get("checkout")==head,"receipt checkout differs from current consumer")
+        need(isinstance(live,dict) and live.get("verified") is True and live.get("checkout")==head,
+             "consumer receipt artifact provenance is not verified at current head")
+        reuse=receipt.get("reuse_inventory") or {}
+        need(reuse.get("schema_version")==2 and reuse.get("consumer_head_sha")==head
+             and reuse.get("tested_checkout")==head and reuse.get("capability_count")==8,
+             "capability inventory is legacy, incomplete or from another checkout")
+        need(reuse.get("inventory_status")=="STATIC_SHARED_CAPABILITY_INVENTORY_REVIEW"
+             and reuse.get("pass") is False and reuse.get("product_acceptance") is False
+             and reuse.get("reuse_authorized") is False and reuse.get("redistribution_authorized") is False
+             and reuse.get("certification_transfer") is False,
+             "capability inventory authority or limits changed")
+        inventory_path="sistema-maestro/stem/mm110-reuse-inventory.json"
+        validator_path="sistema-maestro/stem/mm110_inventory.py"
+        inventory_blob=reuse.get("inventory_blob")
+        validator_blob=reuse.get("validator_blob")
+        need(valid_sha(inventory_blob) and tree.get(inventory_path)==inventory_blob,
+             "inventory blob differs from current consumer tree")
+        need(valid_sha(validator_blob) and tree.get(validator_path)==validator_blob,
+             "inventory validator blob differs from current consumer tree")
+        graph=reuse.get("capability_graph") or {}
+        need(graph.get("complete") is True and graph.get("status")=="CANDIDATE_GRAPH_COMPLETE"
+             and type(graph.get("node_count")) is int and graph["node_count"]>0
+             and type(graph.get("edge_count")) is int and graph["edge_count"]>0
+             and isinstance(graph.get("sha256"),str) and re.fullmatch(r"[0-9a-f]{64}",graph["sha256"]),
+             "capability dependency graph incomplete")
+        precision=reuse.get("precision_lab_provenance") or {}
+        need(precision.get("authority")=="PROVENANCE_ONLY_NO_PASS_NO_REDISTRIBUTION"
+             and precision.get("certification_transfer") is False,
+             "Precision Lab provenance authority changed")
+        precision_rows=precision.get("repositories") or {}
+        license_statuses=reuse.get("license_statuses") or {}
+        reviewed_blobs={inventory_path:inventory_blob,validator_path:validator_blob}
+        external=[]
+        for node in graph.get("nodes",[]):
+            if node.get("kind")!="source":
+                continue
+            path=node.get("path")
+            repository=node.get("repository")
+            commit=node.get("commit")
+            blob=node.get("blob")
+            if repository=="c2melendez/Academia_Play":
+                need(isinstance(path,str) and valid_sha(commit) and commit==head
+                     and valid_sha(blob) and tree.get(path)==blob,
+                     "capability source blob differs from current consumer tree: "+str(path))
+                reviewed_blobs[path]=blob
+            elif repository in ("c2melendez/precision-lab-lite","c2melendez/precision-lab-plus"):
+                row=precision_rows.get(repository) or {}
+                allowed=row.get("allowed_commits",[])
+                need(node.get("usage")=="ADAPT_REFERENCE_ONLY" and commit in allowed
+                     and row.get("license_status")=="UNDECLARED_RESTRICTED"
+                     and license_statuses.get(repository)=="UNDECLARED_RESTRICTED",
+                     "external reference license or provenance changed")
+                external.append({"repository":repository,"commit":commit,"path":path,"blob":blob})
+            else:
+                raise ValueError("capability graph includes a source outside UNI and reviewed Precision Lab references")
+        need(len(reviewed_blobs)>=30 and len(external)>=4,"capability graph omits reviewed local or external source refs")
+        captests=receipt.get("capability_test_provenance") or {}
+        need(captests.get("status")=="CURRENT_CONSUMER_E1_MATCHED"
+             and captests.get("current_consumer_e1_matched") is True
+             and captests.get("checkout")==head,
+             "capability tests are not bound to the current consumer checkout")
+        contracts=captests.get("contracts") or {}
+        browser=captests.get("browser") or {}
+        for suite in (contracts,browser):
+            need(all(type(suite.get(k)) is int and suite[k]>0
+                     for k in ("run_id","attempt","job_id","artifact_id","tests_run")),
+                 "missing exact capability suite run/job/artifact provenance")
+            digest=suite.get("digest")
+            need(isinstance(digest,str) and digest.startswith("sha256:")
+                 and re.fullmatch(r"[0-9a-f]{64}",digest[7:]),"invalid capability suite artifact digest")
+        tests=captests.get("contracts",{}).get("inventory_test_names") or []
+        need(len(tests)>=33 and len(set(tests))==len(tests)
+             and all(isinstance(t,str) and "test_stem_mm110_inventory." in t for t in tests),
+             "positive, negative and compatibility inventory tests are incomplete")
+        required_test_names=("test_schema_v1_remains_readable_as_legacy",
+            "test_v2_capability_graph_is_complete_and_pinned",
+            "test_capability_dependency_cycle_is_rejected",
+            "test_engine_remains_unregistered",
+            "test_feedback_is_not_exam_help",
+            "test_external_precision_lab_reference_is_not_redistributable",
+            "test_capability_status_cannot_grant_pass",
+            "test_capability_source_cannot_be_missing",
+            "test_capability_source_must_match_consumer_head")
+        need(all(any(name in test for test in tests) for name in required_test_names),
+             "required negative and compatibility witnesses are missing")
+        contract_counts=contracts.get("test_prefix_counts") or {}
+        browser_counts=browser.get("test_prefix_counts") or {}
+        need(contract_counts.get("inventory_validator",0)>=33
+             and contract_counts.get("pilot_page",0)>=3
+             and contract_counts.get("guided_bridges",0)>=40
+             and contract_counts.get("lab_unit_tests",0)>=32
+             and contract_counts.get("teacher_local",0)>=1
+             and browser_counts.get("f01_area_grid",0)>=21
+             and browser_counts.get("m1_area_grid",0)>=21
+             and browser_counts.get("math_input_keyboard",0)>=7
+             and browser_counts.get("retry_feedback",0)>=2
+             and browser_counts.get("visual_labs",0)>=1
+             and browser_counts.get("family_labs",0)>=162
+             and browser_counts.get("individual_lab_pages",0)>=7,
+             "consumer positive/negative test coverage fell below reviewed baseline")
+        need(contracts["tests_run"]>=1516 and browser["tests_run"]>=324,
+             "suite coverage count regressed from the reviewed baseline")
+        coverage={"baseline":{"contracts_tests_run":1516,"browser_tests_run":324,"inventory_tests":19},
+                  "current":{"contracts_tests_run":contracts["tests_run"],"browser_tests_run":browser["tests_run"],
+                             "inventory_tests":len(tests)},
+                  "preserved":True}
+        provenance={"contracts":dict(contracts),"browser":dict(browser),
+                    "receipt_import_verification":dict(live)}
+        return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
+            "checkout":head,"reviewed_checkout":head,"current_receipt_verified":True,
+            "reviewed_provenance":provenance,"reviewed_blobs":reviewed_blobs,
+            "reviewed_tests":list(tests),"reuse_inventory":reuse,
+            "capability_test_provenance":captests,"capability_graph":graph,
+            "external_reference_review":external,"coverage_equivalence":coverage,
+            "record_equivalence":None,
+            "limits":"Exact current consumer capability inventory, graph, interfaces and raw suite receipts only. External sources remain ADAPT_REFERENCE_ONLY/UNDECLARED_RESTRICTED; no redistribution, reuse, product PASS, curriculum acceptance, publication, academic or empirical review."}
+    except (ValueError,TypeError,KeyError,AttributeError) as exc:
+        return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
+
+
+def reviewed_uni_stem07_current(tree,head,contract=None,receipt=None,live=None):
+    if isinstance(receipt,dict) and isinstance(receipt.get("reuse_inventory"),dict):
+        return reviewed_uni_stem07_current_receipt(tree,head,receipt,live)
     review=reviewed_uni_stem07_closure(tree)
     try:
         need(review.get("closure_authorized") is True,"historical inventory scope changed")
@@ -2266,20 +2398,20 @@ def reviewed_uni_stem07_current(tree,head,contract=None):
                        "record_equivalence":equivalence,
                        "reviewed_provenance":dict(spec["contracts"]),
                        "reviewed_tests":list(spec["tests"]),
-                       "limits":"Exact static inventory, interface and provenance scope only; no redistribution, product PASS or reuse authorization."}
+                       "limits":"Exact historical static inventory scope only; no redistribution, product PASS or reuse authorization."}
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         return review|{"status":"REVIEW_REQUIRED","closure_authorized":False,"reason":str(exc)}
 
 
-def apply_uni_stem07_closure(cell,tree,contract=None):
-    review=reviewed_uni_stem07_current(tree,cell.get("head"),contract)
+def apply_uni_stem07_closure(cell,tree,contract=None,receipt=None,live=None):
+    review=reviewed_uni_stem07_current(tree,cell.get("head"),contract,receipt,live)
     cell["evidence"]=review
     if review["closure_authorized"]:
         cell["state"]="IMPLEMENTADO"
         cell["closure_authorized"]=True
         cell["missing_paths"]=[]
         cell["observed_blobs"]={f"UNI:{p}":b for p,b in review["reviewed_blobs"].items()}
-        cell["next_action"]="Conservar inventario revisado; revalidar licencias, interfaces y consumidores al cambiar blobs o recibo; sin redistribución ni PASS"
+        cell["next_action"]="Conservar recibo de capacidad vigente; revalidar grafo, licencias, interfaces, fuentes y consumidores ante cualquier cambio; sin PASS, REUSE ni redistribución"
     return review
 
 
@@ -6234,7 +6366,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
                                         else None,
                                        uni_coordinator_integration(trees,heads.get("AP")) if index==1 else None)
             if member=="AP" and index==7:
-                apply_uni_stem07_closure(cell,trees.get("UNI",{}),contracts.get("UNI"))
+                apply_uni_stem07_closure(cell,trees.get("UNI",{}),contracts.get("UNI"),uni_receipts,(uni_receipt_import or {}).get("provenance_verification"))
             if member=="AP" and index>8:
                 apply_uni_extended_closure(cell,index,trees)
             (extended_cells if index>8 else cells).append(cell)
