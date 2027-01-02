@@ -295,6 +295,7 @@ def compose_dependency_comparison(baseline_result,candidate_result,baseline_sha,
             "candidate":{"checkout_sha":head_sha},
             "suite_environments":candidate_map.get("suite_environments",{}) if graph_complete else {},
             "suite_shared_fingerprints":candidate_map.get("suite_shared_fingerprints",{}) if graph_complete else {},
+            "shared_dependencies":candidate_map.get("shared_dependencies",[]) if graph_complete else [],
             "families":families,"comparison":comparison}
 
 
