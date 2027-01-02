@@ -197,17 +197,14 @@ class DependencyReceiptComparisonTests(unittest.TestCase):
 
     def test_candidate_map_bound_to_different_baseline_fails_closed(self):
         from uni_receipts import compose_dependency_comparison
-        rows=[{"objective_id":f"mm110-f{i:02d}","family":f"F{i:02d}",
-               "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]}
-              for i in range(1,68)]
-        baseline={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1",
-                   "graph_complete":True,"families":rows}}
-        candidate={"raw_dependency_fingerprints":{"schema":"stem-05-dependency-fingerprint/v1",
-                   "graph_complete":True,"baseline":{"last_verified_checkpoint_sha":"c"*40},
-                   "families":rows}}
+        baseline_map=self.composite_map("a"*40)
+        candidate_map=self.composite_map("b"*40,baseline="c"*40)
+        baseline={"raw_dependency_fingerprints":baseline_map,"raw_receipt_schema":"mm110-suite-receipt/v2"}
+        candidate={"raw_dependency_fingerprints":candidate_map,"raw_receipt_schema":"mm110-suite-receipt/v2"}
         result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
         self.assertFalse(result["graph_complete"])
         self.assertEqual("UNKNOWN",result["comparison"]["status"])
+        self.assertIn("different baseline pin",result["comparison"]["reason"])
 
 
 class CheckpointHeadObservationTests(unittest.TestCase):
