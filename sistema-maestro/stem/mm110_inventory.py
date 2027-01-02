@@ -58,10 +58,12 @@ def _precision_provenance(data, sources):
     for repo in used:
         row = rows[repo]
         allowed = row.get("allowed_commits", [row.get("commit")])
+        if isinstance(row, dict) and row.get("commit") not in allowed:
+            raise ValueError("Precision Lab provenance commit mismatch")
         if (not isinstance(row, dict) or row.get("status") != "PINNED_PUBLIC_SOURCE_REVIEWED"
                 or row.get("license_status") != licenses[repo]["status"]
                 or row.get("usage") != "ADAPT_REFERENCE_ONLY"
-                or not isinstance(allowed, list) or not allowed or row.get("commit") not in allowed
+                or not isinstance(allowed, list) or not allowed
                 or any(not isinstance(x, str) or not SHA40.fullmatch(x) for x in allowed)):
             raise ValueError("incomplete Precision Lab provenance")
         if licenses[repo]["status"] != "UNDECLARED_RESTRICTED" or licenses[repo]["redistribution_authorized"] is not False:
