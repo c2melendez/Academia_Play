@@ -41,6 +41,10 @@ class AMSMathTests(unittest.TestCase):
         self.assertEqual(self.observe()["U10"]["observation"], "REVIEW")
         self.row["U10"] = {"reason": "Solo lectura", "evidence": "actividad/1"}
         self.assertEqual(self.observe()["U10"]["observation"], "REVIEW_NA")
+        self.row["mode"] = "Examen"
+        with self.assertRaisesRegex(ValueError, "U10 no_aids is mandatory"):
+            self.observe()
+        self.row["mode"] = "Ruta"
         self.row["U10"]["evidence"] = " "
         with self.assertRaises(ValueError):
             self.observe()
