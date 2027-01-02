@@ -2327,7 +2327,32 @@ UNI_STEM06_CURRENT = {
 }
 
 
-UNI_STEM_RECORD_NOTE=re.compile(r"STEM-(0[1-9]|1[0-5]) UNI\b")
+# H-27 UNI 2027-01-02: consumer cut notes are also written as "Corte STEM UNI".
+UNI_STEM_RECORD_NOTE=re.compile(r"(?:STEM-(0[1-9]|1[0-5]) UNI|Corte STEM UNI)\b")
+
+def uni_record_sections_added(old,new):
+    """Only whole "## " sections were added, in one block, with old text intact.
+
+    H-27 UNI 2027-01-02: writers append at the end or insert new cuts above the
+    standing policy sections; both keep every previous byte in place.
+    """
+    if not (isinstance(old,str) and isinstance(new,str)) or len(new)<=len(old):
+        return False
+    if new.startswith(old):
+        return new[len(old):].lstrip().startswith("## ")
+    extra=len(new)-len(old)
+    prefix=next((i for i,(x,y) in enumerate(zip(old,new)) if x!=y),len(old))
+    suffix=next((i for i,(x,y) in enumerate(zip(reversed(old),reversed(new))) if x!=y),len(old))
+    for k in range(max(0,len(old)-suffix),min(prefix,len(old))+1):
+        block=new[k:k+extra]
+        if (new[:k]==old[:k] and new[k+extra:]==old[k:]
+                and (k==0 or old[k-1]=="\n") and old[k:].lstrip("\r\n").startswith("## ")
+                and block.startswith("## ") and block.endswith("\n")
+                # never inside the projected stem-sync:v1 block
+                and old[:k].count("<!-- stem-sync:v1")==old[:k].count("<!-- /stem-sync:v1")):
+            return True
+    return False
+
 
 def uni_stem01_record_equivalence(get, baseline, head, tree):
     """Prove a record-only successor; never authorize general evidence reuse."""
@@ -2375,14 +2400,15 @@ def uni_stem01_record_equivalence(get, baseline, head, tree):
                 need(before==after and isinstance(prev,list) and isinstance(current,list)
                      and extra>0 and all(isinstance(x,str) for x in current),
                      "UNI continuity changed beyond STEM-01 notes")
-                inserted=(current[:extra] if current[extra:]==prev else
-                          current[len(prev):] if current[:len(prev)]==prev else None)
+                # H-27: two writers may add notes at the head and at the tail; the
+                # previous list must survive intact as one contiguous block.
+                inserted=next((current[:i]+current[i+len(prev):] for i in range(extra+1)
+                               if current[i:i+len(prev)]==prev),None)
                 need(inserted is not None
                      and all(UNI_STEM_RECORD_NOTE.match(x) for x in inserted),
                      "UNI continuity changed beyond STEM-01 notes")
             else:
-                need(new.startswith(old) and new[len(old):].lstrip().startswith("## "),
-                     "UNI STEM history was modified")
+                need(uni_record_sections_added(old,new),"UNI STEM history was modified")
             proofs[path]={"baseline_blob":old_blob,"head_blob":new_blob}
         return result|{"verified":True,"files":proofs}
     except Exception as exc:
