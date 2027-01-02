@@ -280,7 +280,7 @@ class SuiteSpecificDependencyMapTests(unittest.TestCase):
             "lab":{"family_sha256":"b"*64,"scenario_ids":["S1"],"analytical_oracle_files":[]},
             "math_adapter":{"files":[],"equivalence_test_files":[]},
             "probe":{"group_sha256":"c"*64,"group_id":"P1"},
-            "support":{},"guide":{},
+            "support":{"support_links":[]},"guide":{"supplements_sha256":"e"*64},
             "source":{"source_refs":["SRC1"],"source_refs_sha256":"d"*64},
             "prerequisites":{"prerequisite_ids":[],"module_dependencies":[],"module_objective_ids":["mm110-f01"]}}
         rows=[]
