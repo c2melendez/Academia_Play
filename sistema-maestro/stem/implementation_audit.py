@@ -2242,7 +2242,7 @@ UNI_STEM07_CURRENT={
 }
 
 
-def reviewed_uni_stem07_current_receipt(tree,head,receipt,live):
+def reviewed_uni_stem07_current_receipt(tree,head,receipt,live,contract=None):
     base={"authority":"REVIEWED_STEM_07_IMPLEMENTATION_ONLY",
           "scope":"UNI_STATIC_REUSE_INVENTORY_LICENSE_INTERFACES_PRECISION_LAB_PROVENANCE",
           "certification_transfer":False,"reuse_authorized":False,
@@ -2264,12 +2264,39 @@ def reviewed_uni_stem07_current_receipt(tree,head,receipt,live):
              "capability inventory authority or limits changed")
         inventory_path="sistema-maestro/stem/mm110-reuse-inventory.json"
         validator_path="sistema-maestro/stem/mm110_inventory.py"
+        continuity_path="continuity.json"
         inventory_blob=reuse.get("inventory_blob")
         validator_blob=reuse.get("validator_blob")
+        continuity_record=receipt.get("continuity_record") or {}
+        continuity=receipt.get("continuity") or {}
         need(valid_sha(inventory_blob) and tree.get(inventory_path)==inventory_blob,
              "inventory blob differs from current consumer tree")
         need(valid_sha(validator_blob) and tree.get(validator_path)==validator_blob,
              "inventory validator blob differs from current consumer tree")
+        need(valid_sha(continuity_record.get("blob")) and tree.get(continuity_path)==continuity_record.get("blob")
+             and continuity_record.get("active_branch")=="curriculum/mm110"
+             and continuity.get("actual_branch_head_sha")==head,
+             "continuity record is not pinned to the observed consumer tree/head")
+        alignment=receipt.get("continuity_alignment")
+        if alignment=="ALIGNED":
+            need(continuity_record.get("repo_head_sha")==head
+                 and continuity.get("alignment")=="ALIGNED"
+                 and continuity.get("stale_next_action_ignored") is False,
+                 "continuity cursor is not aligned with consumer HEAD")
+            continuity_reconciliation={"status":"ALIGNED","repo_head_sha":head,"head":head}
+        elif alignment=="STALE_REPO_HEAD_SHA":
+            equivalence=(contract or {}).get("stem07_record_equivalence") or {}
+            need(equivalence.get("verified") is True
+                 and equivalence.get("baseline")==continuity_record.get("repo_head_sha")
+                 and equivalence.get("head")==head
+                 and equivalence.get("authority")=="STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE"
+                 and continuity.get("stale_next_action_ignored") is True
+                 and continuity.get("next_action") is None,
+                 "stale continuity cursor lacks exact record-only reconciliation")
+            continuity_reconciliation={"status":"RECONCILED","repo_head_sha":continuity_record.get("repo_head_sha"),
+                                        "head":head,"authority":equivalence.get("authority")}
+        else:
+            raise ValueError("continuity alignment is unknown")
         graph=reuse.get("capability_graph") or {}
         need(graph.get("complete") is True and graph.get("status")=="CANDIDATE_GRAPH_COMPLETE"
              and type(graph.get("node_count")) is int and graph["node_count"]>=40
@@ -2285,7 +2312,7 @@ def reviewed_uni_stem07_current_receipt(tree,head,receipt,live):
              "Precision Lab provenance authority changed")
         precision_rows=precision.get("repositories") or {}
         license_statuses=reuse.get("license_statuses") or {}
-        reviewed_blobs={inventory_path:inventory_blob,validator_path:validator_blob}
+        reviewed_blobs={inventory_path:inventory_blob,validator_path:validator_blob,continuity_path:continuity_record["blob"]}
         external=[]
         for node in graph.get("nodes",[]):
             if node.get("kind")!="source":
@@ -2368,6 +2395,7 @@ def reviewed_uni_stem07_current_receipt(tree,head,receipt,live):
             "reviewed_tests":list(tests),"reuse_inventory":reuse,
             "capability_test_provenance":captests,"capability_graph":graph,
             "external_reference_review":external,"coverage_equivalence":coverage,
+            "continuity_reconciliation":continuity_reconciliation,
             "record_equivalence":None,
             "limits":"Exact current consumer capability inventory, graph, interfaces and raw suite receipts only. External sources remain ADAPT_REFERENCE_ONLY/UNDECLARED_RESTRICTED; no redistribution, reuse, product PASS, curriculum acceptance, publication, academic or empirical review."}
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
@@ -2376,7 +2404,7 @@ def reviewed_uni_stem07_current_receipt(tree,head,receipt,live):
 
 def reviewed_uni_stem07_current(tree,head,contract=None,receipt=None,live=None):
     if isinstance(receipt,dict) and isinstance(receipt.get("reuse_inventory"),dict):
-        return reviewed_uni_stem07_current_receipt(tree,head,receipt,live)
+        return reviewed_uni_stem07_current_receipt(tree,head,receipt,live,contract)
     review=reviewed_uni_stem07_closure(tree)
     try:
         need(review.get("closure_authorized") is True,"historical inventory scope changed")
