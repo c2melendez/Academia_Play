@@ -1926,6 +1926,74 @@ def verify_uni_receipt_provenance(get,payload):
         return out|{"reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
 
 
+def reviewed_uni_dependency_fingerprints(receipt):
+    """Validate the native STEM-05 graph without granting impact reuse or PASS."""
+    need(isinstance(receipt,dict) and receipt.get("schema_version")=="stem-uni-receipts/v2",
+         "STEM-05 dependency receipt schema is not v2")
+    need((receipt.get("raw_receipt_schemas") or {}).get("head")=="mm110-suite-receipt/v2",
+         "STEM-05 raw suite receipts are not v2")
+    dependency=receipt.get("dependency_fingerprints") or {}
+    need(dependency.get("schema")=="stem-05-dependency-fingerprint/v1"
+         and dependency.get("aggregation")=="SUITE_SPECIFIC_ENVIRONMENT_PRESERVED_V1"
+         and dependency.get("authority")=="DEPENDENCY_FINGERPRINT_DIAGNOSTIC_ONLY_NO_PASS"
+         and dependency.get("graph_complete") is True,
+         "STEM-05 dependency graph is incomplete or uses an unreviewed aggregation")
+    checkout=receipt.get("checkout")
+    need(isinstance(checkout,str) and SHA.fullmatch(checkout),
+         "STEM-05 receipt checkout is invalid")
+    baseline=(dependency.get("baseline") or {}).get("last_verified_checkpoint_sha")
+    need(isinstance(baseline,str) and SHA.fullmatch(baseline),
+         "STEM-05 baseline pin is invalid")
+    need((dependency.get("head") or {}).get("checkout_sha")==checkout
+         and (dependency.get("candidate") or {}).get("checkout_sha")==checkout,
+         "STEM-05 dependency graph is not bound to the receipt checkout")
+    environments=dependency.get("suite_environments")
+    shared_hashes=dependency.get("suite_shared_fingerprints")
+    suites={"contracts","browser"}
+    need(isinstance(environments,dict) and set(environments)==suites
+         and all(isinstance(value,dict) and value for value in environments.values()),
+         "STEM-05 suite environments are missing or ambiguous")
+    need(isinstance(shared_hashes,dict) and set(shared_hashes)==suites
+         and all(isinstance(value,str) and re.fullmatch(r"[0-9a-f]{64}",value)
+                 for value in shared_hashes.values()),
+         "STEM-05 shared fingerprints are missing or invalid")
+    shared=dependency.get("shared_dependencies")
+    need(isinstance(shared,list) and bool(shared)
+         and all(isinstance(item,dict) and isinstance(item.get("path"),str)
+                 and re.fullmatch(r"[0-9a-f]{64}",str(item.get("sha256","")))
+                 and SHA.fullmatch(str(item.get("git_blob_sha",""))) for item in shared),
+         "STEM-05 shared dependency inventory is incomplete")
+    families=dependency.get("families")
+    need(isinstance(families,list) and len(families)==67,
+         "STEM-05 must contain exactly 67 dependency families")
+    seen=set()
+    for family in families:
+        need(isinstance(family,dict) and family.get("complete") is True
+             and not family.get("missing"),"STEM-05 family dependency is incomplete")
+        objective=family.get("objective_id")
+        need(isinstance(objective,str) and objective and objective not in seen,
+             "STEM-05 family identity is missing or duplicated")
+        seen.add(objective)
+        need(isinstance(family.get("suite_fingerprints"),dict)
+             and set(family["suite_fingerprints"])==suites
+             and all(isinstance(value,str) and re.fullmatch(r"[0-9a-f]{64}",value)
+                     for value in family["suite_fingerprints"].values())
+             and re.fullmatch(r"[0-9a-f]{64}",str(family.get("fingerprint_sha256",""))),
+             "STEM-05 family suite fingerprints are incomplete")
+    comparison=dependency.get("comparison") or {}
+    comparison_status=comparison.get("status")
+    if comparison_status=="FIRST_NATIVE_TRACKED_BASELINE":
+        need(comparison.get("complete") is False and not comparison.get("family_impacts"),
+             "STEM-05 first baseline must not imply an impact comparison")
+    else:
+        need(comparison.get("complete") is True,
+             "STEM-05 impact comparison is not complete")
+    return {"schema":dependency["schema"],"aggregation":dependency["aggregation"],
+            "graph_complete":True,"families":len(families),
+            "baseline_sha":baseline,"comparison_status":comparison_status,
+            "suite_environments":dict(environments),"reuse_authorized":False}
+
+
 def reviewed_uni_receipt_closure(receipt,live=None):
     base={"authority":"REVIEWED_STEM_05_IMPLEMENTATION_ONLY",
           "scope":"UNI_INCREMENTAL_RECEIPT_OBSERVATION_PINNED_PRIOR_CHECKPOINT",
@@ -1936,6 +2004,7 @@ def reviewed_uni_receipt_closure(receipt,live=None):
              and receipt.get("authority")=="DIAGNOSTIC_ONLY_NO_PASS"
              and receipt.get("selection")=="PINNED_PRIOR_VERIFIED_CHECKPOINT",
              "receipt status or authority mismatch")
+        dependency_review=reviewed_uni_dependency_fingerprints(receipt)
         # A live provenance read replaces the per-checkpoint pin; blobs stay pinned.
         live_ok=(isinstance(live,dict) and live.get("verified") is True
                  and live.get("checkout")==receipt.get("checkout")
@@ -1962,8 +2031,9 @@ def reviewed_uni_receipt_closure(receipt,live=None):
              "lab observation changed")
         return base|{"status":"IMPLEMENTATION_SCOPE_VERIFIED","closure_authorized":True,
                      "reviewed_provenance":dict(receipt["provenance"]),
+                     "dependency_fingerprints":dependency_review,
                      "provenance_source":"LIVE_PROVIDER_READ" if live_ok else "REVIEWED_PIN",
-                     "limits":"Observation of pinned prior verified checkpoint. Not product PASS, curriculum acceptance, publication, academic or empirical review. Revalidate on checkpoint, receipt or mechanism change."}
+                     "limits":"Native STEM-05 dependency graph verified on the exact consumer checkout. FIRST_NATIVE_TRACKED_BASELINE establishes measurement only; no before/after impact, REUSE, product PASS, curriculum acceptance, publication, academic or empirical review. Revalidate on checkpoint, receipt, environment, family or mechanism change."}
     except (ValueError,TypeError,KeyError,AttributeError) as exc:
         return base|{"status":"REVIEW_REQUIRED","reason":str(exc)}
 
