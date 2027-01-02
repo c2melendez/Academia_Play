@@ -317,3 +317,17 @@ class SuiteSpecificDependencyMapTests(unittest.TestCase):
         self.assertEqual("FIRST_NATIVE_TRACKED_BASELINE",result["comparison"]["status"])
         self.assertEqual(67,len(result["families"]))
         self.assertFalse(result["comparison"]["complete"])
+
+    def test_same_verified_head_is_recorded_as_baseline_not_zero_impact(self):
+        from uni_receipts import compose_dependency_comparison
+        contracts=self.suite_receipt("contracts",{"image_os":"ubuntu26"},1)
+        browser=self.suite_receipt("browser",{"image_os":"ubuntu24"},100)
+        combined=combine_suite_dependency_maps([contracts,browser],"b"*40)
+        result=compose_dependency_comparison(
+            {"raw_dependency_fingerprints":combined,"raw_receipt_schema":"mm110-suite-receipt/v2"},
+            {"raw_dependency_fingerprints":combined,"raw_receipt_schema":"mm110-suite-receipt/v2"},
+            "b"*40,"b"*40)
+        self.assertTrue(result["graph_complete"])
+        self.assertEqual("FIRST_NATIVE_TRACKED_BASELINE",result["comparison"]["status"])
+        self.assertFalse(result["comparison"]["complete"])
+
