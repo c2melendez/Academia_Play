@@ -1971,9 +1971,16 @@ def reviewed_uni_dependency_fingerprints(receipt):
     need(isinstance(families,list) and len(families)==67,
          "STEM-05 must contain exactly 67 dependency families")
     seen=set()
-    lab_analytical_refs=0
-    math_adapter_refs=0
-    independent_oracle_test_refs=0
+    lab_module_paths=set()
+    lab_analytical_paths=set()
+    math_adapter_paths=set()
+    math_adapter_equivalence_paths=set()
+    math_oracle_paths=set()
+    math_oracle_test_paths=set()
+    math_projection_paths=set()
+    math_projection_test_paths=set()
+    math_scope_paths=set()
+    independent_oracle_test_paths=set()
     required_refs={"contract","oracle","fixtures","components","route","design","lab",
                    "math_adapter","probe","support","guide","source","prerequisites"}
     for family in families:
@@ -2038,14 +2045,26 @@ def reviewed_uni_dependency_fingerprints(receipt):
              and valid_file_refs(refs["design"].get("files")),
              "STEM-05 design references are incomplete")
         lab=refs["lab"]
+        applicability=lab.get("applicability")
         need(re.fullmatch(r"[0-9a-f]{64}",str(lab.get("family_sha256","")))
              and isinstance(lab.get("scenario_ids"),list) and lab.get("scenario_ids")
-             and valid_file_refs(lab.get("analytical_oracle_files"),required=False),
-             "STEM-05 lab family references are incomplete")
+             and valid_file_refs(lab.get("analytical_modules"))
+             and valid_file_refs(lab.get("analytical_oracle_files"))
+             and isinstance(applicability,dict)
+             and all(applicability.get(key) for key in
+                     ("course_oracle_id","formative_oracle","scenario_test","status","external_lab"))
+             and type(applicability.get("certification_transfer")) is bool,
+             "STEM-05 lab family/applicability references are incomplete")
         adapter=refs["math_adapter"]
         need(valid_file_refs(adapter.get("files"),required=False)
-             and valid_file_refs(adapter.get("equivalence_test_files"),required=False),
-             "STEM-05 mathematical adapter reference fields are invalid")
+             and valid_file_refs(adapter.get("equivalence_test_files"),required=False)
+             and valid_file_refs(adapter.get("oracle_files"))
+             and valid_file_refs(adapter.get("oracle_equivalence_test_files"))
+             and valid_file_refs(adapter.get("receipt_projection_files"))
+             and valid_file_refs(adapter.get("receipt_projection_test_files"))
+             and valid_file_refs(adapter.get("scope_files"),required=False)
+             and adapter.get("projection_function")=="mm110_acceptance_receipts.project_amsmath",
+             "STEM-05 mathematical oracle/projection reference fields are incomplete")
         need(re.fullmatch(r"[0-9a-f]{64}",str(refs["probe"].get("group_sha256",""))),
              "STEM-05 probe group fingerprint is invalid")
         need(isinstance(refs["source"].get("source_refs"),list)
@@ -2057,9 +2076,16 @@ def reviewed_uni_dependency_fingerprints(receipt):
              and isinstance(refs["prerequisites"].get("module_dependencies"),list)
              and isinstance(refs["prerequisites"].get("module_objective_ids"),list),
              "STEM-05 source/support/guide/prerequisite references are incomplete")
-        lab_analytical_refs+=len(lab.get("analytical_oracle_files",[]))
-        math_adapter_refs+=len(adapter.get("files",[]))+len(adapter.get("equivalence_test_files",[]))
-        independent_oracle_test_refs+=len(oracle.get("independent_test_files",[]))
+        lab_module_paths.update(item["path"] for item in lab.get("analytical_modules",[]))
+        lab_analytical_paths.update(item["path"] for item in lab.get("analytical_oracle_files",[]))
+        math_adapter_paths.update(item["path"] for item in adapter.get("files",[]))
+        math_adapter_equivalence_paths.update(item["path"] for item in adapter.get("equivalence_test_files",[]))
+        math_oracle_paths.update(item["path"] for item in adapter.get("oracle_files",[]))
+        math_oracle_test_paths.update(item["path"] for item in adapter.get("oracle_equivalence_test_files",[]))
+        math_projection_paths.update(item["path"] for item in adapter.get("receipt_projection_files",[]))
+        math_projection_test_paths.update(item["path"] for item in adapter.get("receipt_projection_test_files",[]))
+        math_scope_paths.update(item["path"] for item in adapter.get("scope_files",[]))
+        independent_oracle_test_paths.update(item["path"] for item in oracle.get("independent_test_files",[]))
     comparison=dependency.get("comparison") or {}
     comparison_status=comparison.get("status")
     if comparison_status=="FIRST_NATIVE_TRACKED_BASELINE":
@@ -2072,9 +2098,16 @@ def reviewed_uni_dependency_fingerprints(receipt):
             "graph_complete":True,"families":len(families),
             "baseline_sha":baseline,"comparison_status":comparison_status,
             "suite_environments":dict(environments),
-            "lab_analytical_test_refs":lab_analytical_refs,
-            "math_adapter_refs":math_adapter_refs,
-            "independent_oracle_test_refs":independent_oracle_test_refs,
+            "lab_module_refs":len(lab_module_paths),
+            "lab_analytical_test_refs":len(lab_analytical_paths),
+            "math_adapter_implementation_refs":len(math_adapter_paths),
+            "math_adapter_equivalence_test_refs":len(math_adapter_equivalence_paths),
+            "math_oracle_refs":len(math_oracle_paths),
+            "math_oracle_equivalence_test_refs":len(math_oracle_test_paths),
+            "math_projection_refs":len(math_projection_paths),
+            "math_projection_test_refs":len(math_projection_test_paths),
+            "math_scope_refs":len(math_scope_paths),
+            "independent_oracle_test_refs":len(independent_oracle_test_paths),
             "reuse_authorized":False}
 def reviewed_uni_receipt_closure(receipt,live=None):
     base={"authority":"REVIEWED_STEM_05_IMPLEMENTATION_ONLY",
