@@ -2272,8 +2272,11 @@ def reviewed_uni_stem07_current_receipt(tree,head,receipt,live):
              "inventory validator blob differs from current consumer tree")
         graph=reuse.get("capability_graph") or {}
         need(graph.get("complete") is True and graph.get("status")=="CANDIDATE_GRAPH_COMPLETE"
-             and type(graph.get("node_count")) is int and graph["node_count"]>0
-             and type(graph.get("edge_count")) is int and graph["edge_count"]>0
+             and type(graph.get("node_count")) is int and graph["node_count"]>=40
+             and type(graph.get("edge_count")) is int and graph["edge_count"]>=80
+             and len(graph.get("nodes") or [])==graph["node_count"]
+             and len(graph.get("edges") or [])==graph["edge_count"]
+             and set(reuse.get("capability_kinds") or []) >= {"renderer","editor","contextual_keyboard","lab","feedback","runtime","engine"}
              and isinstance(graph.get("sha256"),str) and re.fullmatch(r"[0-9a-f]{64}",graph["sha256"]),
              "capability dependency graph incomplete")
         precision=reuse.get("precision_lab_provenance") or {}
