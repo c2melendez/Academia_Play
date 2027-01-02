@@ -720,6 +720,16 @@ def diagnostic_component_binding(row, group, runtime_source):
         return False
 
 
+
+
+def _token_variants(tokens):
+    expanded=set()
+    for token in tokens:
+        if not isinstance(token,str) or not token:
+            continue
+        expanded.update((token,token.replace("-","_"),token.replace("_","-")))
+    return sorted(expanded)
+
 def _canonical_fingerprint(value):
     raw=json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode("utf8")
     return hashlib.sha256(raw).hexdigest()
@@ -817,11 +827,12 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
         fixture_ids=list(oracle.get("fixture_ids",[]))
         scenario_ids=list(row["scenario_ids"])
         item_ids=[item for values in (row.get("registered_items_by_role") or {}).values() for item in values]
-        module_tokens=[row["module_id"],oid,row["family"]]
-        oracle_tokens=[row["oracle_id"],row["diagnostic_oracle_id"]]
-        fixture_tokens=fixture_ids+scenario_ids+item_ids+list(module.get("acceptance_test_ids") or [])
+        module_tokens=_token_variants([row["module_id"],oid,row["family"]])
+        oracle_tokens=_token_variants([row["oracle_id"],row["diagnostic_oracle_id"]])
+        fixture_tokens=_token_variants(fixture_ids+scenario_ids+item_ids+list(module.get("acceptance_test_ids") or []))
         module_files=_matched_refs(index,module_tokens,(ROOT/"scripts",ROOT/"pilot",ROOT/"tests"))
         oracle_files=_matched_refs(index,oracle_tokens,script_roots)
+        oracle_test_files=_matched_refs(index,oracle_tokens,(ROOT/"tests",))
         # The core oracle engines are shared when an oracle ID is data-driven
         # and therefore is not repeated as a literal in its implementation.
         if not oracle_files:
@@ -862,6 +873,44 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
         if not row.get("source_refs"):missing.append("source_fingerprints")
         if not row.get("prerequisite_ids",obj.get("prerequisite_ids",[])) and obj.get("prerequisite_ids"):
             missing.append("prerequisite_edges")
+        environment_fingerprint=_canonical_fingerprint(runtime_environment)
+        dependency_refs={
+            "contract":{"objective_id":oid,"module_id":row["module_id"],
+                        "activity_id":tr["activity_id"],"route_id":row["route_id"],
+                        "objective_contract_sha256":_canonical_fingerprint(obj),
+                        "module_contract_sha256":_canonical_fingerprint(module),
+                        "trace_contract_sha256":_canonical_fingerprint(tr),
+                        "activity_contract_sha256":_canonical_fingerprint(activity),
+                        "route_contract_sha256":_canonical_fingerprint(route),
+                        "acceptance_test_ids":list(module.get("acceptance_test_ids") or [])},
+            "oracle":{"oracle_id":row["oracle_id"],
+                      "diagnostic_oracle_id":row["diagnostic_oracle_id"],
+                      "oracle_contract_sha256":_canonical_fingerprint(oracle),
+                      "diagnostic_oracle_contract_sha256":_canonical_fingerprint(diagnostic_oracle) if diagnostic_oracle else None,
+                      "files":oracle_files,"independent_test_files":oracle_test_files},
+            "fixtures":{"fixture_ids":fixture_ids,"scenario_ids":scenario_ids,
+                        "item_ids":item_ids,
+                        "acceptance_test_ids":list(module.get("acceptance_test_ids") or []),
+                        "files":fixture_files},
+            "components":{"component_ids":component_ids,"files":component_files},
+            "route":{"route_id":row["route_id"],"route_path":row["route_path"],
+                     "files":route_files},
+            "design":{"design_reference_sha256":_canonical_fingerprint(row["design_reference"]),
+                      "files":design_files},
+            "lab":{"family_sha256":_canonical_fingerprint(lab_family) if lab_family else None,
+                   "scenario_ids":list(lab_family.get("scenario_ids") or row["scenario_ids"])},
+            "probe":{"group_sha256":_canonical_fingerprint(probe_group) if probe_group else None,
+                     "group_id":probe_group.get("id") if isinstance(probe_group,dict) else None},
+            "support":{"target_sha256":_canonical_fingerprint(support_target) if support_target else None,
+                       "support_links":list(row["support_links"])},
+            "guide":{"group_sha256":_canonical_fingerprint(guide_group) if guide_group else None,
+                     "supplements_sha256":_canonical_fingerprint(guide_supplements)},
+            "source":{"source_refs":list(row["source_refs"]),
+                      "source_refs_sha256":_canonical_fingerprint(row["source_refs"])},
+            "prerequisites":{"prerequisite_ids":list(obj.get("prerequisite_ids",[])),
+                             "module_dependencies":list(module.get("depends_on") or []),
+                             "module_objective_ids":list(module.get("objective_ids") or [])},
+        }
         family_payload={
             "family":row["family"],"objective_id":oid,"module_id":row["module_id"],
             "prerequisite_ids":list(obj.get("prerequisite_ids",[])),
@@ -883,8 +932,10 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
             "source_refs":row["source_refs"],"design_reference":row["design_reference"],
             "depth_record":row["depth_record"],"scope_questions":row["scope_questions"],
             "support_links":row["support_links"],
-            "files":{"module":module_files,"oracle":oracle_files,"fixtures":fixture_files,
-                     "components":component_files,"route":route_files,"design":design_files},
+            "files":{"module":module_files,"oracle":oracle_files,"oracle_tests":oracle_test_files,
+                     "fixtures":fixture_files,"components":component_files,"route":route_files,"design":design_files},
+            "dependency_refs":dependency_refs,
+            "environment_fingerprint_sha256":environment_fingerprint,
             "shared_fingerprint_sha256":shared_fingerprint,
         }
         family_sha=_canonical_fingerprint(family_payload)
@@ -894,12 +945,14 @@ def dependency_fingerprint_packet(packet,manifest,trace,scope,lab,depths,probes,
             "family","objective_id","module_id","prerequisite_ids",
             "module_dependencies","module_objective_ids")}
         rows.append({**identity,"fingerprint_sha256":family_sha,
+                     "dependency_refs":dependency_refs,
+                     "environment_fingerprint_sha256":environment_fingerprint,
                      "complete":not missing and not missing_shared,"missing":missing+(
                          ["shared_contract_or_environment"] if missing_shared else [])})
     require(len(rows)==67 and len({r["objective_id"] for r in rows})==67,
             "dependency fingerprint family inventory mismatch")
     branch=os.environ.get("GITHUB_HEAD_REF") or os.environ.get("GITHUB_REF_NAME")
-    return {"schema":"stem-05-dependency-fingerprint/v1",
+    return {"schema":"stem-05-dependency-fingerprint/v2",
             "authority":"DEPENDENCY_FINGERPRINT_DIAGNOSTIC_ONLY_NO_PASS",
             "graph_complete":not missing_shared and all(r["complete"] for r in rows),
             "baseline":{"last_verified_checkpoint_sha":baseline_sha,"source":"continuity.qa_ci_verified_sha"},
