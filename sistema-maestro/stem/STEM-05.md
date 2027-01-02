@@ -91,3 +91,9 @@ La revisión del inventario fuente encuentra cinco módulos y cinco pruebas anal
 
 El esquema v2 conserva esos vacíos como referencias vacías, sin convertirlos en cobertura. Los tests añadidos aún no tienen E1: no se observan workflows/statuses para los merge refs. El último E1 coordinador sigue run \`53252986684\`, artifact \`18448080134\`, sobre \`main@f3cd409\`; no verifica PR #434/#435. La vigencia sigue pendiente del adaptador nativo STEM-05 en \`closure_vigence.py\`; sin PASS, REUSE ni aceptación curricular.
 
+
+#### Observación adicional H-30 · 2027-01-02T16:20Z
+
+La inspección de archivos confirma cinco módulos mm110_lab_* y cinco tests test_mm110_lab_*; el manifiesto registra 24 oráculos, pero engines=[] y labs=[]. Las 67 familias de MM110_LAB_APPLICABILITY permanecen REVIEW_REQUIRED, external_lab=NOT_PROPOSED y certification_transfer=false: los tests analíticos son evidencia de prueba, no laboratorios aprobados. También existen mm110_expansion_oracle.py y test_mm110_expansion_oracle.py (oráculo matemático exacto de siete familias), además de mm110_acceptance_receipts.project_amsmath y test_uni_amsmath.py (proyector y test sintético del proyector). No se encontró scope AMSMath ni pruebas de equivalencia propias del adaptador en las rutas inspeccionadas; el workflow no pasa --amsmath y los recibos raw 85e9c no contienen tests U09/U10. Adaptador real y equivalencias propias = NO_VERIFICADO.
+
+La versión candidata v2 ahora incorpora estos grupos de referencias y pruebas de existencia; todavía no se han ejecutado. PR #434 código previo d40a7ec y PR #435 código previo 4156601; ambos abiertos, sin CI nuevo ni integración. El último E1 coordinador continúa en main f3cd409 / run 53252986684 / artifact 18448080134; no verifica estos cambios.
