@@ -272,6 +272,8 @@ def project_amsmath(scope, receipts, checkout):
                 raise ValueError("expected test references")
             if set(refs) == {"reason", "evidence"} and all(
                     isinstance(v, str) and v.strip() for v in refs.values()):
+                if criterion == "U10" and key[1] in ("Examen", "Simulacro"):
+                    raise ValueError("U10 no_aids is mandatory for Examen and Simulacro")
                 result[criterion] = {"observation": "REVIEW_NA", **refs}
                 continue
             required = {name: suite for suite, names in checks.items() for name in names}
