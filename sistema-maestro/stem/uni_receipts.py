@@ -193,23 +193,37 @@ def _valid_dependency_map(value):
                       "math_adapter","probe","support","guide","source","prerequisites"}
             if not isinstance(refs,dict) or not required<=set(refs):
                 return False
-            if (not isinstance(refs["contract"],dict)
-                    or refs["contract"].get("objective_id")!=oid
-                    or refs["contract"].get("module_id")!=row.get("module_id")
-                    or not valid_file_refs(refs["contract"].get("implementation_files"))):
+            contract=refs["contract"]
+            contract_hashes=("objective_contract_sha256","module_contract_sha256",
+                             "trace_contract_sha256","activity_contract_sha256","route_contract_sha256")
+            if (not isinstance(contract,dict) or contract.get("objective_id")!=oid
+                    or contract.get("module_id")!=row.get("module_id")
+                    or not isinstance(contract.get("activity_id"),str)
+                    or not isinstance(contract.get("route_id"),str)
+                    or not all(isinstance(contract.get(key),str) and len(contract[key])==64
+                               and all(ch in "0123456789abcdef" for ch in contract[key]) for key in contract_hashes)
+                    or not isinstance(contract.get("acceptance_test_ids"),list)
+                    or not valid_file_refs(contract.get("implementation_files"))):
                 return False
-            if (not isinstance(refs["oracle"],dict) or not refs["oracle"].get("oracle_id")
-                    or not valid_file_refs(refs["oracle"].get("files"))
-                    or not valid_file_refs(refs["oracle"].get("independent_test_files"),required=False)):
+            oracle=refs["oracle"]
+            if (not isinstance(oracle,dict) or not oracle.get("oracle_id") or not oracle.get("diagnostic_oracle_id")
+                    or not all(isinstance(oracle.get(key),str) and len(oracle[key])==64
+                               and all(ch in "0123456789abcdef" for ch in oracle[key])
+                               for key in ("oracle_contract_sha256","diagnostic_oracle_contract_sha256"))
+                    or not valid_file_refs(oracle.get("files"))
+                    or not valid_file_refs(oracle.get("independent_test_files"),required=False)):
                 return False
-            if (not isinstance(refs["fixtures"],dict) or not refs["fixtures"].get("fixture_ids")
-                    or not refs["fixtures"].get("scenario_ids")
-                    or not valid_file_refs(refs["fixtures"].get("files"))):
+            fixtures=refs["fixtures"]
+            if (not isinstance(fixtures,dict) or not fixtures.get("fixture_ids")
+                    or not fixtures.get("scenario_ids") or not isinstance(fixtures.get("item_ids"),list)
+                    or not isinstance(fixtures.get("acceptance_test_ids"),list)
+                    or not valid_file_refs(fixtures.get("files"))):
                 return False
             if (not isinstance(refs["components"],dict) or not refs["components"].get("component_ids")
                     or not valid_file_refs(refs["components"].get("files"))):
                 return False
             if (not isinstance(refs["route"],dict) or not refs["route"].get("route_id")
+                    or not refs["route"].get("route_path")
                     or not valid_file_refs(refs["route"].get("files"))):
                 return False
             if (not isinstance(refs["design"],dict)
@@ -227,9 +241,19 @@ def _valid_dependency_map(value):
                 return False
             if not isinstance(refs["probe"],dict) or not refs["probe"].get("group_sha256"):
                 return False
-            if not isinstance(refs["source"],dict) or not refs["source"].get("source_refs"):
+            if (not isinstance(refs["source"],dict) or not refs["source"].get("source_refs")
+                    or not isinstance(refs["source"].get("source_refs_sha256"),str)
+                    or len(refs["source"]["source_refs_sha256"])!=64):
                 return False
-            if any(not isinstance(refs.get(key),dict) for key in ("support","guide","prerequisites")):
+            if (not isinstance(refs.get("support"),dict)
+                    or not isinstance(refs["support"].get("support_links"),list)
+                    or not isinstance(refs.get("guide"),dict)
+                    or not isinstance(refs["guide"].get("supplements_sha256"),str)
+                    or len(refs["guide"]["supplements_sha256"])!=64
+                    or not isinstance(refs.get("prerequisites"),dict)
+                    or not isinstance(refs["prerequisites"].get("prerequisite_ids"),list)
+                    or not isinstance(refs["prerequisites"].get("module_dependencies"),list)
+                    or not isinstance(refs["prerequisites"].get("module_objective_ids"),list)):
                 return False
             if "environment_fingerprint_sha256" in row:
                 env_hash=row.get("environment_fingerprint_sha256")
