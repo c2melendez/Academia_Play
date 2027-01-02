@@ -252,6 +252,12 @@ def validate(data):
     _interfaces(data)
     if schema_version == 2:
         _capabilities(data, refs)
+        registry_tests = data.get("registry_test_ids")
+        if (not isinstance(registry_tests, list) or not registry_tests
+                or len(registry_tests) != len(set(registry_tests))
+                or not set(registry_tests) <= refs.keys()
+                or any(refs[x]["repository"] != "c2melendez/Academia_Play" or "test_" not in refs[x]["path"] for x in registry_tests)):
+            raise ValueError("invalid registry test references")
     return sorted(seen)
 
 
@@ -301,6 +307,9 @@ def summarize(data, inventory_blob=None, validator_blob=None):
         "capability_interfaces": {cap["id"]: cap["interface"] for cap in capabilities},
         "capability_graph": graph,
         "capability_graph_sha256": graph["sha256"],
+        "capability_evidence_status": data.get("capability_evidence_status", "LEGACY_SCHEMA_V1"),
+        "registry_test_ids": data.get("registry_test_ids", []),
+        "constraints": data.get("constraints", {}),
         "inventory_blob": inventory_blob,
         "validator_blob": validator_blob,
         "precision_lab_provenance": data.get("precision_lab_provenance"),
