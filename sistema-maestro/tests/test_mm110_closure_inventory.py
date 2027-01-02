@@ -519,11 +519,15 @@ class DependencyFingerprintTests(unittest.TestCase):
             self.assertEqual([],comparison["invalidated_objectives"])
         self.assertIn("missing",deps["families"][0])
         required_refs={"contract","oracle","fixtures","components","route","design",
-                       "lab","probe","support","guide","source","prerequisites"}
+                       "lab","math_adapter","probe","support","guide","source","prerequisites"}
         for family in deps["families"]:
             refs=family["dependency_refs"]
             self.assertEqual(required_refs,set(refs))
             self.assertRegex(family["environment_fingerprint_sha256"],r"^[0-9a-f]{64}$")
+            self.assertTrue(refs["contract"]["implementation_files"])
+            self.assertIsInstance(refs["lab"]["analytical_oracle_files"],list)
+            self.assertIsInstance(refs["math_adapter"]["files"],list)
+            self.assertIsInstance(refs["math_adapter"]["equivalence_test_files"],list)
             self.assertTrue(refs["oracle"]["files"])
             self.assertTrue(refs["fixtures"]["files"])
             self.assertTrue(refs["components"]["files"])
@@ -537,6 +541,9 @@ class DependencyFingerprintTests(unittest.TestCase):
                      for ref in family["dependency_refs"]["oracle"]["independent_test_files"]]
         self.assertTrue(any(path.endswith("test_mm110_f01_oracle_independent.py")
                             for path in independent),independent)
+        f01=next(f for f in deps["families"] if f["objective_id"]=="mm110-f01")
+        module_paths=[ref["path"] for ref in f01["dependency_refs"]["contract"]["implementation_files"]]
+        self.assertTrue(any(path.endswith("mm110_f01_activities.py") for path in module_paths),module_paths)
         print("STEM05_DEPENDENCY_PACKET "+json.dumps({
             "graph_complete":deps["graph_complete"],
             "complete_families":sum(f["complete"] for f in deps["families"]),
