@@ -525,9 +525,19 @@ class DependencyFingerprintTests(unittest.TestCase):
             self.assertEqual(required_refs,set(refs))
             self.assertRegex(family["environment_fingerprint_sha256"],r"^[0-9a-f]{64}$")
             self.assertTrue(refs["contract"]["implementation_files"])
-            self.assertIsInstance(refs["lab"]["analytical_oracle_files"],list)
+            self.assertTrue(refs["lab"]["analytical_modules"])
+            self.assertTrue(refs["lab"]["analytical_oracle_files"])
+            self.assertTrue(refs["lab"]["applicability"]["course_oracle_id"])
+            self.assertTrue(refs["lab"]["applicability"]["scenario_test"])
             self.assertIsInstance(refs["math_adapter"]["files"],list)
             self.assertIsInstance(refs["math_adapter"]["equivalence_test_files"],list)
+            self.assertTrue(refs["math_adapter"]["oracle_files"])
+            self.assertTrue(refs["math_adapter"]["oracle_equivalence_test_files"])
+            self.assertTrue(refs["math_adapter"]["receipt_projection_files"])
+            self.assertTrue(refs["math_adapter"]["receipt_projection_test_files"])
+            self.assertIsInstance(refs["math_adapter"]["scope_files"],list)
+            self.assertEqual("mm110_acceptance_receipts.project_amsmath",
+                             refs["math_adapter"]["projection_function"])
             self.assertTrue(refs["oracle"]["files"])
             self.assertTrue(refs["fixtures"]["files"])
             self.assertTrue(refs["components"]["files"])
@@ -537,6 +547,21 @@ class DependencyFingerprintTests(unittest.TestCase):
             self.assertTrue(refs["lab"]["family_sha256"])
             self.assertTrue(refs["lab"]["scenario_ids"])
             self.assertTrue(refs["probe"]["group_sha256"])
+        lab_modules={ref["path"] for family in deps["families"]
+                     for ref in family["dependency_refs"]["lab"]["analytical_modules"]}
+        lab_tests={ref["path"] for family in deps["families"]
+                   for ref in family["dependency_refs"]["lab"]["analytical_oracle_files"]}
+        self.assertTrue(any(path.endswith("mm110_lab_algebra.py") for path in lab_modules),lab_modules)
+        self.assertTrue(any(path.endswith("test_mm110_lab_algebra.py") for path in lab_tests),lab_tests)
+        math_oracle={ref["path"] for family in deps["families"]
+                     for ref in family["dependency_refs"]["math_adapter"]["oracle_files"]}
+        math_oracle_tests={ref["path"] for family in deps["families"]
+                           for ref in family["dependency_refs"]["math_adapter"]["oracle_equivalence_test_files"]}
+        projection_tests={ref["path"] for family in deps["families"]
+                          for ref in family["dependency_refs"]["math_adapter"]["receipt_projection_test_files"]}
+        self.assertTrue(any(path.endswith("mm110_expansion_oracle.py") for path in math_oracle),math_oracle)
+        self.assertTrue(any(path.endswith("test_mm110_expansion_oracle.py") for path in math_oracle_tests),math_oracle_tests)
+        self.assertTrue(any(path.endswith("test_uni_amsmath.py") for path in projection_tests),projection_tests)
         independent=[ref["path"] for family in deps["families"]
                      for ref in family["dependency_refs"]["oracle"]["independent_test_files"]]
         self.assertTrue(any(path.endswith("test_mm110_f01_oracle_independent.py")
