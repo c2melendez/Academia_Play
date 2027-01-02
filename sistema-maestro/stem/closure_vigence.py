@@ -278,8 +278,10 @@ def valid_stem07_capability_evidence(cell,evidence,coordinator_head,heads):
             and reuse.get("redistribution_authorized") is False and reuse.get("certification_transfer") is False):
             return False
         if not (graph.get("complete") is True and graph.get("status")=="CANDIDATE_GRAPH_COMPLETE"
-            and type(graph.get("node_count")) is int and graph["node_count"]>0
-            and type(graph.get("edge_count")) is int and graph["edge_count"]>0
+            and type(graph.get("node_count")) is int and graph["node_count"]>=40
+            and type(graph.get("edge_count")) is int and graph["edge_count"]>=80
+            and len(graph.get("nodes") or [])==graph["node_count"]
+            and len(graph.get("edges") or [])==graph["edge_count"]
             and isinstance(graph.get("sha256"),str) and DIGEST.fullmatch(graph["sha256"]) is not None):
             return False
         if not (isinstance(pins,dict) and required<=set(pins) and len(pins)>=30
@@ -292,6 +294,10 @@ def valid_stem07_capability_evidence(cell,evidence,coordinator_head,heads):
                         and n.get("repository") in ("c2melendez/precision-lab-lite","c2melendez/precision-lab-plus")]
         if len(external_nodes)<4:
             return False
+        for node in graph.get("nodes",[]):
+            if node.get("kind")=="source" and node.get("repository")=="c2melendez/Academia_Play":
+                if not (node.get("commit")==cell.get("head") and pins.get(node.get("path"))==node.get("blob")):
+                    return False
         for node in external_nodes:
             row=precision.get(node.get("repository")) or {}
             if not (node.get("usage")=="ADAPT_REFERENCE_ONLY"
