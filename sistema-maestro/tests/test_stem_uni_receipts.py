@@ -227,9 +227,10 @@ class CheckpointHeadObservationTests(unittest.TestCase):
         def browser_run(suite, sha, get=None):
             calls.append(("select_suite_run",suite,sha))
             return 777
-        env={"GITHUB_SHA":"b"*40,"GITHUB_RUN_ID":"555"}
+        env={"GITHUB_SHA":"b"*40,"GITHUB_RUN_ID":"555","GITHUB_REF":"refs/heads/"+BRANCH}
         with mock.patch.dict(os.environ,env,clear=True), \
              mock.patch.object(uni_receipts,"select_push_runs",lambda sha,get=None:{"contracts":100,"browser":101}), \
+             mock.patch.object(uni_receipts,"current_branch_head",lambda get=None:"b"*40), \
              mock.patch.object(uni_receipts,"observe",observe), \
              mock.patch.object(uni_receipts,"select_suite_run",browser_run):
             result=uni_receipts.observe_checkpoint(self.checkpoint())
@@ -251,6 +252,7 @@ class CheckpointHeadObservationTests(unittest.TestCase):
                     {"GITHUB_SHA":"b"*40}):
             calls.clear()
             with mock.patch.dict(os.environ,env,clear=True), \
+                 mock.patch.object(uni_receipts,"current_branch_head",lambda get=None:"b"*40), \
                  mock.patch.object(uni_receipts,"select_push_runs",lambda sha,get=None:{"contracts":100,"browser":101}), \
                  mock.patch.object(uni_receipts,"observe",observe), \
                  mock.patch.object(uni_receipts,"select_suite_run",select_run):
@@ -416,3 +418,21 @@ class SuiteSpecificDependencyMapTests(unittest.TestCase):
         result=_capability_test_provenance(receipts,{},checkout,{"schema_version":2,"consumer_head_sha":checkout})
         self.assertEqual("BASELINE_ONLY_OR_INCOMPLETE",result["status"])
         self.assertFalse(result["current_consumer_e1_matched"])
+
+    def test_stale_repo_head_sha_is_reported_and_next_action_ignored(self):
+        import uni_receipts
+        calls=[]
+        def observe(sha,contracts,browser,get,fetch,allow_in_progress_contract=False):
+            calls.append((sha,contracts,browser))
+            return self.observed(sha,contracts,browser,get,fetch,allow_in_progress_contract)
+        with mock.patch.dict(os.environ,{},clear=True), \
+             mock.patch.object(uni_receipts,"current_branch_head",lambda get=None:"c"*40), \
+             mock.patch.object(uni_receipts,"select_push_runs",lambda sha,get=None:{"contracts":100,"browser":101}), \
+             mock.patch.object(uni_receipts,"observe",observe), \
+             mock.patch.object(uni_receipts,"select_suite_run",lambda suite,sha,get=None:888 if suite=="contracts" else 999):
+            result=uni_receipts.observe_checkpoint(self.checkpoint())
+        self.assertEqual("c"*40,result["checkout"])
+        self.assertEqual("STALE_REPO_HEAD_SHA",result["continuity_alignment"])
+        self.assertTrue(result["continuity"]["stale_next_action_ignored"])
+        self.assertIsNone(result["continuity"]["next_action"])
+        self.assertEqual("b"*40,result["continuity"]["repo_head_sha"])
