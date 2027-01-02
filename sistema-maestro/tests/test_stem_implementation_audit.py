@@ -4072,3 +4072,121 @@ class UniStem05DependencyReceiptTests(unittest.TestCase):
         self.assertFalse(result["closure_authorized"])
         self.assertEqual("PARCIAL",cell["state"])
         self.assertFalse(cell.get("closure_authorized",False))
+
+import implementation_audit as audit
+
+
+class UniStem07CapabilityReceiptTests(unittest.TestCase):
+    def fixture(self):
+        head="f"*40
+        inventory_path="sistema-maestro/stem/mm110-reuse-inventory.json"
+        validator_path="sistema-maestro/stem/mm110_inventory.py"
+        inventory_blob="a"*40
+        validator_blob="b"*40
+        tree={inventory_path:inventory_blob,validator_path:validator_blob}
+        nodes=[]
+        for i in range(30):
+            path=f"sistema-maestro/pilot/capability_source_{i:02d}.py"
+            blob=f"{i+1:040x}"
+            tree[path]=blob
+            nodes.append({"id":f"source:local-{i}","kind":"source",
+                "repository":"c2melendez/Academia_Play","path":path,"commit":head,
+                "blob":blob,"usage":"REUSE_LOCAL"})
+        plus="32bf9554f27e2ec2b31275289351a4f8735ac990"
+        lite="17aac53d01fd9e30888f825192488defa3fc1544"
+        for i,(repo,commit) in enumerate((("c2melendez/precision-lab-plus",plus),
+                                           ("c2melendez/precision-lab-plus",plus),
+                                           ("c2melendez/precision-lab-lite",lite),
+                                           ("c2melendez/precision-lab-lite",lite))):
+            nodes.append({"id":f"source:external-{i}","kind":"source","repository":repo,
+                "path":f"reference/{i}.tsx","commit":commit,"blob":f"{i+50:040x}",
+                "usage":"ADAPT_REFERENCE_ONLY"})
+        for i in range(8):
+            nodes.append({"id":f"capability:{i}","kind":"capability"})
+        edges=[{"from":f"capability:{i%8}","to":f"source:{i%34}","relation":"uses"} for i in range(80)]
+        graph={"complete":True,"status":"CANDIDATE_GRAPH_COMPLETE","nodes":nodes,"edges":edges,
+               "node_count":len(nodes),"edge_count":len(edges),"sha256":"c"*64}
+        names=[
+          "test_stem_mm110_inventory.MM110ReuseInventoryTests."+name for name in (
+            "test_schema_v1_remains_readable_as_legacy",
+            "test_v2_capability_graph_is_complete_and_pinned",
+            "test_capability_dependency_cycle_is_rejected",
+            "test_engine_remains_unregistered",
+            "test_feedback_is_not_exam_help",
+            "test_external_precision_lab_reference_is_not_redistributable",
+            "test_capability_status_cannot_grant_pass",
+            "test_capability_source_cannot_be_missing",
+            "test_capability_source_must_match_consumer_head")]
+        names += [f"test_stem_mm110_inventory.MM110ReuseInventoryTests.test_case_{i}" for i in range(24)]
+        contract_counts={"inventory_validator":33,"pilot_page":3,"guided_bridges":40,
+                         "lab_unit_tests":32,"teacher_local":1}
+        browser_counts={"f01_area_grid":21,"m1_area_grid":21,"math_input_keyboard":7,
+                        "retry_feedback":2,"visual_labs":1,"family_labs":162,
+                        "individual_lab_pages":7}
+        contracts={"run_id":1,"attempt":1,"job_id":2,"artifact_id":3,
+                   "tests_run":1520,"digest":"sha256:"+"d"*64,
+                   "test_prefix_counts":contract_counts,"inventory_test_names":names}
+        browser={"run_id":4,"attempt":1,"job_id":5,"artifact_id":6,
+                 "tests_run":324,"digest":"sha256:"+"e"*64,
+                 "test_prefix_counts":browser_counts}
+        precision={"authority":"PROVENANCE_ONLY_NO_PASS_NO_REDISTRIBUTION",
+          "certification_transfer":False,"repositories":{
+            "c2melendez/precision-lab-plus":{"allowed_commits":[plus],"license_status":"UNDECLARED_RESTRICTED"},
+            "c2melendez/precision-lab-lite":{"allowed_commits":[lite],"license_status":"UNDECLARED_RESTRICTED"}}}
+        reuse={"schema_version":2,"inventory_status":"STATIC_SHARED_CAPABILITY_INVENTORY_REVIEW",
+          "consumer_head_sha":head,"tested_checkout":head,"capability_count":8,
+          "capability_kinds":["renderer","editor","contextual_keyboard","lab","feedback","runtime","engine"],
+          "inventory_blob":inventory_blob,"validator_blob":validator_blob,"capability_graph":graph,
+          "precision_lab_provenance":precision,
+          "license_statuses":{"c2melendez/precision-lab-plus":"UNDECLARED_RESTRICTED",
+                              "c2melendez/precision-lab-lite":"UNDECLARED_RESTRICTED"},
+          "pass":False,"product_acceptance":False,"reuse_authorized":False,
+          "redistribution_authorized":False,"certification_transfer":False}
+        captests={"status":"CURRENT_CONSUMER_E1_MATCHED","current_consumer_e1_matched":True,
+                  "checkout":head,"inventory_test_count":33,"contracts":contracts,"browser":browser}
+        receipt={"checkout":head,"reuse_inventory":reuse,"capability_test_provenance":captests}
+        live={"verified":True,"checkout":head}
+        return head,tree,receipt,live
+
+    def test_exact_head_capability_receipt_verifies_scope(self):
+        head,tree,receipt,live=self.fixture()
+        result=audit.reviewed_uni_stem07_current_receipt(tree,head,receipt,live)
+        self.assertEqual("IMPLEMENTATION_SCOPE_VERIFIED",result["status"])
+        self.assertTrue(result["closure_authorized"])
+        self.assertTrue(result["current_receipt_verified"])
+        self.assertFalse(result["reuse_authorized"])
+        self.assertFalse(result["redistribution_authorized"])
+        self.assertEqual(8,result["reuse_inventory"]["capability_count"])
+        self.assertGreaterEqual(len(result["reviewed_blobs"]),30)
+
+    def test_capability_receipt_rejects_stale_checkout(self):
+        head,tree,receipt,live=self.fixture()
+        receipt["checkout"]="e"*40
+        result=audit.reviewed_uni_stem07_current_receipt(tree,head,receipt,live)
+        self.assertFalse(result["closure_authorized"])
+
+    def test_capability_receipt_rejects_unverified_import(self):
+        head,tree,receipt,live=self.fixture()
+        live["verified"]=False
+        result=audit.reviewed_uni_stem07_current_receipt(tree,head,receipt,live)
+        self.assertFalse(result["closure_authorized"])
+
+    def test_capability_receipt_rejects_incomplete_graph(self):
+        head,tree,receipt,live=self.fixture()
+        receipt["reuse_inventory"]["capability_graph"]["complete"]=False
+        result=audit.reviewed_uni_stem07_current_receipt(tree,head,receipt,live)
+        self.assertFalse(result["closure_authorized"])
+
+    def test_capability_receipt_rejects_unlicensed_external_reuse(self):
+        head,tree,receipt,live=self.fixture()
+        receipt["reuse_inventory"]["precision_lab_provenance"]["repositories"]["c2melendez/precision-lab-plus"]["license_status"]="LICENSED_REVIEWED"
+        result=audit.reviewed_uni_stem07_current_receipt(tree,head,receipt,live)
+        self.assertFalse(result["closure_authorized"])
+
+    def test_capability_receipt_rejects_missing_negative_test_witness(self):
+        head,tree,receipt,live=self.fixture()
+        receipt["capability_test_provenance"]["contracts"]["inventory_test_names"]=[
+            t for t in receipt["capability_test_provenance"]["contracts"]["inventory_test_names"]
+            if "test_capability_dependency_cycle_is_rejected" not in t]
+        result=audit.reviewed_uni_stem07_current_receipt(tree,head,receipt,live)
+        self.assertFalse(result["closure_authorized"])
