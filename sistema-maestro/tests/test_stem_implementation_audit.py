@@ -3761,6 +3761,51 @@ class UniStem01RecordEquivalenceTests(unittest.TestCase):
                 self.assertFalse(a.uni_stem01_record_equivalence(lambda *_:diff,b,h,tree)["verified"])
 
 
+    def test_h27_notes_at_both_ends_keep_previous_block_intact(self):
+        import json
+        from unittest.mock import patch
+        a,b,h,tree,diff,new,read=self.fixture()
+        old=json.loads(new["continuity.json"])
+        old["last_verified_commands"]=["old1","old2"]
+        base=json.dumps(old)
+        def read2(get,repo,sha,path):
+            if sha==b and path=="continuity.json": return base,"e"*40
+            return read(get,repo,sha,path)
+        def verdict(commands):
+            v=dict(old); v["last_verified_commands"]=commands
+            new["continuity.json"]=json.dumps(v)
+            with patch.object(a,"read_text",side_effect=read2):
+                return a.uni_stem01_record_equivalence(lambda *_:diff,b,h,tree)
+        ok=verdict(["Corte STEM UNI curricular x","old1","old2","STEM-01 UNI y"])
+        self.assertTrue(ok["verified"])
+        self.assertEqual(ok["authority"],"STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE")
+        for commands in (["STEM-01 UNI a","old1","STEM-01 UNI b","old2"],
+                         ["Corte STEM UNI a","old1","old2 editada","STEM-01 UNI b"],
+                         ["Corte STEM UNI a","old2","old1"],
+                         ["Corte STEM UNI a","old1"],
+                         ["Corte ADM a","old1","old2"],
+                         ["Corte STEM UNIx","old1","old2"],
+                         ["old1","old2","MM-110 M10 avance"]):
+            with self.subTest(commands=commands):
+                self.assertFalse(verdict(commands)["verified"])
+
+
+    def test_h27_whole_sections_inserted_once_outside_sync_block(self):
+        import implementation_audit as a
+        f=a.uni_record_sections_added
+        o="# T\n<!-- stem-sync:v1 -->\n## A\n\nx\n<!-- /stem-sync:v1 -->\n\n## Evo\n\ntexto\n"
+        for good in (o+"\n## N\n\nn\n", o.replace("## Evo","## N\n\nn\n\n## Evo"),
+                     o.replace("\n","\r\n")+"\r\n## N\r\n"):
+            with self.subTest(good=good):
+                self.assertTrue(f(o.replace("\n","\r\n") if "\r" in good else o,good))
+        bad=(o, o.replace("texto","texto editado"), o.replace("texto","te## X\nx\nxto"),
+             o.replace("## Evo","## N\n\nn\n\n## Evo")+"\n## M\n", o.replace("## Evo","nota\n\n## Evo"),
+             o[:-3], o.replace("texto","## N\n\nn\n\ntexto"), o.replace("## A","## N\n\nn\n\n## A"))
+        for b in bad:
+            with self.subTest(bad=b):
+                self.assertFalse(f(o,b))
+
+
 class UniStem07RecordEquivalenceTests(unittest.TestCase):
     def fixture(self):
         import implementation_audit as audit

@@ -239,9 +239,11 @@ class RecordSuccessorTests(unittest.TestCase):
                 self.assertNotEqual(cell["state"], "IMPLEMENTADO")
 
     def test_record_note_prefix_is_stem_mechanism_only(self):
-        for ok in ("STEM-01 UNI corte", "STEM-05 UNI corte", "STEM-15 UNI corte"):
+        for ok in ("STEM-01 UNI corte", "STEM-05 UNI corte", "STEM-15 UNI corte",
+                   "Corte STEM UNI curricular"):
             self.assertIsNotNone(a.UNI_STEM_RECORD_NOTE.match(ok))
-        for bad in ("STEM-16 UNI x", "STEM-00 UNI x", "STEM-05 ADM x", "MM-110 M10 x", "STEM-05UNI"):
+        for bad in ("STEM-16 UNI x", "STEM-00 UNI x", "STEM-05 ADM x", "MM-110 M10 x", "STEM-05UNI",
+                    "Corte STEM ADM x", "Corte STEM UNIx", "corte STEM UNI x"):
             self.assertIsNone(a.UNI_STEM_RECORD_NOTE.match(bad))
 
     def test_reviewed_instrument_baselines_match_current_consumer(self):
