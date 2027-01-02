@@ -4036,6 +4036,12 @@ class UniStem05DependencyReceiptTests(unittest.TestCase):
         cases.append(broken)
         broken=deepcopy(receipt);broken["dependency_fingerprints"]["shared_dependencies"][0].pop("git_blob_sha")
         cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["families"][0]["dependency_refs"]["contract"]["implementation_files"]=[]
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["families"][0]["dependency_refs"]["math_adapter"].pop("equivalence_test_files")
+        cases.append(broken)
+        broken=deepcopy(receipt);broken["dependency_fingerprints"]["families"][0]["suite_environment_fingerprints"].pop("browser")
+        cases.append(broken)
         for broken in cases:
             with patch.object(a,"UNI_RECEIPT_REVIEW",spec):
                 result=a.reviewed_uni_receipt_closure(broken,live)
