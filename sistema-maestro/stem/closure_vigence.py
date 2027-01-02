@@ -238,13 +238,14 @@ def valid_stem07_capability_evidence(cell,evidence,coordinator_head,heads):
         graph=evidence.get("capability_graph") or {}
         captests=evidence.get("capability_test_provenance") or {}
         coverage=evidence.get("coverage_equivalence") or {}
+        continuity=evidence.get("continuity_reconciliation") or {}
         provenance=evidence.get("reviewed_provenance") or {}
         contracts=provenance.get("contracts") or {}
         browser=provenance.get("browser") or {}
         live=provenance.get("receipt_import_verification") or {}
         tests=evidence.get("reviewed_tests") or []
         required={"sistema-maestro/stem/mm110-reuse-inventory.json",
-                  "sistema-maestro/stem/mm110_inventory.py"}
+                  "sistema-maestro/stem/mm110_inventory.py","continuity.json"}
         witnesses=("test_schema_v1_remains_readable_as_legacy",
             "test_v2_capability_graph_is_complete_and_pinned",
             "test_capability_dependency_cycle_is_rejected",
@@ -268,7 +269,9 @@ def valid_stem07_capability_evidence(cell,evidence,coordinator_head,heads):
             and evidence.get("reuse_authorized") is False
             and evidence.get("certification_transfer") is False
             and evidence.get("redistribution_authorized") is False
-            and evidence.get("publication_authorized") is False):
+            and evidence.get("publication_authorized") is False
+            and continuity.get("status") in ("ALIGNED","RECONCILED")
+            and continuity.get("head")==cell.get("head")):
             return False
         if not (reuse.get("schema_version")==2 and reuse.get("consumer_head_sha")==cell["head"]
             and reuse.get("inventory_blob")==pins.get("sistema-maestro/stem/mm110-reuse-inventory.json")
@@ -560,6 +563,7 @@ def common_scope_review(cell, native, heads, trees, member, lifecycle):
                                            "test_provenance": evidence.get("capability_test_provenance")})
             if evidence.get("current_receipt_verified") is True:
                 verified("coverage_equivalence", evidence["coverage_equivalence"])
+                verified("continuity", evidence["continuity_reconciliation"])
                 verified("transitive_impact", {"graph": evidence["capability_graph"],
                                                "reviewed_blobs": evidence["reviewed_blobs"],
                                                "external_references": evidence["external_reference_review"]})
