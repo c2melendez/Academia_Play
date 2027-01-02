@@ -11,7 +11,7 @@ import zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "stem"))
-from uni_receipts import observe_receipt, checkpoint_sha, select_push_runs, select_suite_run, REPO, BRANCH, SPECS
+from uni_receipts import observe_receipt, checkpoint_sha, select_push_runs, select_suite_run, combine_suite_dependency_maps, REPO, BRANCH, SPECS
 
 class UniReceiptTests(unittest.TestCase):
     def fixture(self):
@@ -158,7 +158,7 @@ class DependencyReceiptComparisonTests(unittest.TestCase):
         self.assertEqual("b"*40,result["head"]["checkout_sha"])
         self.assertEqual(67,len(result["families"]))
 
-    def test_missing_baseline_map_keeps_graph_incomplete(self):
+    def test_missing_baseline_map_establishes_first_native_baseline(self):
         from uni_receipts import compose_dependency_comparison
         rows=[{"objective_id":f"mm110-f{i:02d}","family":f"F{i:02d}",
                "fingerprint_sha256":f"{i:064x}","complete":True,"prerequisite_ids":[]}
@@ -168,9 +168,10 @@ class DependencyReceiptComparisonTests(unittest.TestCase):
                    "families":rows},"raw_receipt_schema":"mm110-suite-receipt/v2"}
         baseline={"raw_dependency_fingerprints":None,"raw_receipt_schema":"mm110-suite-receipt/v1"}
         result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
-        self.assertFalse(result["graph_complete"])
+        self.assertTrue(result["graph_complete"])
         self.assertFalse(result["comparison"]["complete"])
-        self.assertEqual("UNKNOWN",result["comparison"]["status"])
+        self.assertEqual("FIRST_NATIVE_TRACKED_BASELINE",result["comparison"]["status"])
+        self.assertEqual(67,len(result["families"]))
 
     def test_material_change_propagates_only_to_transitive_dependents(self):
         from uni_receipts import compose_dependency_comparison
@@ -257,3 +258,62 @@ class CheckpointHeadObservationTests(unittest.TestCase):
             self.assertEqual("OBSERVED",result["status"])
             self.assertEqual([("a"*40,100,101,False),("select_suite_run","contracts"),
                               ("select_suite_run","browser"),("b"*40,888,999,False)],calls)
+
+
+class SuiteSpecificDependencyMapTests(unittest.TestCase):
+    def suite_receipt(self,suite,environment,offset,checkout="b"*40):
+        rows=[]
+        for i in range(1,68):
+            rows.append({"family":f"F{i:02d}","objective_id":f"mm110-f{i:02d}",
+                         "module_id":f"M{i//7}","prerequisite_ids":[],
+                         "module_dependencies":[],"module_objective_ids":[f"mm110-f{i:02d}"],
+                         "fingerprint_sha256":f"{i+offset:064x}",
+                         "complete":True,"missing":[]})
+        dependency={"schema":"stem-05-dependency-fingerprint/v1","graph_complete":True,
+                    "baseline":{"last_verified_checkpoint_sha":"a"*40},
+                    "head":{"checkout_sha":checkout},
+                    "candidate":{"checkout_sha":checkout,"branch":BRANCH},
+                    "environment":environment,
+                    "shared_fingerprint_sha256":f"{offset:064x}",
+                    "shared_dependencies":[{"path":"sistema-maestro/requirements-dev.txt",
+                                            "sha256":"c"*64,"git_blob_sha":"d"*40}],
+                    "shared_missing":[],"families":rows}
+        return {"checkout":checkout,"suite":suite,"schema_version":"mm110-suite-receipt/v2",
+                "dependency_fingerprints":dependency}
+
+    def test_distinct_runner_environments_are_preserved_not_dropped(self):
+        contracts=self.suite_receipt("contracts",{"image_os":"ubuntu26","python_version":"3.12.16"},1)
+        browser=self.suite_receipt("browser",{"image_os":"ubuntu24","python_version":"3.12.16"},100)
+        combined=combine_suite_dependency_maps([contracts,browser],"b"*40)
+        self.assertIsNotNone(combined)
+        self.assertTrue(combined["graph_complete"])
+        self.assertEqual(67,len(combined["families"]))
+        self.assertEqual("ubuntu26",combined["suite_environments"]["contracts"]["image_os"])
+        self.assertEqual("ubuntu24",combined["suite_environments"]["browser"]["image_os"])
+        self.assertNotEqual(combined["families"][0]["suite_fingerprints"]["contracts"],
+                            combined["families"][0]["suite_fingerprints"]["browser"])
+        self.assertEqual(2,len(combined["families"][0]["suite_fingerprints"]))
+
+    def test_missing_suite_duplicate_suite_and_mismatched_family_fail_closed(self):
+        contracts=self.suite_receipt("contracts",{"image_os":"ubuntu26"},1)
+        browser=self.suite_receipt("browser",{"image_os":"ubuntu24"},100)
+        self.assertIsNone(combine_suite_dependency_maps([contracts],"b"*40))
+        self.assertIsNone(combine_suite_dependency_maps([contracts,contracts],"b"*40))
+        bad=copy.deepcopy(browser)
+        bad["dependency_fingerprints"]["families"][0]["objective_id"]="mm110-f67"
+        self.assertIsNone(combine_suite_dependency_maps([contracts,bad],"b"*40))
+        wrong=copy.deepcopy(browser);wrong["checkout"]="c"*40
+        self.assertIsNone(combine_suite_dependency_maps([contracts,wrong],"b"*40))
+
+    def test_composite_map_is_first_baseline_when_prior_checkpoint_has_no_map(self):
+        from uni_receipts import compose_dependency_comparison
+        contracts=self.suite_receipt("contracts",{"image_os":"ubuntu26"},1)
+        browser=self.suite_receipt("browser",{"image_os":"ubuntu24"},100)
+        combined=combine_suite_dependency_maps([contracts,browser],"b"*40)
+        baseline={"raw_dependency_fingerprints":None,"raw_receipt_schema":"mm110-suite-receipt/v1"}
+        candidate={"raw_dependency_fingerprints":combined,"raw_receipt_schema":"mm110-suite-receipt/v2"}
+        result=compose_dependency_comparison(baseline,candidate,"a"*40,"b"*40)
+        self.assertTrue(result["graph_complete"])
+        self.assertEqual("FIRST_NATIVE_TRACKED_BASELINE",result["comparison"]["status"])
+        self.assertEqual(67,len(result["families"]))
+        self.assertFalse(result["comparison"]["complete"])
