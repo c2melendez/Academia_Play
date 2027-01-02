@@ -2770,7 +2770,12 @@ def apply_uni_base_closure(cell,index,trees,contract_review=None,coordinator_rev
     if index==1 and review["closure_authorized"]:
         coordinator=coordinator_review if isinstance(coordinator_review,dict) else {}
         if not (coordinator.get("integrated") is True
-                and isinstance(coordinator.get("head"),str) and SHA.fullmatch(coordinator["head"])):
+                and coordinator.get("coordinator_branch")=="main"
+                and coordinator.get("consumer_branch")=="curriculum/mm110"
+                and isinstance(coordinator.get("head"),str) and SHA.fullmatch(coordinator["head"])
+                and isinstance(coordinator.get("consumer_head"),str)
+                and SHA.fullmatch(coordinator["consumer_head"])
+                and coordinator.get("consumer_reader",{}).get("integrated") is True):
             review={"authority":"OBSERVATION_ONLY_NO_PASS_NO_REUSE",
                     "status":"REVIEW_REQUIRED","closure_authorized":False,
                     "candidate_scope_review":review,"coordinator":coordinator,
@@ -5967,24 +5972,42 @@ def prioritize_transversal(cells,dominant=None):
             "limits":"Ordering of observed transversal obligations only; native eligibility, safety, regression, active campaigns and authority govern execution. No inferred product acceptance or closure."}
 
 
-def uni_coordinator_integration(trees,head):
-    # A PR checkout can run the candidate auditor. Its results do not establish
-    # that the same instrument and tests are integrated in the coordinator.
-    paths=("sistema-maestro/stem/implementation_audit.py",
-           "sistema-maestro/tests/test_stem_implementation_audit.py")
+def uni_coordinator_integration(trees,head,consumer_head=None):
+    # The coordinator and the curricular consumer deliberately own different
+    # readers. Verify the coordinator against main and the native receipt reader
+    # against curriculum/mm110; never require their same-named local copies to
+    # be byte-identical.
+    coordinator_paths=("sistema-maestro/stem/implementation_audit.py",
+                       "sistema-maestro/tests/test_stem_implementation_audit.py")
+    consumer_paths=("sistema-maestro/stem/uni_receipts.py",
+                    "sistema-maestro/tests/test_stem_uni_receipts.py")
     root=Path(__file__).resolve().parents[2]
     observed={}
-    for path in paths:
+    for path in coordinator_paths:
         try:
             data=(root/path).read_bytes()
             blob=hashlib.sha1(b"blob "+str(len(data)).encode()+bytes(1)+data).hexdigest()
         except OSError:
             blob=None
         observed[path]={"checkout_blob":blob,"coordinator_blob":trees.get("AP",{}).get(path)}
-    integrated=(isinstance(head,str) and bool(SHA.fullmatch(head))
-                and all(r["checkout_blob"] and r["checkout_blob"]==r["coordinator_blob"]
-                        for r in observed.values()))
-    return {"head":head,"integrated":bool(integrated),"files":observed}
+    coordinator_integrated=(isinstance(head,str) and bool(SHA.fullmatch(head))
+                            and all(r["checkout_blob"] and r["checkout_blob"]==r["coordinator_blob"]
+                                    for r in observed.values()))
+    consumer_tree=trees.get("UNI",{}) if isinstance(trees,dict) else {}
+    consumer_observed={}
+    for path in consumer_paths:
+        blob=consumer_tree.get(path) if isinstance(consumer_tree,dict) else None
+        consumer_observed[path]={"consumer_blob":blob,
+                                 "present":isinstance(blob,str) and bool(SHA.fullmatch(blob))}
+    consumer_integrated=(isinstance(consumer_head,str) and bool(SHA.fullmatch(consumer_head))
+                         and all(row["present"] for row in consumer_observed.values()))
+    integrated=bool(coordinator_integrated and consumer_integrated)
+    return {"authority":"DISTINCT_COORDINATOR_MAIN_AND_CONSUMER_READER_NO_PASS",
+            "head":head,"coordinator_branch":"main",
+            "consumer_head":consumer_head,"consumer_branch":"curriculum/mm110",
+            "integrated":integrated,"files":observed,
+            "consumer_reader":{"integrated":bool(consumer_integrated),
+                               "files":consumer_observed}}
 
 def validate_consumer_matrix_identity(cells, heads, branches):
     """Require the Academia_Play row to identify curriculum/mm110, never coordinator main."""
@@ -6232,7 +6255,7 @@ def audit(get=get_json,adm=None,sci=None,uni=None,s19=None,uni_receipts=None):
                                         if (index==1 and contracts.get("AP",{}).get("status")=="INTEROPERABILITY_VERIFIED")
                                            or index==6
                                         else None,
-                                       uni_coordinator_integration(trees,heads.get("AP")) if index==1 else None)
+                                       uni_coordinator_integration(trees,heads.get("AP"),heads.get("UNI")) if index==1 else None)
             if member=="AP" and index==7:
                 apply_uni_stem07_closure(cell,trees.get("UNI",{}),contracts.get("UNI"))
             if member=="AP" and index>8:

@@ -3553,6 +3553,64 @@ class UniAuthorityCurrentClosureTests(unittest.TestCase):
         self.assertTrue(review["candidate_scope_review"]["closure_authorized"])
         self.assertFalse(a.uni_coordinator_integration({"AP": {}}, "c" * 40)["integrated"])
 
+    def test_coordinator_and_consumer_readers_are_distinct(self):
+        import hashlib
+        from pathlib import Path
+        a, head, tree, contract = self.fixture()
+        root=Path(a.__file__).resolve().parents[2]
+        def blob(path):
+            data=(root/path).read_bytes()
+            return hashlib.sha1(b"blob "+str(len(data)).encode()+bytes(1)+data).hexdigest()
+        coordinator_paths=("sistema-maestro/stem/implementation_audit.py",
+                           "sistema-maestro/tests/test_stem_implementation_audit.py")
+        consumer_paths=("sistema-maestro/stem/uni_receipts.py",
+                        "sistema-maestro/tests/test_stem_uni_receipts.py")
+        trees={"AP":{path:blob(path) for path in coordinator_paths},
+               "UNI":{path:"a"*40 for path in consumer_paths}}
+        review=a.uni_coordinator_integration(trees,"c"*40,"d"*40)
+        self.assertTrue(review["integrated"])
+        self.assertTrue(review["consumer_reader"]["integrated"])
+        self.assertEqual("main",review["coordinator_branch"])
+        self.assertEqual("curriculum/mm110",review["consumer_branch"])
+        self.assertNotEqual(trees["AP"][coordinator_paths[0]],trees["UNI"][consumer_paths[0]])
+
+    def test_missing_consumer_reader_fails_closed(self):
+        import hashlib
+        from pathlib import Path
+        a, head, tree, contract = self.fixture()
+        root=Path(a.__file__).resolve().parents[2]
+        def blob(path):
+            data=(root/path).read_bytes()
+            return hashlib.sha1(b"blob "+str(len(data)).encode()+bytes(1)+data).hexdigest()
+        coordinator_paths=("sistema-maestro/stem/implementation_audit.py",
+                           "sistema-maestro/tests/test_stem_implementation_audit.py")
+        trees={"AP":{path:blob(path) for path in coordinator_paths},
+               "UNI":{"sistema-maestro/stem/uni_receipts.py":"a"*40}}
+        review=a.uni_coordinator_integration(trees,"c"*40,"d"*40)
+        self.assertFalse(review["integrated"])
+        self.assertFalse(review["consumer_reader"]["integrated"])
+        self.assertFalse(review["consumer_reader"]["files"]["sistema-maestro/tests/test_stem_uni_receipts.py"]["present"])
+
+    def test_coordinator_blob_mismatch_fails_closed(self):
+        import hashlib
+        from pathlib import Path
+        a, head, tree, contract = self.fixture()
+        root=Path(a.__file__).resolve().parents[2]
+        def blob(path):
+            data=(root/path).read_bytes()
+            return hashlib.sha1(b"blob "+str(len(data)).encode()+bytes(1)+data).hexdigest()
+        coordinator_paths=("sistema-maestro/stem/implementation_audit.py",
+                           "sistema-maestro/tests/test_stem_implementation_audit.py")
+        consumer_paths=("sistema-maestro/stem/uni_receipts.py",
+                        "sistema-maestro/tests/test_stem_uni_receipts.py")
+        coordinator={path:blob(path) for path in coordinator_paths}
+        coordinator[coordinator_paths[0]]="f"*40
+        trees={"AP":coordinator,"UNI":{path:"a"*40 for path in consumer_paths}}
+        review=a.uni_coordinator_integration(trees,"c"*40,"d"*40)
+        self.assertFalse(review["integrated"])
+        self.assertTrue(review["consumer_reader"]["integrated"])
+
+
 
 class UniContinuityCurrentClosureTests(unittest.TestCase):
     def fixture(self):
