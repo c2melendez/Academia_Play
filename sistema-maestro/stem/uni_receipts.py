@@ -266,9 +266,17 @@ def compose_dependency_comparison(baseline_result,candidate_result,baseline_sha,
     candidate_map=candidate_result.get("raw_dependency_fingerprints")
     candidate_pin=(candidate_map.get("baseline") or {}).get("last_verified_checkpoint_sha") if isinstance(candidate_map,dict) else None
     candidate_complete=_valid_dependency_map(candidate_map)
-    if candidate_pin!=baseline_sha or not candidate_complete:
+    if not candidate_complete:
         comparison={"complete":False,"status":"UNKNOWN","family_impacts":[],
-                    "reason":"candidate dependency map is incomplete or bound to a different baseline pin"}
+                    "reason":"candidate dependency map is incomplete"}
+        graph_complete=False
+    elif head_sha==baseline_sha:
+        comparison={"complete":False,"status":"FIRST_NATIVE_TRACKED_BASELINE","family_impacts":[],
+                    "reason":"the verified checkpoint is the first complete native dependency baseline; no before/after impact is inferred"}
+        graph_complete=True
+    elif candidate_pin!=baseline_sha:
+        comparison={"complete":False,"status":"UNKNOWN","family_impacts":[],
+                    "reason":"candidate dependency map is bound to a different baseline pin"}
         graph_complete=False
     elif (not _valid_dependency_map(baseline_map)
           or baseline_map.get("aggregation")!=candidate_map.get("aggregation")):
