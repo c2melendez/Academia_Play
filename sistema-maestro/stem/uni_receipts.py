@@ -177,6 +177,15 @@ def observe(sha, contracts, browser, get=get_json, fetch=get_bytes, allow_in_pro
                          "accepted_curricular_units":None}
     result["manifest_blob"] = blob
     result["provenance"] = provenance
+    continuity_record, continuity_blob = read_pinned_json(
+        lambda path: get(REPO, path), sha, "continuity.json")
+    result["continuity_record"] = {
+        "repo_head_sha": continuity_record.get("repo_head_sha"),
+        "qa_ci_verified_sha": continuity_record.get("qa_ci_verified_sha"),
+        "active_branch": continuity_record.get("active_branch"),
+        "next_action": continuity_record.get("next_action"),
+        "blob": continuity_blob,
+    }
     try:
         reuse_data, reuse_blob = read_pinned_json(
             lambda path: get(REPO, path), sha, "sistema-maestro/stem/mm110-reuse-inventory.json")
@@ -507,28 +516,60 @@ def compose_dependency_comparison(baseline_result,candidate_result,baseline_sha,
             "families":families,"comparison":comparison}
 
 
+def current_branch_head(get=get_json):
+    env_sha=os.environ.get("GITHUB_SHA")
+    env_ref=os.environ.get("GITHUB_REF")
+    if env_ref=="refs/heads/"+BRANCH and isinstance(env_sha,str) and SHA.fullmatch(env_sha):
+        return env_sha
+    payload=get(REPO,"branches/"+BRANCH.replace("/","%2F"))
+    sha=(payload.get("commit") or {}).get("sha") if isinstance(payload,dict) else None
+    need(isinstance(sha,str) and SHA.fullmatch(sha),"unable to resolve actual UNI branch HEAD")
+    return sha
+
+
 def observe_checkpoint(checkpoint,get=get_json,fetch=get_bytes):
     baseline_sha=checkpoint_sha(checkpoint)
-    head_sha=checkpoint.get("repo_head_sha") or baseline_sha
-    need(isinstance(head_sha,str) and SHA.fullmatch(head_sha),"invalid current UNI HEAD")
+    checkpoint_head=checkpoint.get("repo_head_sha") or baseline_sha
+    need(isinstance(checkpoint_head,str) and SHA.fullmatch(checkpoint_head),"invalid continuity repo_head_sha")
+    head_sha=current_branch_head(get)
     baseline_runs=select_push_runs(baseline_sha,get)
     baseline_result=observe(baseline_sha,baseline_runs["contracts"],baseline_runs["browser"],get,fetch)
-    if head_sha==baseline_sha:
-        candidate_result=baseline_result
-    else:
-        current_sha=os.environ.get("GITHUB_SHA")
-        current_run=os.environ.get("GITHUB_RUN_ID")
-        if current_sha==head_sha and current_run and current_run.isdigit():
-            contract_run=int(current_run)
-            browser_run=select_suite_run("browser",head_sha,get)
-            candidate_result=observe(head_sha,contract_run,browser_run,get,fetch,
-                                     allow_in_progress_contract=True)
+    try:
+        if head_sha==baseline_sha:
+            candidate_result=baseline_result
         else:
-            contract_run=select_suite_run("contracts",head_sha,get)
-            browser_run=select_suite_run("browser",head_sha,get)
-            candidate_result=observe(head_sha,contract_run,browser_run,get,fetch)
+            current_sha=os.environ.get("GITHUB_SHA")
+            current_run=os.environ.get("GITHUB_RUN_ID")
+            current_ref=os.environ.get("GITHUB_REF")
+            if current_sha==head_sha and current_ref=="refs/heads/"+BRANCH and current_run and current_run.isdigit():
+                contract_run=int(current_run)
+                browser_run=select_suite_run("browser",head_sha,get)
+                candidate_result=observe(head_sha,contract_run,browser_run,get,fetch,
+                                         allow_in_progress_contract=True)
+            else:
+                contract_run=select_suite_run("contracts",head_sha,get)
+                browser_run=select_suite_run("browser",head_sha,get)
+                candidate_result=observe(head_sha,contract_run,browser_run,get,fetch)
+    except Exception as exc:
+        return {"checkout":head_sha,"status":"INCONCLUSIVE","authority":"DIAGNOSTIC_ONLY_NO_PASS",
+                "continuity_alignment":"STALE_REPO_HEAD_SHA" if checkpoint_head!=head_sha else "ALIGNED",
+                "continuity":{"repo_head_sha":checkpoint_head,"actual_branch_head_sha":head_sha,
+                    "qa_ci_verified_sha":baseline_sha,"branch":BRANCH,
+                    "alignment":"STALE_REPO_HEAD_SHA" if checkpoint_head!=head_sha else "ALIGNED",
+                    "stale_next_action_ignored":checkpoint_head!=head_sha,
+                    "next_action":checkpoint.get("next_action") if checkpoint_head==head_sha else None},
+                "reason":str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
     dependency=compose_dependency_comparison(baseline_result,candidate_result,baseline_sha,head_sha)
     result=dict(candidate_result)
+    continuity_record=result.get("continuity_record") or {}
+    record_head=continuity_record.get("repo_head_sha") or checkpoint_head
+    alignment="ALIGNED" if record_head==head_sha else "STALE_REPO_HEAD_SHA"
+    result["continuity_alignment"]=alignment
+    result["continuity"]={"repo_head_sha":record_head,"actual_branch_head_sha":head_sha,
+        "qa_ci_verified_sha":baseline_sha,"branch":BRANCH,"alignment":alignment,
+        "stale_next_action_ignored":alignment!="ALIGNED",
+        "next_action":continuity_record.get("next_action") if alignment=="ALIGNED" else None,
+        "continuity_blob":continuity_record.get("blob")}
     result["schema_version"]="stem-uni-receipts/v2" if dependency["graph_complete"] else "stem-uni-receipts/v1"
     result["dependency_fingerprints"]=dependency
     result["raw_receipt_schemas"]={"baseline":baseline_result.get("raw_receipt_schema"),
@@ -536,7 +577,7 @@ def observe_checkpoint(checkpoint,get=get_json,fetch=get_bytes):
     result["baseline_provenance"]=baseline_result.get("provenance")
     result.pop("raw_dependency_fingerprints",None)
     result.pop("raw_receipt_schema",None)
-    result["selection"]="PINNED_PRIOR_VERIFIED_CHECKPOINT"
+    result["selection"]="ACTUAL_BRANCH_HEAD_WITH_PINNED_BASELINE"
     result["status"]="OBSERVED"
     result["authority"]="DIAGNOSTIC_ONLY_NO_PASS"
     return result
