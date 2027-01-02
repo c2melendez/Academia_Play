@@ -75,3 +75,99 @@ class MM110ReuseInventoryTests(unittest.TestCase):
     def test_interface_id_cannot_be_reused_across_entries(self):
         self.data["entries"][1]["interface"]["id"]="mm110-f01-reuse"
         with self.assertRaisesRegex(ValueError,"invalid or duplicate interface id"): validate(self.data)
+
+    def test_schema_v1_remains_readable_as_legacy(self):
+        legacy=json.loads(json.dumps(self.data))
+        legacy["schema_version"]=1
+        legacy["status"]="STATIC_INVENTORY_REVIEW"
+        for key in ("consumer_head_sha","capabilities","registry_test_ids","capability_evidence_status","constraints"):
+            legacy.pop(key,None)
+        result=summarize(legacy)
+        self.assertEqual(result["capability_count"],0)
+        self.assertEqual(result["capability_graph"]["status"],"LEGACY_SCHEMA_V1")
+        self.assertFalse(result["pass"])
+
+    def test_v2_capability_graph_is_complete_and_pinned(self):
+        result=summarize(self.data)
+        graph=result["capability_graph"]
+        self.assertTrue(graph["complete"])
+        self.assertGreater(graph["node_count"],0)
+        self.assertGreater(graph["edge_count"],0)
+        self.assertRegex(graph["sha256"],r"^[0-9a-f]{64}$")
+        self.assertEqual(result["consumer_head_sha"],self.data["consumer_head_sha"])
+
+    def test_required_library_categories_are_explicit(self):
+        kinds={cap["kind"] for cap in self.data["capabilities"]}
+        self.assertTrue({"renderer","editor","contextual_keyboard","lab","feedback","runtime","engine"} <= kinds)
+
+    def test_capability_source_must_match_consumer_head(self):
+        source=next(x for x in self.data["sources"] if x["id"]=="uni-math-input-js")
+        source["commit"]="a"*40
+        with self.assertRaisesRegex(ValueError,"capability source is not pinned to consumer head"):
+            validate(self.data)
+
+    def test_capability_source_cannot_be_missing(self):
+        self.data["sources"]=[x for x in self.data["sources"] if x["id"]!="uni-area-grid-js"]
+        with self.assertRaisesRegex(ValueError,"capability references unknown or unlinked source"):
+            validate(self.data)
+
+    def test_capability_dependency_cycle_is_rejected(self):
+        area=next(x for x in self.data["capabilities"] if x["id"]=="area-grid-renderer")
+        graph=next(x for x in self.data["capabilities"] if x["id"]=="learner-graph-renderers")
+        area["depends_on"]=["learner-graph-renderers"]
+        graph["depends_on"]=["area-grid-renderer"]
+        with self.assertRaisesRegex(ValueError,"capability dependency cycle"):
+            validate(self.data)
+
+    def test_capability_interface_is_versioned(self):
+        self.data["capabilities"][0]["interface"]["version"]="1.0"
+        with self.assertRaisesRegex(ValueError,"invalid or duplicate capability interface"):
+            validate(self.data)
+
+    def test_engine_remains_unregistered(self):
+        engine=next(x for x in self.data["capabilities"] if x["kind"]=="engine")
+        engine["status"]="OBSERVED_IN_PILOT"
+        with self.assertRaisesRegex(ValueError,"unregistered engine must remain explicitly unregistered"):
+            validate(self.data)
+
+    def test_pilot_labs_cannot_be_promoted_to_product_acceptance(self):
+        lab=next(x for x in self.data["capabilities"] if x["kind"]=="lab")
+        lab["contract"]["academic_acceptance"]=True
+        with self.assertRaisesRegex(ValueError,"pilot labs cannot be promoted"):
+            validate(self.data)
+
+    def test_feedback_is_not_exam_help(self):
+        feedback=next(x for x in self.data["capabilities"] if x["kind"]=="feedback")
+        feedback["contract"]["exam_help"]=True
+        with self.assertRaisesRegex(ValueError,"feedback must remain unavailable"):
+            validate(self.data)
+
+    def test_external_precision_lab_reference_is_not_redistributable(self):
+        source=next(x for x in self.data["sources"] if x["id"]=="pl-plus-natural-math-field")
+        source["usage"]="REUSE_LOCAL"
+        with self.assertRaisesRegex(ValueError,"reference-only"):
+            validate(self.data)
+
+    def test_precision_lab_reference_commits_are_both_pinned(self):
+        plus=self.data["precision_lab_provenance"]["repositories"]["c2melendez/precision-lab-plus"]["allowed_commits"]
+        lite=self.data["precision_lab_provenance"]["repositories"]["c2melendez/precision-lab-lite"]["allowed_commits"]
+        self.assertIn("32bf9554f27e2ec2b31275289351a4f8735ac990",plus)
+        self.assertIn("17aac53d01fd9e30888f825192488defa3fc1544",lite)
+        self.assertFalse(self.data["license_review"]["repositories"]["c2melendez/precision-lab-plus"]["redistribution_authorized"])
+
+    def test_capability_status_cannot_grant_pass(self):
+        self.data["capabilities"][0]["status"]="PASS"
+        with self.assertRaisesRegex(ValueError,"cannot grant acceptance"):
+            validate(self.data)
+
+    def test_registry_test_references_are_required(self):
+        self.data["registry_test_ids"]=["missing"]
+        with self.assertRaisesRegex(ValueError,"invalid registry test references"):
+            validate(self.data)
+
+    def test_summary_never_grants_product_acceptance_or_reuse(self):
+        result=summarize(self.data)
+        self.assertFalse(result["pass"])
+        self.assertFalse(result["product_acceptance"])
+        self.assertFalse(result["reuse_authorized"])
+        self.assertFalse(result["redistribution_authorized"])
