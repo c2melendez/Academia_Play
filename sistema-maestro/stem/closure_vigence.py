@@ -230,6 +230,100 @@ def record_successor(evidence,head,baseline):
             and eq.get("authority")=="STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE")
 
 
+
+def valid_stem07_capability_evidence(cell,evidence,coordinator_head,heads):
+    try:
+        pins=evidence.get("reviewed_blobs") or {}
+        reuse=evidence.get("reuse_inventory") or {}
+        graph=evidence.get("capability_graph") or {}
+        captests=evidence.get("capability_test_provenance") or {}
+        coverage=evidence.get("coverage_equivalence") or {}
+        provenance=evidence.get("reviewed_provenance") or {}
+        contracts=provenance.get("contracts") or {}
+        browser=provenance.get("browser") or {}
+        live=provenance.get("receipt_import_verification") or {}
+        tests=evidence.get("reviewed_tests") or []
+        required={"sistema-maestro/stem/mm110-reuse-inventory.json",
+                  "sistema-maestro/stem/mm110_inventory.py"}
+        witnesses=("test_schema_v1_remains_readable_as_legacy",
+            "test_v2_capability_graph_is_complete_and_pinned",
+            "test_capability_dependency_cycle_is_rejected",
+            "test_engine_remains_unregistered",
+            "test_feedback_is_not_exam_help",
+            "test_external_precision_lab_reference_is_not_redistributable",
+            "test_capability_status_cannot_grant_pass",
+            "test_capability_source_cannot_be_missing",
+            "test_capability_source_must_match_consumer_head")
+        if not (evidence.get("current_receipt_verified") is True
+            and evidence.get("reviewed_checkout")==cell.get("head")
+            and evidence.get("checkout")==cell.get("head")
+            and live.get("verified") is True and live.get("checkout")==cell.get("head")
+            and cell.get("branch")=="curriculum/mm110"
+            and heads.get("AP")==coordinator_head and heads.get("UNI")==cell.get("head")
+            and cell.get("scope")=="Recursos MM110"
+            and evidence.get("status")=="IMPLEMENTATION_SCOPE_VERIFIED"
+            and evidence.get("authority")=="REVIEWED_STEM_07_IMPLEMENTATION_ONLY"
+            and evidence.get("scope")=="UNI_STATIC_REUSE_INVENTORY_LICENSE_INTERFACES_PRECISION_LAB_PROVENANCE"
+            and evidence.get("closure_authorized") is True
+            and evidence.get("reuse_authorized") is False
+            and evidence.get("certification_transfer") is False
+            and evidence.get("redistribution_authorized") is False
+            and evidence.get("publication_authorized") is False):
+            return False
+        if not (reuse.get("schema_version")==2 and reuse.get("consumer_head_sha")==cell["head"]
+            and reuse.get("inventory_blob")==pins.get("sistema-maestro/stem/mm110-reuse-inventory.json")
+            and reuse.get("validator_blob")==pins.get("sistema-maestro/stem/mm110_inventory.py")
+            and reuse.get("capability_count")==8 and reuse.get("pass") is False
+            and reuse.get("product_acceptance") is False and reuse.get("reuse_authorized") is False
+            and reuse.get("redistribution_authorized") is False and reuse.get("certification_transfer") is False):
+            return False
+        if not (graph.get("complete") is True and graph.get("status")=="CANDIDATE_GRAPH_COMPLETE"
+            and type(graph.get("node_count")) is int and graph["node_count"]>0
+            and type(graph.get("edge_count")) is int and graph["edge_count"]>0
+            and isinstance(graph.get("sha256"),str) and DIGEST.fullmatch(graph["sha256"]) is not None):
+            return False
+        if not (isinstance(pins,dict) and required<=set(pins) and len(pins)>=30
+            and all(valid_sha(v) for v in pins.values())
+            and cell.get("observed_blobs")=={"UNI:"+k:v for k,v in pins.items()}):
+            return False
+        precision=(reuse.get("precision_lab_provenance") or {}).get("repositories") or {}
+        license_statuses=reuse.get("license_statuses") or {}
+        external_nodes=[n for n in graph.get("nodes",[]) if n.get("kind")=="source"
+                        and n.get("repository") in ("c2melendez/precision-lab-lite","c2melendez/precision-lab-plus")]
+        if len(external_nodes)<4:
+            return False
+        for node in external_nodes:
+            row=precision.get(node.get("repository")) or {}
+            if not (node.get("usage")=="ADAPT_REFERENCE_ONLY"
+                and node.get("commit") in row.get("allowed_commits",[])
+                and row.get("license_status")=="UNDECLARED_RESTRICTED"
+                and license_statuses.get(node.get("repository"))=="UNDECLARED_RESTRICTED"):
+                return False
+        if not (captests.get("status")=="CURRENT_CONSUMER_E1_MATCHED"
+            and captests.get("current_consumer_e1_matched") is True
+            and captests.get("checkout")==cell.get("head")
+            and captests.get("inventory_test_count",0)>=33
+            and len(tests)>=33 and len(set(tests))==len(tests)
+            and all(isinstance(t,str) and "test_stem_mm110_inventory." in t for t in tests)
+            and all(any(w in t for t in tests) for w in witnesses)):
+            return False
+        for row,minimum in ((contracts,1516),(browser,324)):
+            if not all(type(row.get(k)) is int and row[k]>0 for k in ("run_id","attempt","job_id","artifact_id","tests_run")):
+                return False
+            digest=row.get("digest")
+            if row.get("tests_run",0)<minimum or not isinstance(digest,str) or not digest.startswith("sha256:") or DIGEST.fullmatch(digest[7:]) is None:
+                return False
+        if not (coverage.get("preserved") is True
+            and coverage.get("baseline",{}).get("contracts_tests_run")==1516
+            and coverage.get("baseline",{}).get("browser_tests_run")==324
+            and coverage.get("current",{}).get("contracts_tests_run",0)>=1516
+            and coverage.get("current",{}).get("browser_tests_run",0)>=324):
+            return False
+        return True
+    except (ValueError,TypeError,KeyError,AttributeError):
+        return False
+
+
 def native_record(cell, coordinator_head, heads):
     """Adapter for the existing, already-reviewed STEM-01/02/04 adjudicators.
     No new legacy closure is granted here. Validate exact scope and receipt
@@ -293,38 +387,40 @@ def native_record(cell, coordinator_head, heads):
                        and proof.get("baseline")==reviewed and proof.get("head")==cell["head"]
                        and proof.get("authority")=="STEM01_RECORD_EQUIVALENCE_ONLY_NO_PASS_NO_REUSE"))
     elif stem == "STEM-07" and cell["repository"] == AP:
-        pins=evidence.get("reviewed_blobs") or {}
-        tests=evidence.get("reviewed_tests") or []
-        receipt=evidence.get("reviewed_provenance") or {}
-        required={"sistema-maestro/stem/mm110-reuse-inventory.json",
-                  "sistema-maestro/stem/mm110_inventory.py",
-                  "sistema-maestro/tests/test_stem_mm110_inventory.py",
-                  "sistema-maestro/pilot/stem_area_grid.js",
-                  "sistema-maestro/pilot/mm110_m1.html"}
-        accepted=(cell.get("branch")=="curriculum/mm110"
-                  and heads.get("AP")==coordinator_head and heads.get("UNI")==cell["head"]
-                  and cell.get("scope")=="Recursos MM110"
-                  and evidence.get("status")=="IMPLEMENTATION_SCOPE_VERIFIED"
-                  and evidence.get("authority")=="REVIEWED_STEM_07_IMPLEMENTATION_ONLY"
-                  and evidence.get("scope")=="UNI_STATIC_REUSE_INVENTORY_LICENSE_INTERFACES_PRECISION_LAB_PROVENANCE"
-                  and evidence.get("checkout")==cell["head"]
-                  and record_successor(evidence,cell["head"],UNI_SUCCESSOR_BASELINE)
-                  and evidence.get("closure_authorized") is True
-                  and evidence.get("reuse_authorized") is False
-                  and evidence.get("certification_transfer") is False
-                  and evidence.get("redistribution_authorized") is False
-                  and isinstance(pins,dict) and set(pins)==required
-                  and all(valid_sha(v) for v in pins.values())
-                  and hashlib.sha256(json.dumps(pins,sort_keys=True,separators=(",",":")).encode()).hexdigest()=="b26ddeea2497542eb4979ba51fe1de5e645c04ef5af9ac70f64603a1526cfd52"
-                  and cell.get("observed_blobs")=={"UNI:"+k:v for k,v in pins.items()}
-                  and isinstance(tests,list) and len(tests)==19 and len(set(tests))==19
-                  and all(isinstance(t,str) and t.startswith("test_stem_mm110_inventory.") for t in tests)
-                  and hashlib.sha256(json.dumps({t:"OK" for t in tests},sort_keys=True,
-                      separators=(",",":")).encode()).hexdigest()=="921474e5613840664ccbf4282467d10609af1bfe3800532cd410f1110c9683e6"
-                  and receipt=={"run_id":53077001035,"attempt":1,"job_id":164357614201,
-                      "artifact_id":18376618450,
-                      "digest":"sha256:d36fa92cadfe989be8583ccbc14bc5382327cf5e8f08809dcfc376a231265b3c",
-                      "tests_run":1516,"module_tests":19})
+        if evidence.get("current_receipt_verified") is True:
+            accepted=valid_stem07_capability_evidence(cell,evidence,coordinator_head,heads)
+        else:
+            pins=evidence.get("reviewed_blobs") or {}
+            tests=evidence.get("reviewed_tests") or []
+            receipt=evidence.get("reviewed_provenance") or {}
+            required={"sistema-maestro/stem/mm110-reuse-inventory.json",
+                      "sistema-maestro/stem/mm110_inventory.py",
+                      "sistema-maestro/tests/test_stem_mm110_inventory.py",
+                      "sistema-maestro/pilot/stem_area_grid.js",
+                      "sistema-maestro/pilot/mm110_m1.html"}
+            accepted=(cell.get("branch")=="curriculum/mm110"
+                      and heads.get("AP")==coordinator_head and heads.get("UNI")==cell["head"]
+                      and cell.get("scope")=="Recursos MM110"
+                      and evidence.get("status")=="IMPLEMENTATION_SCOPE_VERIFIED"
+                      and evidence.get("authority")=="REVIEWED_STEM_07_IMPLEMENTATION_ONLY"
+                      and evidence.get("scope")=="UNI_STATIC_REUSE_INVENTORY_LICENSE_INTERFACES_PRECISION_LAB_PROVENANCE"
+                      and evidence.get("checkout")==cell["head"]
+                      and record_successor(evidence,cell["head"],UNI_SUCCESSOR_BASELINE)
+                      and evidence.get("closure_authorized") is True
+                      and evidence.get("reuse_authorized") is False
+                      and evidence.get("certification_transfer") is False
+                      and evidence.get("redistribution_authorized") is False
+                      and isinstance(pins,dict) and set(pins)==required
+                      and all(valid_sha(v) for v in pins.values())
+                      and hashlib.sha256(json.dumps(pins,sort_keys=True,separators=(",",":")).encode()).hexdigest()=="b26ddeea2497542eb4979ba51fe1de5e645c04ef5af9ac70f64603a1526cfd52"
+                      and cell.get("observed_blobs")=={"UNI:"+k:v for k,v in pins.items()}
+                      and isinstance(tests,list) and len(tests)==19 and len(set(tests))==19
+                      and all(isinstance(t,str) and t.startswith("test_stem_mm110_inventory.") for t in tests)
+                      and hashlib.sha256(json.dumps({t:"OK" for t in tests},sort_keys=True,separators=(",",":")).encode()).hexdigest()=="921474e5613840664ccbf4282467d10609af1bfe3800532cd410f1110c9683e6"
+                      and receipt=={"run_id":53077001035,"attempt":1,"job_id":164357614201,
+                          "artifact_id":18376618450,
+                          "digest":"sha256:d36fa92cadfe989be8583ccbc14bc5382327cf5e8f08809dcfc376a231265b3c",
+                          "tests_run":1516,"module_tests":19})
     elif stem == "STEM-06" and cell["repository"] == AP:
         pins=evidence.get("reviewed_blobs") or {}
         tests=evidence.get("reviewed_tests") or []
