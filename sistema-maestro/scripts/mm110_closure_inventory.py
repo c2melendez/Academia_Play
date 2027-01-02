@@ -992,39 +992,82 @@ def compare_dependency_fingerprints(baseline,candidate):
         or not isinstance(b,list) or not isinstance(c,list) or len(b)!=67 or len(c)!=67):
         return {"complete":False,"status":"UNKNOWN","family_impacts":[],"reason":"dependency graph incomplete"}
     def valid(rows):
+        def valid_refs(items,required=True):
+            if not isinstance(items,list) or (required and not items):
+                return False
+            return all(isinstance(item,dict) and isinstance(item.get("path"),str) and item.get("path")
+                       and re.fullmatch(r"[0-9a-f]{64}",str(item.get("sha256","")))
+                       and re.fullmatch(r"[0-9a-f]{40}",str(item.get("git_blob_sha","")))
+                       for item in items)
         for row in rows:
-            if (not isinstance(row,dict) or row.get("complete") is not True
+            if (not isinstance(row,dict) or row.get("complete") is not True or row.get("missing")
                     or not isinstance(row.get("fingerprint_sha256"),str)
                     or not re.fullmatch(r"[0-9a-f]{64}",row["fingerprint_sha256"])):
                 return False
             if schema=="stem-05-dependency-fingerprint/v2":
                 refs=row.get("dependency_refs")
-                if not isinstance(refs,dict):
-                    return False
                 required={"contract","oracle","fixtures","components","route","design",
                           "lab","math_adapter","probe","support","guide","source","prerequisites"}
-                if not required<=set(refs):
+                if not isinstance(refs,dict) or not required<=set(refs):
+                    return False
+                contract=refs["contract"]
+                hashes=("objective_contract_sha256","module_contract_sha256",
+                        "trace_contract_sha256","activity_contract_sha256","route_contract_sha256")
+                if (contract.get("objective_id")!=row.get("objective_id")
+                        or contract.get("module_id")!=row.get("module_id")
+                        or not isinstance(contract.get("activity_id"),str)
+                        or not isinstance(contract.get("route_id"),str)
+                        or not all(re.fullmatch(r"[0-9a-f]{64}",str(contract.get(k,""))) for k in hashes)
+                        or not isinstance(contract.get("acceptance_test_ids"),list)
+                        or not valid_refs(contract.get("implementation_files"))):
+                    return False
+                oracle=refs["oracle"]
+                if (not oracle.get("oracle_id") or not oracle.get("diagnostic_oracle_id")
+                        or not re.fullmatch(r"[0-9a-f]{64}",str(oracle.get("oracle_contract_sha256","")))
+                        or not re.fullmatch(r"[0-9a-f]{64}",str(oracle.get("diagnostic_oracle_contract_sha256","")))
+                        or not valid_refs(oracle.get("files"))
+                        or not valid_refs(oracle.get("independent_test_files"),required=False)):
+                    return False
+                fixtures=refs["fixtures"]
+                if (not fixtures.get("fixture_ids") or not fixtures.get("scenario_ids")
+                        or not isinstance(fixtures.get("item_ids"),list)
+                        or not isinstance(fixtures.get("acceptance_test_ids"),list)
+                        or not valid_refs(fixtures.get("files"))):
+                    return False
+                if (not refs["components"].get("component_ids")
+                        or not valid_refs(refs["components"].get("files"))):
+                    return False
+                if (not refs["route"].get("route_id") or not refs["route"].get("route_path")
+                        or not valid_refs(refs["route"].get("files"))):
+                    return False
+                if (not re.fullmatch(r"[0-9a-f]{64}",str(refs["design"].get("design_reference_sha256","")))
+                        or not valid_refs(refs["design"].get("files"))):
+                    return False
+                if (not re.fullmatch(r"[0-9a-f]{64}",str(refs["lab"].get("family_sha256","")))
+                        or not refs["lab"].get("scenario_ids")
+                        or not valid_refs(refs["lab"].get("analytical_oracle_files"),required=False)):
+                    return False
+                if (not valid_refs(refs["math_adapter"].get("files"),required=False)
+                        or not valid_refs(refs["math_adapter"].get("equivalence_test_files"),required=False)):
+                    return False
+                if not re.fullmatch(r"[0-9a-f]{64}",str(refs["probe"].get("group_sha256",""))):
+                    return False
+                if (not refs["source"].get("source_refs")
+                        or not re.fullmatch(r"[0-9a-f]{64}",str(refs["source"].get("source_refs_sha256","")))
+                        or not isinstance(refs["support"].get("support_links"),list)
+                        or not re.fullmatch(r"[0-9a-f]{64}",str(refs["guide"].get("supplements_sha256","")))
+                        or not isinstance(refs["prerequisites"].get("prerequisite_ids"),list)
+                        or not isinstance(refs["prerequisites"].get("module_dependencies"),list)
+                        or not isinstance(refs["prerequisites"].get("module_objective_ids"),list)):
                     return False
                 if not re.fullmatch(r"[0-9a-f]{64}",str(row.get("environment_fingerprint_sha256",""))):
-                    if not isinstance(row.get("suite_environment_fingerprints"),dict):
+                    suite_env=row.get("suite_environment_fingerprints")
+                    suite_hash=row.get("suite_fingerprints")
+                    if (not isinstance(suite_env,dict) or set(suite_env)!={"contracts","browser"}
+                            or not isinstance(suite_hash,dict) or set(suite_hash)!={"contracts","browser"}
+                            or any(not re.fullmatch(r"[0-9a-f]{64}",str(v))
+                                   for v in list(suite_env.values())+list(suite_hash.values()))):
                         return False
-                for key in ("contract","oracle","fixtures","components","route","design","lab",
-                            "probe","support","guide","source","prerequisites"):
-                    if not isinstance(refs.get(key),dict):
-                        return False
-                if (not refs["contract"].get("implementation_files")
-                        or not refs["oracle"].get("files") or not refs["fixtures"].get("files")
-                        or not refs["components"].get("files") or not refs["route"].get("files")
-                        or not refs["design"].get("files") or not refs["source"].get("source_refs")):
-                    return False
-                if (not refs["lab"].get("family_sha256") or not refs["lab"].get("scenario_ids")
-                        or not isinstance(refs["lab"].get("analytical_oracle_files"),list)):
-                    return False
-                if (not isinstance(refs["math_adapter"].get("files"),list)
-                        or not isinstance(refs["math_adapter"].get("equivalence_test_files"),list)):
-                    return False
-                if not refs["probe"].get("group_sha256"):
-                    return False
         return True
     if not valid(b) or not valid(c):
         return {"complete":False,"status":"UNKNOWN","family_impacts":[],"reason":"one or more typed family dependency references are incomplete"}
