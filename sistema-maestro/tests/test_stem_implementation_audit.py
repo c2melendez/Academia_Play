@@ -3795,11 +3795,15 @@ class UniStem01RecordEquivalenceTests(unittest.TestCase):
         f=a.uni_record_sections_added
         o="# T\n<!-- stem-sync:v1 -->\n## A\n\nx\n<!-- /stem-sync:v1 -->\n\n## Evo\n\ntexto\n"
         for good in (o+"\n## N\n\nn\n", o.replace("## Evo","## N\n\nn\n\n## Evo"),
-                     o.replace("\n","\r\n")+"\r\n## N\r\n"):
+                     o.replace("\n","\r\n")+"\r\n## N\r\n",
+                     # H-27 cumulative successor: one cut above the policy and one at the end
+                     o.replace("## Evo","## N\n\nn\n\n## Evo")+"\n## M\n\nm\n",
+                     o+"\n## N\n\nfuera de `stem-sync:v1`\n"):
             with self.subTest(good=good):
                 self.assertTrue(f(o.replace("\n","\r\n") if "\r" in good else o,good))
         bad=(o, o.replace("texto","texto editado"), o.replace("texto","te## X\nx\nxto"),
-             o.replace("## Evo","## N\n\nn\n\n## Evo")+"\n## M\n", o.replace("## Evo","nota\n\n## Evo"),
+             o.replace("## Evo","nota\n\n## Evo"), o.replace("## Evo","## Evo\n\nnota"),
+             o.replace("## Evo\n\ntexto\n","## N\n\nn\n"), o.replace("## Evo","## N\n\n<!-- /stem-sync:v1 -->\n\n## Evo"),
              o[:-3], o.replace("texto","## N\n\nn\n\ntexto"), o.replace("## A","## N\n\nn\n\n## A"))
         for b in bad:
             with self.subTest(bad=b):
